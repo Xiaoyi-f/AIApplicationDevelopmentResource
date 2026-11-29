@@ -115,6 +115,8 @@ mvn spring-boot:run        # 直接运行项目
 | spring-boot-starter-data-redis | Redis 集成 |
 | spring-boot-starter-mail | 邮件发送 |
 
+Tip: IDEA安装 MybatisX插件 非常有用 
+
 ### 2. 启动流程（大厂必考）
 
 ```

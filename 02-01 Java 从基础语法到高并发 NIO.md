@@ -140,6 +140,7 @@ str.contains("Java");
 ```
 StringBuilder sb = new StringBuilder("");
 sb.append("a").append("b");
+sb.delete(start_idx, end_idx); // [start_idx, end_idx)
 int len = sb.length();
 String s = sb.toString();
 ```

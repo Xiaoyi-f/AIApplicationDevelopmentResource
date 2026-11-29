@@ -227,12 +227,13 @@ def targetWorker(arg, lock):
 
 args = [1, 2, 3]
 
-with futures.TargetPoolExecutor(max_workers=5) as executor:
-    lock = TargetLock() # Process -> Manager().Lock()
-    futures_list = [executor.submit(targetWorker, arg, lock) for arg in args]
+with Manager() as manager:
+    lock = manager.Lock()
+    with futures.TargetPoolExecutor(max_workers=5) as executor:
+        futures_list = [executor.submit(targetWorker, arg, lock) for arg in args]
 
-    for future in futures.as_completed(futures_list):
-        print(future.result())
+        for future in futures.as_completed(futures_list):
+            print(future.result())
 """
 
 import threading
