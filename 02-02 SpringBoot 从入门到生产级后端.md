@@ -602,6 +602,8 @@ public class GlobalExceptionHandler {
 
 > 价值：**Controller 里零 try-catch**，业务出错直接 `throw new BusinessException(...)`，由全局拦截统一转成 `BaseResponse` 返回，前端永远拿到统一格式。
 
+
+
 ---
 
 ## 九、参数校验
@@ -670,6 +672,19 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
 > `allowCredentials(true)` 时，`allowedOrigins` 不能写 `*`（通配符），必须写具体域名，这是 CORS 规范限制，也是常见坑。
 
+**设置Cookie**
+```
+@GetMapping("/set-cookie")
+// HttpServletResponse - Tomcat自动初始化的响应对象
+public BaseResponse<Void> setCookie(HttpServletResponse response) {
+    Cookie cookie = new Cookie("key", "value");
+    cookie.setMaxAge(7 * 24 * 60 * 60);
+    cookie.setPath("/");
+    cookie.setHttpOnly(true);
+    response.addCookie(cookie);
+    return ResultUtils.success(null);
+}
+```
 ---
 
 ## 十一、认证鉴权：JWT + 过滤器
@@ -1696,6 +1711,14 @@ mybatis-plus:
     use-deprecated-executor: false
     map-underscore-to-camel-case: true   # 驼峰转下划线
     # log-impl: org.apache.ibatis.logging.stdout.StdOutImpl  # 打印 SQL 日志
+    
+logging:
+    file:
+    # 相对路径
+        name: logs/app.log
+    level:
+        root: info 
+        com.xxx.xx: debug 
 ```
 
 > `src/main/resources/banner.txt` 放水印；
