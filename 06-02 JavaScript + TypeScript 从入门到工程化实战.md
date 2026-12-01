@@ -408,7 +408,7 @@ clearInterval(interval)
 
 ```
 // math.js
-export function add(a, b) {
+export default function add(a, b) {
     return a + b
 }
 
