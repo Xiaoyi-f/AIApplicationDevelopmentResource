@@ -1,0 +1,235 @@
+虚拟商品专用小铺网站
+https://pay.ldxp.cn/
+
+Tip: 所有技术都要学会去看官网 
+多看各大厂公众号 GitHub 外贸百科 大头官网/新闻/消息  
+https://yun.itheima.com/subject/aiappmap/index.html 
+http://rencaiya.vip/college/postcourse
+https://www.mianshiya.com/
+https://star.baidu.com/#/
+https://www.xiaolinnote.com/
+https://notes.kamacoder.com/
+https://javaguide.cn/
+https://leetcode.cn/
+https://www.nowcoder.com/
+https://xiaolincoding.com/
+https://www.codefather.cn/
+https://www.datawhale.cn/  
+https://www.runoob.com/
+https://cainiaoya.com/
+https://modelcontextprotocol.io/docs/getting-started/intro
+https://skillsmp.com/
+https://github.com/anthropics/skills/tree/main/skills
+https://www.sanfengyun.com/
+https://examcrafts.com/
+https://roadmap.sh/
+https://waimao21.com/  --> 外贸百科 
+https://yupi.icu --> 鱼皮公开资源库 
+https://jianli.xiaolinnote.com/ --> 小林简历 
+
+简历工具网站:
+https://www.wondercv.com/
+https://www.qmjianli.com/
+
+虚拟API网站:
+https://fakestoreapi.com/ --> 对应Url网站自带实体 
+
+森林狐中转站:
+https://market.frostfox.ai/register
+
+账号池中转站 - will-out : 
+https://api.huyon.cn 
+
+腾讯云人脸识别
+https://console.cloud.tencent.com/aiface
+
+辅助UI设计的AI网站: 
+https://app.flowstep.ai/
+https://v0.app/
+https://pixso.cn/
+https://modao.cc/
+https://ardot.tencent.com/
+https://www.doubao.com/
+https://mastergo.com/
+
+电子工程世界:
+https://bbs.eeworld.com.cn/
+
+讯飞数字人网站:
+https://virtual-man.xfyun.cn/console/applications --> 注意免费接口单通道的单页访问问题
+
+免费Api:
+http://api.qingyunke.com/
+
+文档解析 Agent / Ai:
+https://mineru.net/
+
+模型统一API网站: 
+https://openrouter.ai/
+https://cloud.siliconflow.cn/
+
+阿里云百炼:
+https://bailian.console.aliyun.com/
+
+AI社区:
+https://huggingface.co/
+
+AI试验场:
+https://www.kaggle.com/
+
+接单网站 -> 以即其他各大平台:
+https://www.goofish.com/
+https://www.proginn.com/
+https://www.yuanjisong.com/
+https://devlg.com/
+
+中国软件著作权认证平台:
+https://rz.csia.org.cn/
+
+易版权:
+https://www.yibanquan.com.cn/
+
+中国版权保护中心:
+https://www.ccopyright.com.cn/
+
+云南电子税务局 
+https://etax.yunnan.chinatax.gov.cn/
+
+百度翻译开放平台 -- 每天有一定次数免费接口调用:
+https://fanyi-api.baidu.com/
+
+OCS网课助手 -- 刷课工具
+https://docs.ocsjs.com/
+
+问卷星 问卷调查 数据支撑
+https://www.wjx.cn/
+
+国际云服务器
+https://akile.ai/
+https://www.namesilo.com/
+
+适合后端程序员的前端管理系统模版
+1.Geeker-Admin 
+https://gitee.com/HalseySpicy/Geeker-Admin
+https://admin.spicyboy.cn/#/home/index
+
+2.vue-element-plus-admin 
+https://gitee.com/kailong110120130/vue-element-plus-admin
+https://element-plus-admin.cn/#/dashboard/analysis
+
+开源博客网站
+https://boke.hiromu.top # 在线体验
+https://github.com/Xinghongia/Kirameku # GitHub
+
+1. CEO: Chief Executive Officer — 首席执行官（最高负责人，总管全局战略）
+2. CTO: Chief Technology Officer — 首席技术官（技术、研发、架构负责人）
+3. CMO: Chief Marketing Officer — 首席营销官（市场、品牌、推广、获客）
+4. CFO: Chief Financial Officer — 首席财务官（财务、资金、预算、投融资）
+5. COO: Chief Operating Officer — 首席运营官（日常业务落地、运营执行）
+
+开店算法:
+1.固定成本计算
+租金 -> 成本
+人工 -> 成本
+水电费 -> 成本
+2.计算保本点 
+保本点 = 固定成本 / 毛利率 
+Tip: 建议保证毛利率在60%~75%
+Tip: 毛利率 = (销售额 - 仅仅材料进货成本) / 销售额 * 100% 
+3.毛利率达成定价公式
+定价 = 仅仅材料进货成本 / (1 - 毛利率) 
+
+价值 场景 定价 稀缺 至少对半 结果 过硬再讲故事 信用 可承受损失 意外当原料 
+
+保密协议/知识产权归属协议/竞业限制协议(补偿金)/培训协议/信息安全承诺书/设备承诺书/劳务合同/实习协议  
+
+NPU: 专门为神经网络设计的芯片，硬件直接内置卷积、矩阵乘法这些 AI 算子，不擅长游戏渲染
+
+省钱策略:
+1）AI 编程：Trae / 通义灵码 0 元
+都是 AI 编程 IDE，个人版免费，国内直连。Copilot 免费版每月也有 2000 次补全，三个换着用就好。
+
+2）AI 大模型：几千万 Token 0 元
+产品要接大模型的话，阿里云百炼新用户送 7000 万 Token（90 天有效），智谱 AI 送 2000 万 Token 且 GLM-4-Flash 免费，火山的豆包系列每个模型 50 万 Token 额度，轮着薅就行。
+
+3）AI 设计：即梦 / 可灵 / 豆包 0 元
+即梦 AI 每天登录送 60-100 积分，可灵 AI 每天有免费生成额度，豆包网页端基础生图免费。搞个 Logo 和宣传图够了。
+
+4）代码管理 + CI/CD：GitHub 0 元
+私有仓库免费，Actions 每月 2000 分钟免费额度，个人项目的自动构建和部署够用。
+
+5）部署托管：EdgeOne Makers 0 元
+腾讯的全栈应用部署平台，永久免费。40 个项目、云函数 100 万次/月、KV 和 Blob 存储各 1GB，国内访问速度比 Vercel 和 Cloudflare Pages 快不少。
+
+6）域名：国内云服务商 29 元/年起
+如果网站要放在国内服务器加速访问，还得做 ICP 备案。这是整套方案里少数必须花钱的地方，一年也就几十块。
+
+7）数据库：Supabase 0 元
+一站式后端服务，免费提供 500MB 数据库存储，自带用户认证和文件存储，适合全栈项目。
+
+8）对象存储：七牛云 / 又拍云 0 元
+七牛云对实名用户免费，每月 10GB 存储 + 10GB CDN 回源。又拍云有联盟计划，网站底部挂个 Logo 就能领 15GB CDN/月。
+
+9）邮件：Resend 0 元
+国外的开发者邮件发送服务，API 简洁好用，免费版每月 3000 封，日限 100 封。
+
+10）SSL 证书：Let's Encrypt 0 元
+免费的 SSL 证书，配合 acme.sh 自动申请和续期，一次配置后就不用管了。
+
+11）流量统计：百度统计 / 51.la 0 元
+百度统计完全免费，适合 SEO 分析。51.la 免费版每月 300 万 PV。
+
+12）错误监控：Sentry 0 元
+能自动捕获前后端报错的监控平台，免费版每月 5000 错误事件，几行代码就能接入。
+
+13）设计工具：即时设计 0 元
+国产 UI 设计工具，个人版永久免费，核心功能无阉割。
+
+14）文档协作：飞书 / Notion 0 元
+飞书免费版支持 50 人以下团队。Notion 不限页面数，适合个人知识库。
+
+15）会议协作：腾讯会议 0+ 元 
+
+16）云盘：百度网盘 0+ 元 
+
+17）视频制作: 豆包/小云雀/即梦/coze/Fliki.ai/剪映
+
+18）腾讯云特惠专场 
+https://cloud.tencent.com/act/pro/lhsale
+
+19）阿里云学生机 
+https://www.aliyun.com/daily-act/ecs/99program 
+university.aliyun.com
+
+20）华为云特惠
+https://activity.huaweicloud.com/
+
+21）字节ECS限量秒杀 
+https://www.volcengine.com/activity/new
+
+自媒体入门
+--> 
+自媒体笔记
+
+入门:
+1.赛道定位 
+2.产品卖点 
+3.账号想要表达什么 
+4.通过图文以即视频内容 "打靶" 
+5.数据依据 
+6.用户感触 
+7.自我标准
+8.用户的思考角度/买方路数
+9.素材整理以即备用
+10.更新周期 -- "囤货" 
+
+First: 拉号 拆解 找标杆 
+
+Windows虚拟内存回转硬盘空间: 查看高级系统设置 -> 高级 -> 性能设置(高级) -> 更改 -> 关闭自动管理 -> 自定义大小改小 -> 重启电脑 
+
+CodeReview(CR): 看别人写的代码, 检查好坏、 找bug、提修改意见、最后可以进行PR  
+
+RBAC(Role-Based Access Control, 基于角色的访问控制): 后端业务架构 -> 用户 (User)、角色 (Role)、权限 (Permission)、资源 (Resource)
+
+例如: ClashForWindows(https://ikuuu.top)、三毛机场(https://gw-2.smjc2.com/#/register)等代理 --> github 上有开源项目实现代理 Github的3x-ui项目 等 
+--> 买国外服务器部署东西, 规避风险做国际上合法的事情, 你懂得 -- 切勿实名自己 
