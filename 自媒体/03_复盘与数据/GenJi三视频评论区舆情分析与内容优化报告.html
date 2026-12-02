@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GenJi 三条视频评论区舆情分析与内容优化报告</title>
+<style>
+/* ===========================================================================
+   _core.css —— 领域组件的共享结构样式（被 build.py 在每套主题之前加载）
+   ---------------------------------------------------------------------------
+   契约：本文件是「新增领域块」的唯一结构样式来源。所有规则只用 CSS 变量表达，
+   因此换主题时只需在主题文件的 :root 里改变量、或补领域组件选择器覆盖，无需重写
+   整块。经典排版（正文/标题/表格/图/公式/callout/定理族）仍由各主题自带；本文件
+   只补 multi-style 时代没有的调研组件：图表、KPI 卡、风险条款卡、内容盒、方案对比
+   卡、技术流程节点。
+
+   变量分层：
+   - 主题应定义的基础变量（--color-text / --color-muted / --color-accent /
+     --color-rule / --color-bg 等）本文件只「使用」，不定义。
+   - 领域组件专属变量（--chart-1..8 图表色板、--sem-pos/warn/neg 语义色、
+     --chart-height 画布高度）在此给出无障碍默认值；主题可在自己的 :root 覆盖。
+     因为主题在 core 之后加载，同为 :root 的覆盖会生效。
+   =========================================================================== */
+
+:root {
+  /* 分类图表色板：默认 Okabe-Ito 无障碍 8 色（色盲友好、灰度可分辨）。 */
+  --chart-1: #0072B2;
+  --chart-2: #E69F00;
+  --chart-3: #009E73;
+  --chart-4: #CC79A7;
+  --chart-5: #56B4E9;
+  --chart-6: #D55E00;
+  --chart-7: #F0E442;
+  --chart-8: #999999;
+  /* 语义色：正面/中性提示/负面（风险分级、KPI 涨跌都复用，去 emoji 靠颜色）。 */
+  --sem-pos:  #1f8a5b;
+  --sem-warn: #c98a1a;
+  --sem-neg:  #c0392b;
+  /* 图表画布默认高度（可被 --extra-css 或主题覆盖）。 */
+  --chart-height: 400px;
+  /* 外链色：[ID](url) 渲染为 <a class="ref">[ID]</a> 的统一配色，
+     主题可在自己的 :root 覆盖以贴合主题色。 */
+  --ref-color: #1a73e8;
+}
+
+/* 页眉日期是页眉署名行的子元素；多数主题只样式化 .doc-byline，这里给 .doc-date
+   一个跨主题的默认颜色（主题若自定义会覆盖它），使 class 契约完整。 */
+.doc-byline .doc-date { color: var(--color-muted); }
+
+/* --- 外链：[ID](url) → <a class="ref" href="url" rel="noopener" target="_blank">[ID]</a) -
+   build.py 给所有外链 markdown 链接打 .ref 并把显示文本包成 [ID]；这里只给结构样式：
+   用 --ref-color 上色、缩小字号、去下划线/底边（与各主题 a { border-bottom } 区分开）。
+   类选择器优先级高于元素选择器 a，故主题里的 a 规则不会盖掉它；主题可在 :root 覆盖
+   --ref-color 以贴合自身配色。 */
+.ref {
+  color: var(--ref-color);
+  text-decoration: none;
+  border-bottom: none;
+  font-size: .85em;
+  white-space: nowrap;
+}
+
+/* --- 表格自适应：宽表横向滚动，不撑破正文宽度（PC 与移动端一致） ---------- */
+/* build.py 把每张 <table> 包进 <div class="table-scroll">。窄表正常铺满 100%；
+   列多 / 长 token 使表格 min-content 超过正文宽度时，在此处横向滚动，正文整体
+   宽度与边距不被撑破。不强制 white-space:nowrap，让单元格文字优先换行自适应，
+   只在确有不可断内容时才滚动。 */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
+}
+.table-scroll > table { margin-top: 0; }
+.table-scroll > table > caption { caption-side: top; }
+
+/* --- 图表（ECharts 画布 + 标题；配色由 build.py 的 init 脚本注入） --------- */
+.chart-figure { margin: 1.8em 0; }
+.chart-title {
+  font-weight: 700; color: var(--color-text); font-size: .96rem;
+  margin: 0 0 .5em; text-align: center;
+}
+.chart-title .fignum { color: var(--color-accent); }
+.chart {
+  width: 100%; height: var(--chart-height); min-height: 240px;
+}
+
+/* --- KPI 卡片 / 网格 ------------------------------------------------------ */
+.kpi-grid {
+  display: grid; gap: .9rem; margin: 1.4em 0;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+.kpi-card {
+  padding: 1rem 1.1rem; border-radius: 10px;
+  background: color-mix(in srgb, var(--color-accent) 5%, var(--color-bg));
+  border: 1px solid var(--color-rule);
+  border-top: 3px solid var(--color-accent);
+}
+.kpi-trend-up   { border-top-color: var(--sem-pos); }
+.kpi-trend-down { border-top-color: var(--sem-neg); }
+.kpi-value {
+  font-size: 1.7rem; font-weight: 700; line-height: 1.15;
+  color: var(--color-text); letter-spacing: -.01em;
+}
+.kpi-label { font-size: .82rem; color: var(--color-muted); margin-top: .25rem; }
+.kpi-delta {
+  display: inline-block; margin-top: .5rem; font-size: .8rem; font-weight: 600;
+  padding: .08em .5em; border-radius: 999px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.kpi-delta.kpi-up   { color: var(--sem-pos); }
+.kpi-delta.kpi-down { color: var(--sem-neg); }
+.kpi-delta.kpi-flat { color: var(--color-muted); }
+.kpi-note { font-size: .85rem; color: var(--color-muted); margin-top: .5rem; }
+.kpi-note p { margin: .2em 0; }
+
+/* --- 风险条款卡（彩色左边框替代 emoji；等级 risk-high/medium/low） -------------------------------------- */
+.clause-card {
+  margin: 1.2em 0; padding: .9em 1.1em; border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--color-rule) 22%, var(--color-bg));
+  border-left: 4px solid var(--color-muted);
+}
+.clause-card.risk-high   { border-left-color: var(--sem-neg); }
+.clause-card.risk-medium { border-left-color: var(--sem-warn); }
+.clause-card.risk-low    { border-left-color: var(--sem-pos); }
+.clause-head { margin: 0 0 .4em; font-weight: 700; }
+
+/* --- 内容盒：核心发现 / 研究方法 / 行动建议 / 局限 ------------------------ */
+.content-box {
+  margin: 1.4em 0; padding: 1em 1.2em; border-radius: 8px;
+  background: color-mix(in srgb, var(--color-accent) 4%, var(--color-bg));
+  border: 1px solid var(--color-rule); border-left: 4px solid var(--color-accent);
+}
+.content-box .box-title {
+  margin: 0 0 .5em; font-weight: 700; color: var(--color-accent);
+  font-size: .95rem; letter-spacing: .01em;
+}
+.content-box p:last-child, .content-box ul:last-child, .content-box ol:last-child { margin-bottom: 0; }
+.box-keyfindings { border-left-color: var(--color-accent); }
+.box-keyfindings .box-title { color: var(--color-accent); }
+.box-methodology { border-left-color: var(--color-muted); }
+.box-methodology .box-title { color: var(--color-muted); }
+.box-recommendations { border-left-color: var(--sem-pos); }
+.box-recommendations .box-title { color: var(--sem-pos); }
+.box-limitations { border-left-color: var(--sem-warn); }
+.box-limitations .box-title { color: var(--sem-warn); }
+
+/* --- 方案对比卡 ---------------------------------------------------------- */
+.method-grid {
+  display: grid; gap: 1rem; margin: 1.4em 0;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+.method-card {
+  padding: 1rem 1.1rem; border: 1px solid var(--color-rule); border-radius: 10px;
+  background: var(--color-bg);
+}
+.method-title {
+  margin: 0 0 .6em; font-weight: 700; color: var(--color-accent);
+  padding-bottom: .35em; border-bottom: 1px solid var(--color-rule);
+}
+.method-pros, .method-cons { margin: .6em 0; }
+.proscons-title { margin: 0 0 .2em; font-weight: 700; font-size: .85rem; }
+.method-pros .proscons-title { color: var(--sem-pos); }
+.method-cons .proscons-title { color: var(--sem-neg); }
+.method-pros ul, .method-cons ul { margin: .2em 0 .2em 1.2em; }
+
+/* --- 技术流程（横向节点 + CSS 箭头，去 emoji） --------------------------- */
+.tech-flow {
+  display: flex; flex-wrap: wrap; align-items: stretch; gap: .4rem;
+  margin: 1.4em 0;
+}
+.tech-node {
+  flex: 1 1 150px; min-width: 130px; padding: .8em 1em;
+  border: 1px solid var(--color-rule); border-radius: 8px;
+  background: color-mix(in srgb, var(--color-accent) 5%, var(--color-bg));
+}
+.tech-node-title { margin: 0 0 .3em; font-weight: 700; color: var(--color-accent); }
+.tech-node p { margin: .2em 0; font-size: .9rem; }
+.tech-arrow {
+  align-self: center; flex: 0 0 auto; width: 0; height: 0;
+  border-top: 7px solid transparent; border-bottom: 7px solid transparent;
+  border-left: 11px solid var(--color-muted);
+}
+
+@media (max-width: 640px) {
+  .tech-flow { flex-direction: column; }
+  .tech-arrow {
+    align-self: center; border-left: 7px solid transparent;
+    border-right: 7px solid transparent; border-top: 11px solid var(--color-muted);
+    border-bottom: 0;
+  }
+}
+
+@media print {
+  .chart { break-inside: avoid; }
+  .kpi-card, .clause-card, .method-card, .content-box, .tech-node { break-inside: avoid; }
+  .table-scroll { overflow: visible; }   /* PDF 不滚动：表格原样排出，由分页处理 */
+}
+
+
+/* ===========================================================================
+   swiss-brief.css —— 通用商务主题 · 瑞士国际主义（Swiss International Style）
+   ---------------------------------------------------------------------------
+   设计语言：白底、近黑墨色、国际克莱因蓝（IKB #002fa7）单一强调色；
+   锐利直角（radius=0）、粗黑顶栏、超大章节序号、全大写微标签、方形列表符。
+   数字一律 tabular-nums 对齐。冷静、笃定、信息密度高——给董事会看的文件。
+
+   自包含主题：在 _core.css 之后加载，完整覆盖全部领域组件（直角化 + 本套配色），
+   与 build.py 的 class 契约（reference/render/markup.md）完全一致。
+   =========================================================================== */
+
+:root {
+  --font-body: "Helvetica Neue", Helvetica, Inter, Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-head: var(--font-body);
+  --font-mono: "SFMono-Regular", Menlo, Consolas, "Noto Sans Mono CJK SC", monospace;
+
+  --color-text: #101214;
+  --color-muted: #63676d;
+  --color-accent: #002fa7;            /* International Klein Blue */
+  --color-accent-soft: #eef1fa;
+  --color-rule: #e0e2e6;
+  --color-ink: #101214;               /* 结构性黑：顶栏 / 表头 / 粗规则线 */
+  --color-bg: #ffffff;
+
+  --measure: 54rem;
+  --base-size: 16px;
+  --leading: 1.62;
+
+  /* 图表色板：以 IKB 为锚的克制冷色系 + 少量对比暖色，灰度可分辨 */
+  --chart-1: #002fa7;
+  --chart-2: #e8590c;
+  --chart-3: #0b7285;
+  --chart-4: #862e9c;
+  --chart-5: #2b8a3e;
+  --chart-6: #c92a2a;
+  --chart-7: #5f7387;
+  --chart-8: #adb5bd;
+
+  --sem-pos: #2b8a3e;
+  --sem-warn: #e8590c;
+  --sem-neg: #c92a2a;
+  --ref-color: #002fa7;
+  --chart-height: 380px;
+}
+
+html { background: #ececee; }
+body {
+  margin: 0;
+  color: var(--color-text);
+  background: var(--color-bg);
+  font: var(--base-size)/var(--leading) var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.report {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 0 3rem 6rem;
+  background: var(--color-bg);
+  border-top: 12px solid var(--color-ink);
+}
+
+/* --- 标题区：大字号、紧字距，标签行压在细线上 --------------------------- */
+.doc-header {
+  padding: 3.4rem 0 2rem;
+  margin-bottom: 2.8rem;
+  border-bottom: 3px solid var(--color-ink);
+  position: relative;
+}
+.doc-header::after {                  /* 黑规则线上的 IKB 短段——版面的唯一装饰 */
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 88px;
+  height: 3px;
+  background: var(--color-accent);
+}
+.doc-title {
+  font-size: clamp(2.3rem, 5.4vw, 3.3rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.028em;
+  margin: 0 0 0.8rem;
+  color: var(--color-ink);
+}
+.doc-subtitle {
+  font-size: 1.18rem;
+  font-weight: 400;
+  color: var(--color-muted);
+  line-height: 1.4;
+  margin: 0 0 1.4rem;
+  max-width: 40rem;
+}
+.doc-byline {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--color-muted);
+  margin: 0;
+}
+.doc-byline::before {
+  content: "";
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  background: var(--color-accent);
+  margin-right: 0.7em;
+  vertical-align: baseline;
+}
+.doc-author { color: var(--color-ink); }
+.doc-byline .doc-date { color: var(--color-muted); }
+
+/* --- 摘要：执行摘要面板 --------------------------------------------------- */
+.abstract {
+  margin: 0 0 3rem;
+  padding: 1.35rem 1.6rem;
+  background: var(--color-accent-soft);
+  border-left: 4px solid var(--color-accent);
+}
+.abstract-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--color-accent);
+  margin: 0 0 0.7rem;
+}
+.abstract p { margin: 0 0 0.65rem; font-size: 0.98rem; }
+.abstract p:last-child { margin-bottom: 0; }
+
+/* --- 章节标题：一级标题的序号放大成版面元素 ------------------------------- */
+.doc-body h1, .doc-body h2, .doc-body h3, .doc-body h4 {
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+  margin: 2.6em 0 0.7em;
+}
+.doc-body h1 {
+  font-size: 1.55rem;
+  padding-top: 0.85em;
+  border-top: 2px solid var(--color-ink);
+}
+.doc-body h1 .secnum {
+  display: block;
+  font-size: 2.7rem;
+  line-height: 1;
+  color: var(--color-accent);
+  letter-spacing: -0.02em;
+  margin: 0 0 0.22em;
+  font-variant-numeric: tabular-nums;
+}
+.doc-body h2 { font-size: 1.24rem; }
+.doc-body h3 { font-size: 1.05rem; }
+.doc-body h4 {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-muted);
+}
+.doc-body h2 .secnum, .doc-body h3 .secnum, .doc-body h4 .secnum {
+  color: var(--color-accent);
+  margin-right: 0.55em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- 正文 ----------------------------------------------------------------- */
+.doc-body p { margin: 0 0 1.05rem; }
+ul, ol { margin: 0.6em 0 1.15em 1.35em; padding: 0; }
+li { margin: 0.34em 0; }
+ul { list-style: square; }
+li::marker { color: var(--color-accent); }
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+  border-bottom: 1px solid #b9c4e4;
+}
+a:hover { border-bottom-color: var(--color-accent); }
+a.xref { font-weight: 700; border-bottom: none; }
+a.ref { border-bottom: none; }
+.xref-broken { color: var(--sem-neg); font-weight: 700; background: #fdeceb; padding: 0 0.25em; }
+
+/* --- callout：直角平面板，左侧结构色条 ------------------------------------ */
+.callout {
+  margin: 1.6em 0;
+  padding: 1.05em 1.3em;
+  background: #f6f7f9;
+  border-left: 4px solid var(--color-ink);
+}
+.callout-title {
+  font-weight: 800;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin: 0 0 0.5em;
+  color: var(--color-ink);
+}
+.callout p:last-child, .callout ul:last-child, .callout ol:last-child { margin-bottom: 0; }
+.note    { border-left-color: var(--color-accent); background: var(--color-accent-soft); }
+.note .callout-title { color: var(--color-accent); }
+.info    { border-left-color: #0b7285; background: #e9f6f8; }
+.info .callout-title { color: #0b7285; }
+.tip, .takeaway { border-left-color: var(--sem-pos); background: #ebf6ee; }
+.tip .callout-title, .takeaway .callout-title { color: var(--sem-pos); }
+.warning { border-left-color: var(--sem-neg); background: #fdf0ef; }
+.warning .callout-title { color: var(--sem-neg); }
+.summary { border-left-color: var(--color-ink); background: #f3f3f4; }
+
+/* --- 定理族 ---------------------------------------------------------------- */
+.theorem-block {
+  margin: 1.6em 0;
+  padding: 1em 1.3em;
+  background: #f6f7f9;
+  border-left: 4px solid var(--color-accent);
+}
+.thm-title { margin: 0 0 0.35em; }
+.thm-head {
+  font-weight: 800;
+  color: var(--color-accent);
+  text-transform: uppercase;
+  font-size: 0.85em;
+  letter-spacing: 0.08em;
+}
+.proof { margin: 1.2em 0; color: var(--color-muted); }
+.proof-title { display: inline; font-style: italic; font-weight: 700; margin-right: 0.4em; }
+.proof-title + * { display: inline; }
+.qed { float: right; color: var(--color-muted); }
+
+/* --- 图 -------------------------------------------------------------------- */
+.figure { margin: 2em 0; }
+.figure img { max-width: 100%; height: auto; display: block; }
+figcaption {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  margin-top: 0.7em;
+  padding-top: 0.5em;
+  border-top: 1px solid var(--color-rule);
+  text-align: left;
+}
+figcaption p { display: inline; margin: 0; }
+.fignum { font-weight: 800; color: var(--color-accent); margin-right: 0.3em; }
+
+/* --- 表格：黑表头 + 细线体，数字右对齐等宽 -------------------------------- */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.8em 0;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+caption {
+  caption-side: top;
+  text-align: left;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  margin-bottom: 0.6em;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.tabnum { font-weight: 800; color: var(--color-accent); }
+th, td { padding: 0.6em 0.9em; text-align: left; border-bottom: 1px solid var(--color-rule); }
+thead th {
+  background: var(--color-ink);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-bottom: none;
+}
+tbody tr:last-child td { border-bottom: 2px solid var(--color-ink); }
+tbody tr:hover { background: #f6f7f9; }
+
+/* --- 公式 ------------------------------------------------------------------ */
+.math-block { margin: 1.4em 0; text-align: center; position: relative; overflow-x: auto; }
+.eqnum {
+  position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  color: var(--color-muted); font-variant-numeric: tabular-nums;
+}
+
+/* --- 代码与引用 ------------------------------------------------------------ */
+pre.code {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  background: var(--color-ink);
+  color: #e9ecef;
+  padding: 1.1em 1.3em;
+  overflow-x: auto;
+}
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: #eef0f3;
+  padding: 0.1em 0.35em;
+}
+pre.code code { background: none; padding: 0; }
+blockquote {
+  margin: 1.8em 0;
+  padding: 0.2em 0 0.2em 1.4em;
+  border-left: 4px solid var(--color-accent);
+  color: var(--color-ink);
+  font-size: 1.06em;
+  font-weight: 500;
+}
+blockquote p { margin: 0 0 0.5em; }
+blockquote p:last-child { margin-bottom: 0; }
+hr {
+  border: none;
+  width: 4rem;
+  border-top: 3px solid var(--color-ink);
+  margin: 3em 0;
+}
+
+/* --- 图表 ------------------------------------------------------------------ */
+.chart-figure { margin: 2em 0; }
+.chart-title {
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-ink);
+  margin: 0 0 0.8em;
+  padding-bottom: 0.5em;
+  border-bottom: 1px solid var(--color-rule);
+}
+.chart-title .fignum { color: var(--color-accent); margin-right: 0.3em; }
+.chart { width: 100%; height: var(--chart-height); min-height: 240px; }
+
+/* --- KPI 卡片：直角、粗黑描边、超大等宽数字 -------------------------------- */
+.kpi-grid {
+  display: grid;
+  gap: 0;                              /* 共边网格：相邻卡片描边重合成整体表格感 */
+  margin: 1.8em 0;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+.kpi-card {
+  padding: 1.15rem 1.25rem 1.05rem;
+  background: var(--color-bg);
+  border: 1.5px solid var(--color-ink);
+  border-radius: 0;
+  border-top: 5px solid var(--color-accent);
+  margin: 0 -1.5px -1.5px 0;           /* 折叠相邻描边 */
+  box-shadow: none;
+}
+.kpi-trend-up   { border-top-color: var(--sem-pos); }
+.kpi-trend-down { border-top-color: var(--sem-neg); }
+.kpi-trend-flat { border-top-color: var(--color-ink); }
+.kpi-value {
+  font-size: 2.05rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+.kpi-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-muted);
+  margin-top: 0.4rem;
+}
+.kpi-delta {
+  display: inline-block;
+  margin-top: 0.55rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-delta.kpi-up   { color: var(--sem-pos); }
+.kpi-delta.kpi-down { color: var(--sem-neg); }
+.kpi-delta.kpi-flat { color: var(--color-muted); }
+.kpi-note { font-size: 0.82rem; color: var(--color-muted); margin-top: 0.5rem; }
+.kpi-note p { margin: 0.2em 0; }
+
+/* --- 风险条款卡 ------------------------------------------------------------ */
+.clause-card {
+  margin: 1.4em 0;
+  padding: 1em 1.3em;
+  background: #f6f7f9;
+  border: none;
+  border-left: 5px solid var(--color-muted);
+  border-radius: 0;
+}
+.clause-card.risk-high   { border-left-color: var(--sem-neg); background: #fdf0ef; }
+.clause-card.risk-medium { border-left-color: var(--sem-warn); background: #fdf3ec; }
+.clause-card.risk-low    { border-left-color: var(--sem-pos); background: #ebf6ee; }
+.clause-card p:last-child { margin-bottom: 0; }
+.clause-head { margin: 0 0 0.5em; font-weight: 800; }
+
+/* --- 内容盒 ----------------------------------------------------------------- */
+.content-box {
+  margin: 1.6em 0;
+  padding: 1.1rem 1.35rem;
+  background: var(--color-bg);
+  border: 1.5px solid var(--color-ink);
+  border-left: 6px solid var(--color-accent);
+  border-radius: 0;
+}
+.content-box .box-title {
+  margin: 0 0 0.6em;
+  font-weight: 800;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--color-accent);
+}
+.content-box p:last-child, .content-box ul:last-child, .content-box ol:last-child { margin-bottom: 0; }
+.box-keyfindings     { border-left-color: var(--color-accent); }
+.box-keyfindings .box-title { color: var(--color-accent); }
+.box-methodology     { border-left-color: var(--color-muted); border-color: var(--color-rule); }
+.box-methodology .box-title { color: var(--color-muted); }
+.box-recommendations { border-left-color: var(--sem-pos); }
+.box-recommendations .box-title { color: var(--sem-pos); }
+.box-limitations     { border-left-color: var(--sem-warn); }
+.box-limitations .box-title { color: var(--sem-warn); }
+
+/* --- 方案对比卡 -------------------------------------------------------------- */
+.method-grid {
+  display: grid;
+  gap: 1.1rem;
+  margin: 1.8em 0;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+.method-card {
+  padding: 1.15rem 1.3rem;
+  background: var(--color-bg);
+  border: 1.5px solid var(--color-ink);
+  border-radius: 0;
+}
+.method-title {
+  margin: 0 0 0.7em;
+  font-weight: 800;
+  font-size: 1.02rem;
+  color: var(--color-ink);
+  padding-bottom: 0.45em;
+  border-bottom: 3px solid var(--color-accent);
+}
+.method-pros, .method-cons { margin: 0.7em 0; }
+.proscons-title {
+  margin: 0 0 0.25em;
+  font-weight: 800;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.method-pros .proscons-title { color: var(--sem-pos); }
+.method-cons .proscons-title { color: var(--sem-neg); }
+.method-pros ul, .method-cons ul { margin: 0.2em 0 0.2em 1.2em; }
+
+/* --- 技术流程 ----------------------------------------------------------------- */
+.tech-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.55rem;
+  margin: 1.8em 0;
+}
+.tech-node {
+  flex: 1 1 150px;
+  min-width: 130px;
+  padding: 0.85em 1.05em;
+  background: #f6f7f9;
+  border: 1px solid var(--color-rule);
+  border-top: 3px solid var(--color-accent);
+  border-radius: 0;
+}
+.tech-node-title {
+  margin: 0 0 0.35em;
+  font-weight: 800;
+  font-size: 0.86rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-ink);
+}
+.tech-node p { margin: 0.2em 0; font-size: 0.86rem; color: var(--color-muted); }
+.tech-arrow {
+  align-self: center;
+  flex: 0 0 auto;
+  width: 0; height: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 11px solid var(--color-ink);
+}
+
+/* --- 响应式 -------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .report { padding: 0 1.2rem 3.5rem; border-top-width: 8px; }
+  .doc-header { padding-top: 2.2rem; }
+  .doc-title { font-size: 2rem; }
+  .doc-body h1 .secnum { font-size: 2rem; }
+  .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  .method-grid { grid-template-columns: 1fr; }
+  .tech-flow { flex-direction: column; }
+  .tech-arrow {
+    align-self: center;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 11px solid var(--color-ink);
+    border-bottom: 0;
+  }
+}
+
+/* --- 打印 ------------------------------------------------------------------------ */
+@media print {
+  html, body { background: #fff; }
+  .report { padding: 0; max-width: none; border-top: 8px solid var(--color-ink); }
+  .doc-body h1, .doc-body h2, .doc-body h3 { break-after: avoid; }
+  .kpi-card, .clause-card, .method-card, .content-box, .tech-node, .figure img { break-inside: avoid; }
+  .chart { break-inside: avoid; }
+  pre.code { background: #f4f4f4; color: #222; border: 1px solid var(--color-rule); }
+  tbody tr:hover { background: none; }
+  a { color: var(--color-text); border-bottom: none; }
+}
+
+
+/* ===========================================================================
+   _polish.css —— 通用打磨层（非主题；下划线开头，不进入 --list-styles）
+   ---------------------------------------------------------------------------
+   由 build.py 在每次渲染时自动加载，级联固定为：
+       _core.css → 主题 → 本文件 → 可选 --extra-css
+   职责：跨主题一致的细节修正，不改变任何主题的气质。只做五类事：
+   数字排版（等宽对齐）、外链观感、嵌套列表间距、宽表滚动与图片兜底、
+   打印分页与可达性。全部规则变量驱动 / 低特异性，任何主题都可安全叠加；
+   主题如需不同行为，用更高特异性选择器或 --extra-css 覆盖即可。
+   =========================================================================== */
+
+/* --- 1. 数字排版：表格与 KPI 的数字一律等宽对齐 --------------------------- */
+td, th { font-variant-numeric: tabular-nums lining-nums; }
+.kpi-value, .kpi-delta, .eqnum, .secnum { font-variant-numeric: tabular-nums lining-nums; }
+
+/* --- 2. 外链：上标化处理，弱化对行文的打断 ----------------------------- */
+.ref {
+  /* font-size: 0.78em;
+  vertical-align: 0.28em;
+  line-height: 0; */
+  padding: 0 0.08em;
+}
+
+/* --- 3. 嵌套列表：子列表收紧上下间距（引擎支持嵌套后各主题的统一默认） ------ */
+li > ul, li > ol { margin: 0.25em 0 0.35em 1.25em; }
+
+/* --- 4. 图片与画布的兜底约束、宽表滚动条观感 -------------------------------- */
+img { max-width: 100%; height: auto; }
+.chart > canvas, .chart > div { max-width: 100%; }
+.table-scroll { scrollbar-width: thin; }
+.table-scroll::-webkit-scrollbar { height: 8px; }
+.table-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-rule, #ccc);
+  border-radius: 4px;
+}
+
+/* --- 5. 可达性：键盘焦点可见 -------------------------------------------------- */
+a:focus-visible {
+  outline: 2px solid var(--color-accent, #06c);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* --- 6. 打印与 PDF：孤行/寡行、标题吸附、页边距、跨页表头 ---------------------- */
+@media print {
+  @page { margin: 18mm 16mm; }
+  p, li { orphans: 3; widows: 3; }
+  .doc-body h1, .doc-body h2, .doc-body h3, .doc-body h4 { break-after: avoid; }
+  .chart-figure, .figure, .math-block, .theorem-block,
+  .kpi-grid, .method-grid, .tech-flow { break-inside: avoid; }
+  .doc-header { break-after: avoid; }
+  thead { display: table-header-group; }   /* 跨页表格重复表头 */
+  .ref { color: inherit; }                 /* 打印时外链不抢焦点 */
+}
+
+</style>
+</head>
+<body><nav class="pack-original-nav"><a href="../00_%E5%AF%BC%E8%88%AA/%E6%89%93%E5%BC%80%E6%9C%AC%E8%8A%82%E6%88%90%E6%9E%9C.html">← 本节成果目录</a><span>GenJi × 千问 · 课程生成案例</span></nav>
+<article class="report">
+<header class="doc-header">
+<h1 class="doc-title">GenJi 三条视频评论区舆情分析与内容优化报告</h1>
+<p class="doc-subtitle">采集日期：2026年11月23日｜平台：B站｜账号：GenJi是真想教会你（粉丝353.4万）</p>
+</header>
+
+<div class="doc-body">
+<h1 id="sec-1">摘要</h1>
+<p>本报告基于对三条视频评论区的实地采集：《哈梅内伊真的是被AI击杀的吗？我看未必...》（BV1cmPPzrEow，241.6万播放/1542条评论，采集热评140条+新评57条）、《我给机器人接入10万个技能，它直接膨胀了？！》（BV1KYhy6EECP，74万播放/319条评论，采集134条）、《叫板Opus5.5？OpenAI发布会一分钟速览！》（BV1kSaR6gEwg，35.7万播放/353条评论，采集96条），合计约427条主楼评论及代表性楼中楼。按正向评价、负向评价、内容选题建议三类归纳后，核心结论：观众最买账的是"有信源、有推导、有真实实测"的硬核解读，最反感的是"夸大归因、焦虑话术、无实体价值的广告展示"；评论区已自发沉淀出一批高价值选题（中国军用AI、机器人真实家务能力实测、模型性价比横评、封号与订阅避坑），可直接转化为下一批内容。</p>
+<hr>
+<h1 id="sec-2">1. 三条视频基础数据对比</h1>
+<div class="table-scroll"><table><thead><tr><th style="text-align:left">指标</th><th style="text-align:left">视频1：哈梅内伊×AI</th><th style="text-align:left">视频2：机器人10万技能</th><th style="text-align:left">视频3：OpenAI发布会速览</th></tr></thead><tbody><tr><td style="text-align:left">BV号</td><td style="text-align:left">BV1cmPPzrEow</td><td style="text-align:left">BV1KYhy6EECP</td><td style="text-align:left">BV1kSaR6gEwg</td></tr><tr><td style="text-align:left">发布时间</td><td style="text-align:left">2026-03-04</td><td style="text-align:left">2026-09-25</td><td style="text-align:left">2026-09-30</td></tr><tr><td style="text-align:left">播放量</td><td style="text-align:left">241.6万</td><td style="text-align:left">74万</td><td style="text-align:left">35.7万</td></tr><tr><td style="text-align:left">点赞</td><td style="text-align:left">4.3万</td><td style="text-align:left">3.5万</td><td style="text-align:left">⚠️暂未获取</td></tr><tr><td style="text-align:left">投币</td><td style="text-align:left">5535</td><td style="text-align:left">3597</td><td style="text-align:left">⚠️暂未获取</td></tr><tr><td style="text-align:left">收藏</td><td style="text-align:left">2.3万</td><td style="text-align:left">7277</td><td style="text-align:left">⚠️暂未获取</td></tr><tr><td style="text-align:left">评论总数</td><td style="text-align:left">1542</td><td style="text-align:left">319</td><td style="text-align:left">353</td></tr><tr><td style="text-align:left">本次采集量</td><td style="text-align:left">热评140+新评57</td><td style="text-align:left">134</td><td style="text-align:left">96</td></tr><tr><td style="text-align:left">内容类型</td><td style="text-align:left">热点事件×AI深度解读</td><td style="text-align:left">商单开箱（启元Q1）</td><td style="text-align:left">发布会资讯速览</td></tr><tr><td style="text-align:left">荣誉</td><td style="text-align:left">第363期每周必看</td><td style="text-align:left">—</td><td style="text-align:left">—</td></tr></tbody></table></div>
+<p><strong>数据判读（定性判断）</strong>：三条视频点赞/播放比分别约为1.8%、4.7%、⚠️无法计算。视频2播放量最低但点赞率最高，说明商单内容触达窄但核心粉丝认可度不低；视频1播放量与评论量断层领先，"热点事件+AI解释框架"是流量放大器。视频3评论/播放比最高（约0.1%），资讯类内容天然引发站队讨论，但讨论主体是"模型好不好用"而非"视频好不好"，内容本身留存记忆点弱。</p>
+<hr>
+<h1 id="sec-3">2. 正向评价分类总结</h1>
+<h2 id="sec-4">2.1 视频1（哈梅内伊×AI）：认可"解释框架"，而非猎奇标题</h2>
+<ul><li><strong>认知刷新型好评</strong>：家住海淀区的毛先生（赞10）"在这次之前，总觉得AI就是写写代码捣捣乱的摸鱼工具，但这次真的又重新开始审视起这个庞然大物了"；わたなれ（UP主觉得很赞）"这才是B站该有的视频！"；希遥同学"这期视频太好了，不能说是醍醐灌顶吧，起码也是开水烫脚"。</li><li><strong>高赞评论是"知识增量"而非情绪</strong>：最高赞UGC是林依璃（赞2391）引用维克多·崔的歌词、轩辕混混（赞2189）对"计算机辅助系统vs真AI"的概念辨析、老猫Uncle_cat（赞2310）"普通人都可以随便用ai了，军队肯定有更完善更先进的"。观众用长评补充帕兰提尔、DART系统、四渡赤水等案例，评论区本身成了知识共创场。</li><li><strong>UP主回复被高频点赞</strong>：UP主对哥伦布骑士的帕兰提尔长回复获250赞、对林依璃的回复获304赞、对轩辕混混的回复获249赞——认真接住高质量评论的互动方式被观众明确奖励。</li></ul>
+<h2 id="sec-5">2.2 视频2（机器人开箱）：认可"娱乐制作"与"生态想象力"</h2>
+<ul><li><strong>制作与梗获好评</strong>：现磨摩卡（赞76）"做这个视频的网瘾大到没边了"、我我我叫罗斯鲁尔邓（赞55）"蚌埠住了哈哈哈哈哈"、青杞晚栖"轨迹运镜比固定机位有意思"、o尘墨o"一集更比六集强"、理塘芝士队球员丁真"三刷"。华强买瓜梗引发大量二创式回应（"词元保熟吗""瓜皮子瓜粒子都是金子做的"）。</li><li><strong>最高赞UGC来自真实场景补充</strong>：长空venera（赞112）分享深圳蛇口K11电影院铲爆米花机器人、人才公园咖啡机器人的亲眼见闻——观众渴望的是"真实落地的机器人"，这条评论的热度本身就是选题信号。</li><li><strong>产品理念有认可</strong>：与人间隔层雾"WorkBuddy大脑才是核心啊，不是光会扭动作的玩具了""发挥想象DIY，可玩性超高！"；云破月来处"发展人形机器人，又不代表其他类型机器人不发展了，那么多抵触的干什么"。</li><li><strong>UP主翻牌互动活跃</strong>：对"30秒没人回我就去玩三角洲""中秋节想收到回复"等评论均有回复，粉丝黏性动作到位。</li></ul>
+<h2 id="sec-6">2.3 视频3（发布会速览）：认可"快"与"性价比信息"</h2>
+<ul><li><strong>速度价值被认可</strong>：发布当晚21:08发布、21:12即有"第一第一"，评论区默认把该账号当"发布会当晚必看速览"。</li><li><strong>性价比信息引发高质量讨论</strong>：joker仓颉（赞543）"紧急拉出来救场"与豆霸（赞430）"97%的性能，20%的价格"形成观点对撞；苦咖柠（赞9）、__懒_人__、ARROW水晶之痕等重度用户留下长段实测（双持策略、额度实测、多账号开发）。</li><li><strong>正向表态</strong>：GMD777（赞11）"6.1sol真的不错，很耐用"；拜仁主教练孔帕尼"让我这种小白plus用户也吃上好的了"；拓朴音乐"已三连，up继续冲！"。</li></ul>
+<p><strong>正向共性（定性判断）</strong>：观众奖励三样东西——①把复杂事讲出解释框架（视频1）；②高完成度的娱乐化制作（视频2）；③第一时间给出可操作的性价比判断（视频3）。单纯"资讯搬运"和"产品展示"不在此列。</p>
+<hr>
+<h1 id="sec-7">3. 负向评价分类总结</h1>
+<h2 id="sec-8">3.1 视频1：最大负向簇是"AI归因夸大"（约20+条，贯穿热评与新评）</h2>
+<ul><li><strong>内鬼情报论</strong>：星际争霸真好玩（赞65）"没有内鬼上传他们的实时位置，AI怎么指导？"；生菜终结者（赞16）"ai再厉害也不如内鬼"；飞梦时光雨中你59秒（赞4）"会议是提前二小时才定的地点，你说没内鬼，鬼都不信！"；快乐2258"内奸原因占7成，AI原因占3成"。</li><li><strong>标题与叙事批评</strong>：洛神塘上行（赞21）"人家老美自已都说了ai协助处理情报……到你这成全程ai指挥了"；魔偶咯莫的（赞14）"把一个国家的算力策划部署嫁接到Ai上 Ai就直接成神了 以前在腾讯震惊部上过班吧？"；AKA一DGK（赞15）"正就硬塞个Ai引流"；紫狐千户（赞37）"手里有锤子，看什么都是钉子，AI区看什么都是AI"；科研打牌的僵王博士"现在这个视频都是该勘误的"；PKCline（赞4）直接贴AI回答反驳视频叙事。</li><li><strong>信源追问</strong>：夏日小站（赞4）"有数据和文章原始链接吗"；伟大的爱yin丝瘫"证实是ai作用的吗？有啥依据"；1yHfg1"信息来源是什么"；鲍三儿（赞40）"我不好奇ai是如何参与战争的。而是好奇up主是如何知道美军的作战方式的"。</li><li><strong>概念纠偏</strong>：轩辕混混（赞2189，热评第二）与血夜暗（赞174）指出视频中的系统"不叫ai，就叫计算机辅助系统"；orzsoft（赞24）"AI情报系统和AI系统可是完全不同的概念"。</li><li><strong>其他</strong>：数字人质疑（备战中的希露菲德"视频里的人应该不是作者"）；仿冒账号求证2条（云雀恭儞、夏野奈都乃"有个用你名字直播卖书的，是你的吗"）；标题歧义（黑的帽子"看标题我还以为是游戏呢"）。</li></ul>
+<h2 id="sec-9">3.2 视频2：最大负向簇是"机器人没有实体价值"（约25+条，占有效评论近半）</h2>
+<ul><li><strong>"手机也能干"质疑</strong>：被晒黑了的琪露诺（赞8）"展示的功能根本没用到机器身体 那跟我手机里下个ai有啥区别"；我自无言亦空城（赞3）"点外卖看价格，手机加ai也能干啊？"；-无面流砂-（赞3）"无实体用手机下个workbuddy也能做到吧"；酌雾消愁"点外卖还需要机器人？我手机是吃干饭的么"；枕霜静待半山月"说了半天就是一个会动的AI平板电脑"；荒坪蓼白"更像是一个套壳天猫精灵"。</li><li><strong>"干不了活"质疑</strong>：埋书于野（赞7）"关键是真没什么用呀"；PANnarrow（赞2）"至少要会定期从脏衣服收纳篮里取出衣物、放进洗衣机、等洗完了晾晒……再开售"；闭门听雨隔绝喧嚣"一点点活都干不了啊"；爱玩三角符文的西奥（赞3）"没有真实的五个手指，这些都在搞着玩"。</li><li><strong>广告疲劳与信任质疑</strong>：奇怪的ID增加了（赞4）"被智元广告淹没"；陸之離（赞4）"这个视频是我删了的第9次"；樱岛麻衣的老公（赞3）"这家公司的广告怎么这么多啊……不会是来骗补贴的吧？"；云屿屿丶（赞17）"你得支付我看这视频的钱"；持烛访幽"这比单子佣金可不低"；飘零慕雨"展示铺天盖地宣发的玩具 目的:研发的资金要找地方回收"。</li><li><strong>价格与路线质疑</strong>：衰气的船只"起价2万，我觉得性价比可以先等几年"；无舟横渡暗墟"人形机器人，个人认为是错误路径"；涧边独种青芜"高情商∶开源给用户最大的自由 低情商∶半成品要用户自己改代码"。</li><li><strong>技术质疑（专业观众）</strong>：Loopsaaage（赞6）"能力不是堆出来的，上下文塞得越满，模型反而越容易选错工具"；地狱船长"skill太多会导致幻觉的 而且token消耗量爆炸"。</li><li><strong>安全担忧</strong>：余生只与风月相伴（赞4）"后台入侵才是近在咫尺的危险"；大头玩偶"有人可能会用诱导的方式去让这个机器人去犯罪"。</li><li><strong>风格反差</strong>：诡异的致命旋律（赞6）"鬼畜看得好好的，你怎么开始正经介绍了呢！不务正业！"（UP主回复"接受批评^-^ 下次继续"）；幻想风神文文"元素太多了！"。</li></ul>
+<h2 id="sec-10">3.3 视频3：最大负向簇是"变天话术疲劳"（约15+条）</h2>
+<ul><li><strong>直接批评焦虑营销</strong>：DynamaxZIJUK（赞110）"每天都是变天，靠焦虑吸流量的自媒体"；Elvis199"你天天变天，不过你跟李一舟有一拼！！！"；Tech悠悠（赞6）"核弹爆炸，震惊瘫坐，效果逆天，要没工作"（讽刺科技区标题党四连）。</li><li><strong>"变天"梗的解构式调侃</strong>：大耳怪叫驴werwer（赞46）"AI又变天了，马斯克又坐不下了。我真没空陪你闹了"；阿那斯（赞16）"openai是真就学会遥遥领先这个概念了"；简纸Paper（赞6）"每天都是变天，每天都是科技春晚"；另有"刚才晴天现在多云了""今天小雨转多云""变个毛"等至少6条谐音/反讽。</li><li><strong>标题对标夸大</strong>：豹开心哒（赞38）"别顶opus5.5鞋底了"；ArcueidMP（赞4）"叫板haiku 5.5"；乔衣波衣（赞2）"6.1sol不太碰瓷的了5.5"。</li><li><strong>内容遗漏批评</strong>：hana_0007（赞309，热评第三）"更重要的是，一点不提20x降到10x啊"——重度用户认为速览漏掉了关键定价信息。</li><li><strong>制作反馈</strong>：强力-不粘胶"这期视频的剪辑 一直烦 串不串"；GAKUsojyo/PuPu-Punk"为什么声音听起来像是女生"（音色辨识反馈，非强烈负向）。</li><li><strong>评论区广告污染</strong>：代充、低价API引流至少5条（北昇OvO、早就该忘记啦、苔藓崽崽猪、Codex部署小天才等），损害讨论区信任环境。</li></ul>
+<p><strong>负向共性（定性判断）</strong>：三条视频的负向指向同一根因——<strong>观众认为"叙事强度超过了证据强度"</strong>。视频1把"AI辅助"讲成"AI主导"、视频2把"手机能干的活"包装成机器人价值、视频3把"常规迭代"冠以"叫板/变天"。B站科技区核心观众（重度用户、从业者）密度高，夸大叙事会被高赞评论公开纠偏，且纠偏评论赞数往往进入前五。</p>
+<hr>
+<h1 id="sec-11">4. 内容选题建议分类总结（评论区自发沉淀）</h1>
+<h2 id="sec-12">4.1 视频1评论区提出的选题</h2>
+<div class="table-scroll"><table><thead><tr><th style="text-align:left">选题方向</th><th style="text-align:left">代表评论</th><th style="text-align:left">信号强度</th></tr></thead><tbody><tr><td style="text-align:left">中国军用AI/无人机蜂群实力</td><td style="text-align:left">冲锋在前的狼（赞187）"咱们也有很强的军用ai，比如ai蜂群无人机"；小虎139"不知道我国的水平怎么样？"；狐忘了墟边霞"你猜咱们的军用ai领域什么水平"；92092338291_bili"我们的AI非常厉害，就是没有机会参与"</td><td style="text-align:left">高（多条+高赞）</td></tr><tr><td style="text-align:left">AI情报系统vs真AI的概念辨析</td><td style="text-align:left">轩辕混混（赞2189）、orzsoft（赞24）、下生（赞115）"部队里的AI，那是智库算法+人"</td><td style="text-align:left">高（最高赞UGC之一）</td></tr><tr><td style="text-align:left">帕兰提尔（Palantir）深度拆解</td><td style="text-align:left">哥伦布骑士（赞600，UP主觉得很赞）长评+淦鸠丸叻"pltr：正是在下"</td><td style="text-align:left">高</td></tr><tr><td style="text-align:left">AI战争伦理/电车难题/责任归属</td><td style="text-align:left">拿斧的骚年（赞11）、进击的白井黑子（赞19）、仓央嘉措0257长文</td><td style="text-align:left">中</td></tr><tr><td style="text-align:left">点名讲OpenClaw</td><td style="text-align:left">irlidoia-（赞1）"啥时候讲讲openclaw"</td><td style="text-align:left">低（单条点名）</td></tr><tr><td style="text-align:left">加沙AI识别准确率数据</td><td style="text-align:left">是风__是雨林"我想知道加沙那个算法的识别准确率是多少"</td><td style="text-align:left">中（要数据）</td></tr><tr><td style="text-align:left">AI决策vs人类名将（四渡赤水）</td><td style="text-align:left">QEYIS（赞15）"ai军事部署能力和真人军事部署能力哪个强？"</td><td style="text-align:left">中</td></tr><tr><td style="text-align:left">战争的经济连锁反应（油价/货币）</td><td style="text-align:left">德彪的骷髅（赞233，跑题但高赞）、卿瑾永愛梓（赞6）</td><td style="text-align:left">中（跑题高赞=潜在需求）</td></tr></tbody></table></div>
+<h2 id="sec-13">4.2 视频2评论区提出的选题</h2>
+<div class="table-scroll"><table><thead><tr><th style="text-align:left">选题方向</th><th style="text-align:left">代表评论</th><th style="text-align:left">信号强度</th></tr></thead><tbody><tr><td style="text-align:left">机器人真实家务能力实测（取快递/洗衣/做饭/扶老人）</td><td style="text-align:left">晚风渡过长林（赞3）"拖地炒菜买菜+家教"；溪岸芜苓"奶奶摔倒先扶她起来再背她下楼，能做到我就订一台"；松阶覆上寒苔"你就直说能不能帮我拿个快递！"；未成熟的荀、僭越之手、PANnarrow等至少8条</td><td style="text-align:left">极高（最大需求簇）</td></tr><tr><td style="text-align:left">机器人横向对比（启元Q1 vs T1 vs 宇树 vs 越伴动力）</td><td style="text-align:left">裁流云写私语"t1更实用，q1更好玩"；万圣节卡西"启源q06和起源q1买哪个好？"；云落荒谷汀洲"越伴动力的更可爱"</td><td style="text-align:left">高</td></tr><tr><td style="text-align:left">真实商用落地案例探访</td><td style="text-align:left">长空venera（赞112）深圳影院/咖啡机器人实例；持烛访幽"带娃来深圳的可以来体验"</td><td style="text-align:left">高（最高赞UGC）</td></tr><tr><td style="text-align:left">视觉识别×机械联动真测试</td><td style="text-align:left">LVTV"扔个小球让它放到指定位置"；小斯的黑猫"不能测试其他更有意义的事情吗"</td><td style="text-align:left">中</td></tr><tr><td style="text-align:left">陪伴/情感向机器人（AI女友/女仆定制/机巧少女）</td><td style="text-align:left">小鲨皮皮（赞5）、账号已注销、我懂你we、敛尽星光渡寒夜</td><td style="text-align:left">中（多条但偏玩梗）</td></tr><tr><td style="text-align:left">养老照护市场</td><td style="text-align:left">北方的V局"让机器人照顾老人，市场需求巨大"；超级小黄鸭_Official（赞3）</td><td style="text-align:left">中</td></tr><tr><td style="text-align:left">机器人安全（入侵/诱导犯罪）</td><td style="text-align:left">余生只与风月相伴（赞4）、大头玩偶</td><td style="text-align:left">中</td></tr><tr><td style="text-align:left">技能索引工程（10万技能的正确打开方式）</td><td style="text-align:left">Loopsaaage（赞6）按需加载方案、地狱船长幻觉/token质疑</td><td style="text-align:left">中（专业向）</td></tr><tr><td style="text-align:left">售后/质保/二次开发边界</td><td style="text-align:left">24bili12138"二次开发就没有质保了"</td><td style="text-align:left">低</td></tr></tbody></table></div>
+<h2 id="sec-14">4.3 视频3评论区提出的选题</h2>
+<div class="table-scroll"><table><thead><tr><th style="text-align:left">选题方向</th><th style="text-align:left">代表评论</th><th style="text-align:left">信号强度</th></tr></thead><tbody><tr><td style="text-align:left">模型真实生产环境横评（6.1 Sol vs Opus 5.5 vs Astra）</td><td style="text-align:left">hana<em>0007（赞309）、苦咖柠（赞9）、imfe123（赞5）、鱼头宝宝say（赞24）、bili</em>37927223705（赞7）等大量实测长评</td><td style="text-align:left">极高（讨论主体）</td></tr><tr><td style="text-align:left">封号/订阅/节点避坑指南</td><td style="text-align:left">鈴鈴醬Poi（赞15）、学海无涯大黄蜂（赞19）、雍凝荫（赞24）、恍恍惚惚红红火火哈哈呵呵嘿嘿（赞2）、NvidiaRTX3090ti（赞2）、一条咸水粽</td><td style="text-align:left">高（刚需+广告污染反证需求真实）</td></tr><tr><td style="text-align:left">国内Personal Agent落地差什么（API生态/集成度）</td><td style="text-align:left">Rekovsky（赞4）"国内首先没有统一大家都用的软件其次api接口的开放程度也不统一"；宾利喳喳鸭（赞4）企业接入AI助理"多此一举"</td><td style="text-align:left">高</td></tr><tr><td style="text-align:left">国产模型压力与追赶</td><td style="text-align:left">blibli用户9527（赞37）"现在压力来到国模这边了"；可愛小雪咪（赞17）"云龙虾国内大模型厂商都快玩烂了"</td><td style="text-align:left">高</td></tr><tr><td style="text-align:left">算力硬件周期（Rubin出货→成本下降）</td><td style="text-align:left">llll9497949（赞83）、雷蛇手（赞32）</td><td style="text-align:left">中</td></tr><tr><td style="text-align:left">AI与就业（文职消亡/审核岗背锅）</td><td style="text-align:left">粉丝最爱吃粉丝（赞176+87）</td><td style="text-align:left">高</td></tr><tr><td style="text-align:left">视频制作工具揭秘</td><td style="text-align:left">城北徐公Seven"中间那段生成视频是用什么生成的呀？"</td><td style="text-align:left">低（单条）</td></tr><tr><td style="text-align:left">泛知识扩展（搞钱/商业/心理/英语）</td><td style="text-align:left">西方的观点"多推搞钱商业心理哲学逻辑学健身英语相关内容"</td><td style="text-align:left">低（单条，与账号定位偏离）</td></tr></tbody></table></div>
+<hr>
+<h1 id="sec-15">5. 用户内容偏好画像（基于评论证据的推断）</h1>
+<p>以下每条偏好均标注证据来源，属"有证据支撑的定性判断"：</p>
+<ol><li><strong>要证据链，不要结论轰炸</strong>。视频1要求信源的评论至少4条、"内鬼论"纠偏20+条；视频3热评第三（赞309）直接批评遗漏定价信息。观众构成里有大量高强度使用者与从业者，他们有能力也有意愿公开纠偏。</li><li><strong>要"实体增量"，不要"屏幕搬家"</strong>。视频2近半有效评论在问"这跟手机AI有什么区别"；最高赞UGC（赞112）是真实商用机器人案例。机器人内容的价值锚点=机器身体干了手机干不了的事。</li><li><strong>要性价比判断，不要站队口号</strong>。视频3最高赞对撞（543vs430）是"救场不理想"vs"97%性能20%价格"；重度用户长评全部围绕额度、速度、封号、双持策略。观众把该账号当"消费决策参考"，不是"阵营啦啦队"。</li><li><strong>对焦虑话术已产生抗体</strong>。"变天"在视频3评论区被解构调侃至少10条，最高赞负向（赞110）直指"靠焦虑吸流量"。夸张标题仍能拉新（视频1的241万播放），但正在消耗核心粉丝信任（"这个视频是我删了的第9次"）。</li><li><strong>奖励知识共创型互动</strong>。UP主三条长回复分别获250/304/249赞，超过多数主楼评论；认真接住专业评论=内容二次传播。</li><li><strong>娱乐制作是加分项但有边界</strong>。视频2的梗与运镜获好评（赞76/55），但"元素太多了""鬼畜区？？不务正业"说明梗密度过高会稀释商单信息的可信度。</li><li><strong>中国视角是稳定需求</strong>。三条视频均出现"咱们/我国/国模"相关追问（视频1军用AI、视频3国产模型压力、Rekovsky的国内API生态分析），且多条获高赞。</li><li><strong>信任环境需要维护</strong>。仿冒账号求证2条、数字人质疑1条、评论区代充广告5+条——账号品牌资产正在被外部侵蚀，观众主动来求证说明信任仍在但需要官方动作。</li></ol>
+<hr>
+<h1 id="sec-16">6. 未来内容优化建议</h1>
+<h2 id="sec-17">6.1 叙事与标题（优先级最高）</h2>
+<ul><li><strong>把"归因强度"降到"证据强度"以内</strong>：涉及军事/情报等无法独立验证的题材，标题与正文用"AI辅助了什么、人力情报干了什么"的分层归因，替代"AI击杀"式单一归因。视频1标题"我看未必"本意是降温，但正文叙事仍被观众读成"全程AI指挥"——降温要贯穿全片而非只放在标题。</li><li><strong>停用"变天/叫板/炸裂"类词</strong>：视频3证据显示这类词已被核心观众解构为负面信号。替换为具体信息差标题（例："6.1 Sol实测：半小时任务跑半天，但额度省80%"式的具体数字+取舍结构）。</li><li><strong>商单标题前置"真实测试"承诺</strong>：视频2的教训是"10万个技能"的噱头与"点外卖"的演示落差。商单标题直接写测试项目（"让机器人下楼取快递，它卡在第几级台阶"），把预期管理做在点击前。</li></ul>
+<h2 id="sec-18">6.2 选题排期（按评论区信号强度排序）</h2>
+<ol><li><strong>机器人真家务实测系列</strong>（信号极高）：取快递、洗衣全流程、扶老人三个场景做"失败也播"的实测。评论区已给出验收标准（PANnarrow的洗衣全流程、溪岸芜苓的扶老人下楼），直接当测试脚本用。可延伸"深圳商用机器人实地探访"（长空venera评论的影院/咖啡案例）。</li><li><strong>模型生产环境横评+避坑</strong>（信号极高）：6.1 Sol/Opus 5.5/Astra用同一真实项目跑分，覆盖速度、额度、前端质量、封号风险四维度；把hana_0007批评的"20x降到10x"这类定价细节做成固定栏目"发布会没告诉你的三件事"。封号/订阅/节点指南可单独成篇（注意合规表述）。</li><li><strong>中国AI视角系列</strong>（信号高）：军用AI与无人机蜂群（公开资料范围内）、国产模型追赶进度、国内Personal Agent落地的API生态分析（Rekovsky评论可直接当采访提纲）。</li><li><strong>概念辨析短课</strong>（信号高）："AI情报系统≠AI""计算机辅助≠智能体"——轩辕混混2189赞评论就是现成脚本骨架，且UP主已在回复中给出"算法到Agent"的框架，扩成视频成本低。</li><li><strong>AI与就业</strong>（信号高）：粉丝最爱吃粉丝176赞的"文职消亡+审核岗背锅"是完整论点，可做"哪些岗位正在变成审核岗"的调研型内容。</li><li><strong>帕兰提尔拆解</strong>（信号中高）：哥伦布骑士600赞长评+UP主250赞回复已构成脚本底稿。</li></ol>
+<h2 id="sec-19">6.3 制作与互动</h2>
+<ul><li><strong>信源外显</strong>：视频内固定"信源角标"（报道原文截图/链接），简介区放参考文献。视频1至少4条"信息来源是什么"的追问说明信源展示缺位。</li><li><strong>商单梗密度控制</strong>：保留开场梗与运镜（获好评），产品介绍段降梗密度，把"鬼畜感"与"可信度"分段隔离。</li><li><strong>评论区运营</strong>：①继续长回复专业评论（已被验证有效）；②置顶一条"官方账号矩阵声明"回应仿冒账号与数字人质疑；③定期清理代充/低价API广告（视频3至少5条），保护讨论区信任。</li><li><strong>把高赞评论当选题库</strong>：建立"评论→选题"转化机制，本次三条视频已沉淀20+个可执行选题（见第4节），采纳时在视频里点名原评论用户，形成"评论区共创"的正循环。</li></ul>
+<h2 id="sec-20">6.4 风险与局限说明</h2>
+<ul><li>本次采集以最热排序为主（视频1补充了最新排序），最新排序覆盖有限，长尾新评可能遗漏；采集量约占三条评论总数的28%（427/2214），高赞观点代表性较强，低频观点统计不可外推为精确比例。</li><li>文中所有"约N条"为采集样本内的人工归类计数，非全量评论区统计。</li><li>视频3的点赞/投币/收藏数未采集到，已标注⚠️暂未获取。</li><li>偏好画像为基于评论证据的定性推断，建议与后台完播率、三连转化数据交叉验证后再定排期。</li></ul>
+</div>
+</article>
+
+</body>
+</html>

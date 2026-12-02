@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GenJi 账号数据复盘 · 图表版</title>
+<!-- SECTION: styles -->
+<style>
+:root{
+  --bg:#f5f5f7; --card:#ffffff; --ink:#1d1d1f; --sub:#6e6e73; --line:#e8e8ed;
+  --blue:#0071e3; --green:#34c759; --orange:#ff9500; --red:#ff3b30; --purple:#af52de;
+  --gray:#86868b; --grid:#ececf0; --radius:20px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 80px}
+/* SECTION: nav */
+nav{position:sticky;top:0;z-index:50;background:rgba(245,245,247,.78);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.06)}
+.navin{max-width:1080px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:18px;height:52px;overflow-x:auto;scrollbar-width:none}
+.navin::-webkit-scrollbar{display:none}
+.brand{font-weight:600;font-size:15px;letter-spacing:-.2px;white-space:nowrap;flex:0 0 auto}
+.navin a{color:var(--sub);text-decoration:none;font-size:13px;white-space:nowrap;flex:0 0 auto;transition:color .15s}
+.navin a:hover{color:var(--ink)}
+/* SECTION: hero */
+header{padding:72px 0 30px;text-align:center}
+header h1{font-size:clamp(30px,5vw,48px);font-weight:700;letter-spacing:-.8px;line-height:1.12}
+header p{color:var(--sub);font-size:clamp(15px,2.2vw,19px);margin-top:12px;font-weight:400}
+.hero-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:38px}
+.hk{background:var(--card);border-radius:16px;padding:18px 16px;text-align:center}
+.hk .v{font-size:clamp(22px,3vw,30px);font-weight:700;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.hk .v.b{color:var(--blue)} .hk .v.g{color:var(--green)}
+.hk .k{color:var(--sub);font-size:12px;margin-top:4px}
+/* SECTION: section & cards */
+section{margin-top:56px}
+.sh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.sh h2{font-size:clamp(21px,3vw,27px);font-weight:700;letter-spacing:-.4px}
+.sh .n{color:var(--gray);font-size:12px;font-weight:500}
+.lede{color:var(--sub);font-size:14px;margin-bottom:16px;max-width:64em}
+.lede b{color:var(--ink);font-weight:600}
+.card{background:var(--card);border-radius:var(--radius);padding:22px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card + .card{margin-top:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.chart{width:100%;overflow-x:auto}
+.chart svg{display:block;width:100%;height:auto;min-width:560px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.note{margin-top:12px;background:#f5f5f7;border-radius:12px;padding:11px 14px;font-size:12.5px;color:var(--sub)}
+.note b{color:var(--ink)}
+.note.warn{background:rgba(255,59,48,.06);color:#8a2b24}
+.note.warn b{color:var(--red)}
+/* SECTION: controls */
+.seg{display:inline-flex;background:#e9e9eb;border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap;margin-bottom:16px}
+.seg button{border:0;background:transparent;color:var(--sub);font-family:var(--font);font-size:13px;padding:7px 14px;border-radius:8px;cursor:pointer;transition:.15s;min-height:34px}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+/* SECTION: mini stat rows */
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.pbox{background:var(--card);border-radius:16px;padding:18px}
+.pbox h4{font-size:13px;color:var(--sub);font-weight:600;margin-bottom:10px}
+.big{font-size:34px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.big.red{color:var(--red)} .big.green{color:var(--green)} .big.blue{color:var(--blue)}
+.sub2{color:var(--sub);font-size:12.5px;margin-top:4px}
+/* SECTION: chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#f5f5f7;border-radius:999px;padding:7px 14px;font-size:12.5px;color:var(--ink)}
+.chip.hi{background:rgba(255,59,48,.08);color:#a0342c}
+.chip.done{background:rgba(52,199,89,.1);color:#1d7a3c}
+footer{margin-top:70px;color:var(--gray);font-size:12px;text-align:center;line-height:2}
+@media(max-width:640px){
+  .wrap{padding:0 14px 60px}
+  header{padding:48px 0 22px}
+  .card{padding:16px;border-radius:16px}
+  .chart svg{min-width:520px}
+}
+</style>
+</head>
+<body><nav class="pack-original-nav"><a href="../00_%E5%AF%BC%E8%88%AA/%E6%89%93%E5%BC%80%E6%9C%AC%E8%8A%82%E6%88%90%E6%9E%9C.html">← 本节成果目录</a><span>GenJi × 千问 · 课程生成案例</span></nav>
+<!-- SECTION: nav -->
+<nav><div class="navin">
+  <span class="brand">GenJi 数据复盘</span>
+  <a href="#trend">周度趋势</a><a href="#scatter">播放×转化</a><a href="#weekday">星期规律</a>
+  <a href="#robust">极端值陷阱</a><a href="#anomaly">10月异动</a><a href="#videos">稿件榜</a><a href="#quality">数据质量</a>
+</div></nav>
+
+<div class="wrap">
+<!-- SECTION: hero -->
+<header>
+  <h1>播放量，不等于涨粉。</h1>
+  <p>GenJi 账号 90 天数据复盘 · 2026-07-25 至 2026-10-22 · 14 条稿件 · 14 周</p>
+  <div class="hero-kpi">
+    <div class="hk"><div class="v">347.6万</div><div class="k">粉丝总数（10-24）</div></div>
+    <div class="hk"><div class="v g">+18.3万</div><div class="k">180 天净增粉</div></div>
+    <div class="hk"><div class="v">1,124.2万</div><div class="k">近 90 天播放</div></div>
+    <div class="hk"><div class="v">69.2万</div><div class="k">近 90 天互动总量</div></div>
+    <div class="hk"><div class="v b">8 / 14</div><div class="k">百万播放稿件</div></div>
+  </div>
+</header>
+
+<!-- SECTION: trend -->
+<section id="trend">
+  <div class="sh"><h2>周度趋势</h2><span class="n">柱＝播放量 · 线＝涨粉效率（粉/万播放）</span></div>
+  <p class="lede">10/05 那周播放量跌到谷底，涨粉效率却冲到全周期最高——<b>两条线的背离就是本账号的核心特征</b>。</p>
+  <div class="card"><div class="chart" id="c-trend"></div>
+    <div class="legend"><span><i style="background:#d2d2d7"></i>周播放量</span><span><i style="background:var(--blue)"></i>涨粉效率</span><span><i style="background:var(--orange)"></i>部分周（不足7天）</span></div>
+  </div>
+</section>
+
+<!-- SECTION: scatter -->
+<section id="scatter">
+  <div class="sh"><h2>播放量 × 涨粉效率</h2><span class="n">14 条稿件 · 纵轴对数刻度</span></div>
+  <p class="lede">点越靠右上越好。实际分布是<b>左上（低播放高转化）与右下（高播放低转化）两端</b>，中间稀薄——两个能力几乎不重叠。</p>
+  <div class="card"><div class="chart" id="c-scatter"></div></div>
+</section>
+
+<!-- SECTION: weekday -->
+<section id="weekday">
+  <div class="sh"><h2>星期规律</h2><span class="n">日度数据 · 每组 n≥12</span></div>
+  <p class="lede">周末播放高、转化低；工作日相反。<b>但无发布日历，不能排除是内容排期造成的混淆</b>，暂不可据此调排期。</p>
+  <div class="card"><div class="chart" id="c-weekday"></div>
+    <div class="legend"><span><i style="background:#d2d2d7"></i>日均播放</span><span><i style="background:var(--green)"></i>涨粉效率（合计口径）</span></div>
+  </div>
+</section>
+
+<!-- SECTION: month -->
+<section id="month">
+  <div class="sh"><h2>月度对比</h2><span class="n">10 月＝低播放 · 高转化</span></div>
+  <div class="card"><div class="chart" id="c-month"></div>
+    <div class="legend"><span><i style="background:#d2d2d7"></i>日均播放</span><span><i style="background:var(--blue)"></i>涨粉效率</span></div>
+  </div>
+</section>
+
+<!-- SECTION: robust -->
+<section id="robust">
+  <div class="sh"><h2>极端值陷阱</h2><span class="n">n=10 样本 · 稳健性检验</span></div>
+  <p class="lede">表面结论「去掉【】前缀更好」涨粉效率高 6 倍；<b>剔除《爆肝》一条后四项指标全部反转</b>。单条极端值足以制造假规律。</p>
+  <div class="grid2">
+    <div class="card"><div class="chart" id="c-r1"></div></div>
+    <div class="card"><div class="chart" id="c-r2"></div></div>
+    <div class="card"><div class="chart" id="c-r3"></div></div>
+  </div>
+  <div class="note warn"><b>规则：</b>任何分组结论先算含极端值、再算剔除后，并列展示；反转即标为伪结论，不写入建议。唯一保留的优势是【】前缀播放量 +60%（剔除后仍成立）。</div>
+</section>
+
+<!-- SECTION: anomaly -->
+<section id="anomaly">
+  <div class="sh"><h2>10 月涨粉异动</h2><span class="n">2026-10-08 ~ 10-15 · 8 天</span></div>
+  <p class="lede">播放量只有 8 月高峰日的 1/10，涨粉却是 2.1 倍。<b>播放/访客比从 81.6 崩到 9.8</b>——关注不是从视频播放来的，成因未知。</p>
+  <div class="pair">
+    <div class="pbox"><h4>涨粉效率（粉/万播放）</h4><div class="big red">21.2×</div><div class="sub2">窗口 616.2 vs 8月高峰日 29.1</div></div>
+    <div class="pbox"><h4>播放 / 访客比</h4><div class="big blue">9.8</div><div class="sub2">对照组为 81.6 —— 访客量级追平播放量级</div></div>
+    <div class="pbox"><h4>访客关注转化率</h4><div class="big green">60.2%</div><div class="sub2">对照组 23.7%</div></div>
+    <div class="pbox"><h4>窗口访客增长</h4><div class="big">+53.9%</div><div class="sub2">3,165 → 4,870，而播放压在 3.7–4.7 万低位</div></div>
+  </div>
+  <div class="note"><b>四项候选假设（均无数据支撑）：</b>站外导流 / 充电直播等视频外场景 / 合集搜索位发酵 / 平台口径变更。反例：10/17 播放冲至全周期最高 53.6 万，效率回落到 36.7——异动与播放高峰是两件独立的事。</div>
+</section>
+
+<!-- SECTION: videos -->
+<section id="videos">
+  <div class="sh"><h2>稿件榜</h2><span class="n">14 条 · 切换指标重排</span></div>
+  <div class="seg" id="vseg">
+    <button type="button" data-k="fpe" class="on">涨粉效率</button>
+    <button type="button" data-k="plays">播放量</button>
+    <button type="button" data-k="follows">涨粉量</button>
+    <button type="button" data-k="progress">播放进度</button>
+    <button type="button" data-k="favRate">收藏率</button>
+  </div>
+  <div class="card"><div class="chart" id="c-videos"></div>
+    <div class="note" id="vnote"></div>
+  </div>
+</section>
+
+<!-- SECTION: quality -->
+<section id="quality">
+  <div class="sh"><h2>数据质量与缺口</h2></div>
+  <div class="card">
+    <h4 style="font-size:13px;color:var(--sub);margin-bottom:10px">异常记录（保留原值，未填0未删行）</h4>
+    <div class="chips">
+      <span class="chip hi">08-03 评论 −85</span>
+      <span class="chip hi">08-25 评论 −739（90天最大单点）</span>
+      <span class="chip hi">08-28 净增粉 −440</span>
+      <span class="chip done">90 天日度 vs 累计行对账 100% 相等</span>
+      <span class="chip done">空值 0 处 · 重复记录 0 条</span>
+    </div>
+    <h4 style="font-size:13px;color:var(--sub);margin:18px 0 10px">数据缺口（对应维度不可分析）</h4>
+    <div class="chips">
+      <span class="chip">曝光量 / CTR 缺失 → 点击维度不可分析</span>
+      <span class="chip">视频时长缺失 → 播放进度不可跨片比较</span>
+      <span class="chip">评论正文缺失 → 不做评论归因</span>
+      <span class="chip">流量来源缺失 → 10月异动成因待定</span>
+      <span class="chip">粉丝总数基数缺失</span>
+      <span class="chip">留存曲线缺失</span>
+      <span class="chip">运营动作记录缺失</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  数据来源：哔哩哔哩创作中心后台导出（近期稿件对比 ×2、近90天数据趋势 ×2、粉丝画像）<br>
+  查询与核算日期 2026-10-23；粉丝总数截至 2026-10-24 · 涨粉效率＝涨粉量÷播放量×10000<br>
+  全部归因为相关性观察，非受控实验结论；n&lt;3 的分组不作规律
+</footer>
+</div>
+
+<script>
+/* SECTION: data */
+var WEEKS=[["07/20",7,506829,101.7,0],["07/27",7,902892,66.2,0],["08/03",7,1815859,35.2,0],["08/10",7,1901983,27.0,0],["08/17",7,759009,39.5,0],["08/24",7,1204058,31.3,0],["08/31",7,1102856,47.2,0],["09/07",7,1025224,48.0,0],["09/14",7,1133066,48.4,0],["09/21",7,858375,49.6,0],["09/28",7,701289,60.8,0],["10/05",7,313066,374.4,0],["10/12",7,1058013,131.0,0],["10/19",4,468742,190.3,1]];
+/* title, date, plays, follows, fpe, progress, favRate, interRate(可空) */
+var VIDEOS=[
+["爆肝2个月·AI漫剧全流程","07-09",1079000,29000,268.8,17.9,10.01,21.44],
+["为什么你的直觉总在骗你","08-08",811000,1763,21.7,16.6,1.23,6.58],
+["AI把好莱坞打懵了之后","05-27",870000,4523,52.0,11.1,null,null],
+["马斯克式决策遇上AI志愿","06-23",1241000,1533,12.4,5.9,0.97,7.33],
+["顶级动画公司的秘密配方","07-07",1275000,1414,11.1,10.6,0.57,3.20],
+["AI懂封面·1万人找密码","07-01",837000,875,10.5,5.6,0.83,4.48],
+["五款APP「AI智商」横测","05-13",646000,730,11.3,21.8,null,null],
+["如果人生能重开","07-17",967000,695,7.2,10.1,0.51,3.52],
+["线下维修电脑暗藏玄机","07-02",1260000,713,5.7,9.7,0.64,2.75],
+["GTA6 三小时复刻","08-13",729000,380,5.2,8.9,null,null],
+["汽车人离我们有多远","06-26",3023000,1458,4.8,5.1,0.32,2.41],
+["AI越聪明越不会工作","06-24",1848000,868,4.7,6.9,0.60,3.38],
+["鱿鱼游戏·三款AI搭子","08-27",1131000,256,2.3,5.8,null,null],
+["Vibe Coding竞赛落败","08-05",1017000,217,2.1,5.6,0.72,3.54]];
+var WD=[["周一",98883,122.8],["周二",107208,101.2],["周三",75084,153.6],["周四",106300,86.4],["周五",140262,58.2],["周六",177996,53.3],["周日",169790,67.8]];
+var MON=[["7月",58114,160.4,7],["8月",154019,58.4,31],["9月",140738,59.3,30],["10月",83545,187.7,22]];
+var ROB={labels:["有【】前缀 n5","无前缀 n5","剔除爆肝 n4"],metrics:[
+  {name:"涨粉效率",unit:"粉/万播放",vals:[9.9,59.9,7.7],fmt:function(v){return v}},
+  {name:"互动率",unit:"%",vals:[4.49,7.24,3.69],fmt:function(v){return v}},
+  {name:"收藏率",unit:"%",vals:[0.75,2.53,0.66],fmt:function(v){return v}}]};
+
+/* SECTION: svg helpers */
+function svgOpen(w,h){return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="xMidYMid meet" role="img">'}
+function txt(x,y,s,size,fill,anchor,weight){return '<text x="'+x+'" y="'+y+'" font-size="'+(size||11)+'" fill="'+(fill||'#86868b')+'" text-anchor="'+(anchor||'middle')+'"'+(weight?' font-weight="'+weight+'"':'')+' data-t="'+s+'"></text>'}
+function fillTexts(el){var ts=el.querySelectorAll('text[data-t]');for(var i=0;i<ts.length;i++){ts[i].textContent=ts[i].getAttribute('data-t')}}
+function wan(v){return v>=10000?(Math.round(v/1000)/10)+'万':String(v)}
+function set(el,html){el.innerHTML=html;fillTexts(el)}
+
+/* SECTION: chart-trend */
+(function(){
+  var W=1000,H=300,ml=56,mr=52,mt=16,mb=40,iw=W-ml-mr,ih=H-mt-mb;
+  var maxP=2000000,maxF=400,gap=iw/WEEKS.length,bw=gap*0.58;
+  var s=svgOpen(W,H);
+  for(var i=0;i<=4;i++){var y=mt+ih-ih*i/4;
+    s+='<line x1="'+ml+'" y1="'+y+'" x2="'+(ml+iw)+'" y2="'+y+'" stroke="#ececf0"/>';
+    s+=txt(ml-8,y+4,wan(maxP*i/4),10,'#86868b','end');
+    s+=txt(ml+iw+8,y+4,String(maxF*i/4),10,'#0071e3','start');}
+  var pts=[];
+  WEEKS.forEach(function(w,i){
+    var x=ml+gap*i+(gap-bw)/2,h=ih*(w[2]/maxP);
+    s+='<rect x="'+x.toFixed(1)+'" y="'+(mt+ih-h).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="4" fill="'+(w[4]?'#ff9500':'#d2d2d7')+'"><title>'+w[0]+' 播放 '+wan(w[2])+'｜效率 '+w[3]+'</title></rect>';
+    s+=txt(x+bw/2,H-mb+16,w[0],10);
+    pts.push([ml+gap*i+gap/2, mt+ih-ih*(w[3]/maxF)]);
+  });
+  s+='<polyline points="'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ')+'" fill="none" stroke="#0071e3" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
+  pts.forEach(function(p,i){s+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(WEEKS[i][3]>150?5:3.6)+'" fill="#fff" stroke="#0071e3" stroke-width="2.2"><title>'+WEEKS[i][0]+' 效率 '+WEEKS[i][3]+'</title></circle>'});
+  set(document.getElementById('c-trend'),s+'</svg>');
+})();
+
+/* SECTION: chart-scatter */
+(function(){
+  var W=1000,H=360,ml=58,mr=20,mt=18,mb=44,iw=W-ml-mr,ih=H-mt-mb;
+  var minX=600000,maxX=3200000,lo=Math.log10(1.8),hi=Math.log10(300);
+  function X(p){return ml+iw*(Math.min(maxX,Math.max(minX,p))-minX)/(maxX-minX)}
+  function Y(f){return mt+ih-ih*(Math.log10(Math.max(1.8,f))-lo)/(hi-lo)}
+  var s=svgOpen(W,H);
+  [2,5,10,20,50,100,200].forEach(function(t){var y=Y(t);
+    s+='<line x1="'+ml+'" y1="'+y+'" x2="'+(ml+iw)+'" y2="'+y+'" stroke="#ececf0"/>'+txt(ml-8,y+4,String(t),10,'#86868b','end')});
+  [1000000,2000000,3000000].forEach(function(p){var x=X(p);
+    s+='<line x1="'+x+'" y1="'+mt+'" x2="'+x+'" y2="'+(mt+ih)+'" stroke="#ececf0" stroke-dasharray="3,4"/>'+txt(x,H-mb+16,wan(p),10)});
+  s+=txt(ml+iw/2,H-6,'播放量',11,'#6e6e73');
+  VIDEOS.forEach(function(v){
+    var ir=v[7], col=ir==null?'#af52de':(v[4]>=20?'#34c759':(v[4]<6?'#ff3b30':'#0071e3'));
+    s+='<circle cx="'+X(v[2]).toFixed(1)+'" cy="'+Y(v[4]).toFixed(1)+'" r="7" fill="'+col+'" fill-opacity=".82"><title>'+v[0]+'｜播放 '+wan(v[2])+'｜效率 '+v[4]+'</title></circle>';
+    s+=txt(X(v[2])+11,Y(v[4])+4,v[0],10,col,'start');
+  });
+  s+=txt(ml+8,mt+12,'低播放 · 高转化',11,'#34c759','start','600');
+  s+=txt(ml+iw-8,mt+ih-10,'高播放 · 低转化',11,'#ff3b30','end','600');
+  set(document.getElementById('c-scatter'),s+'</svg>');
+})();
+
+/* SECTION: chart-weekday */
+(function(){
+  var W=1000,H=280,ml=56,mr=52,mt=16,mb=36,iw=W-ml-mr,ih=H-mt-mb;
+  var maxP=200000,maxF=175,gap=iw/WD.length,bw=gap*0.5;
+  var s=svgOpen(W,H);
+  for(var i=0;i<=4;i++){var y=mt+ih-ih*i/4;
+    s+='<line x1="'+ml+'" y1="'+y+'" x2="'+(ml+iw)+'" y2="'+y+'" stroke="#ececf0"/>';
+    s+=txt(ml-8,y+4,wan(maxP*i/4),10,'#86868b','end');
+    s+=txt(ml+iw+8,y+4,String(maxF*i/4),10,'#34c759','start');}
+  WD.forEach(function(w,i){
+    var x=ml+gap*i+(gap-bw)/2,h=ih*(w[1]/maxP);
+    s+='<rect x="'+x.toFixed(1)+'" y="'+(mt+ih-h).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="4" fill="#d2d2d7"><title>'+w[0]+' 日均播放 '+wan(w[1])+'</title></rect>';
+    s+=txt(x+bw/2,H-mb+16,w[0],11);
+  });
+  var pts=WD.map(function(w,i){return [ml+gap*i+gap/2, mt+ih-ih*(w[2]/maxF)]});
+  s+='<polyline points="'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ')+'" fill="none" stroke="#34c759" stroke-width="2.4" stroke-linejoin="round"/>';
+  pts.forEach(function(p,i){s+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.8" fill="#fff" stroke="#34c759" stroke-width="2.2"><title>'+WD[i][0]+' 效率 '+WD[i][2]+'</title></circle>'+txt(p[0],p[1]-10,String(WD[i][2]),10,'#34c759')});
+  set(document.getElementById('c-weekday'),s+'</svg>');
+})();
+
+/* SECTION: chart-month */
+(function(){
+  var W=1000,H=260,ml=56,mr=52,mt=16,mb=36,iw=W-ml-mr,ih=H-mt-mb;
+  var maxP=175000,maxF=200,gap=iw/MON.length,bw=gap*0.42;
+  var s=svgOpen(W,H);
+  for(var i=0;i<=4;i++){var y=mt+ih-ih*i/4;
+    s+='<line x1="'+ml+'" y1="'+y+'" x2="'+(ml+iw)+'" y2="'+y+'" stroke="#ececf0"/>';
+    s+=txt(ml-8,y+4,wan(maxP*i/4),10,'#86868b','end');
+    s+=txt(ml+iw+8,y+4,String(maxF*i/4),10,'#0071e3','start');}
+  MON.forEach(function(m,i){
+    var x=ml+gap*i+(gap-bw)/2,h=ih*(m[1]/maxP);
+    s+='<rect x="'+x.toFixed(1)+'" y="'+(mt+ih-h).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="4" fill="#d2d2d7"><title>'+m[0]+' 日均播放 '+wan(m[1])+'（'+m[3]+'天）</title></rect>';
+    s+=txt(x+bw/2,H-mb+16,m[0],11);
+  });
+  var pts=MON.map(function(m,i){return [ml+gap*i+gap/2, mt+ih-ih*(m[2]/maxF)]});
+  s+='<polyline points="'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ')+'" fill="none" stroke="#0071e3" stroke-width="2.4" stroke-linejoin="round"/>';
+  pts.forEach(function(p,i){s+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="4" fill="#fff" stroke="#0071e3" stroke-width="2.2"><title>'+MON[i][0]+' 效率 '+MON[i][2]+'</title></circle>'+txt(p[0],p[1]-10,String(MON[i][2]),10,'#0071e3')});
+  set(document.getElementById('c-month'),s+'</svg>');
+})();
+
+/* SECTION: chart-robust */
+ROB.metrics.forEach(function(m,idx){
+  var W=460,H=230,ml=16,mr=16,mt=34,mb=30,iw=W-ml-mr,ih=H-mt-mb;
+  var max=Math.max.apply(null,m.vals)*1.15,gap=iw/3,bw=gap*0.5;
+  var s=svgOpen(W,H);
+  s+=txt(ml+2,18,m.name+'（'+m.unit+'）',13,'#1d1d1f','start','600');
+  var cols=['#d2d2d7','#ff9500','#34c759'];
+  m.vals.forEach(function(v,i){
+    var x=ml+gap*i+(gap-bw)/2,h=ih*(v/max);
+    s+='<rect x="'+x.toFixed(1)+'" y="'+(mt+ih-h).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="6" fill="'+cols[i]+'"><title>'+ROB.labels[i]+' '+v+m.unit+'</title></rect>';
+    s+=txt(x+bw/2,mt+ih-h-8,String(v),13,cols[i]==='#d2d2d7'?'#86868b':cols[i],'middle','700');
+    s+=txt(x+bw/2,H-10,ROB.labels[i].split(' ')[0],10.5,'#6e6e73');
+  });
+  set(document.getElementById('c-r'+(idx+1)),s+'</svg>');
+});
+
+/* SECTION: chart-videos + REQ-001 */
+var VMETA={fpe:{name:'涨粉效率',unit:'粉/万播放'},plays:{name:'播放量',unit:''},follows:{name:'涨粉量',unit:''},progress:{name:'播放进度',unit:'%'},favRate:{name:'收藏率',unit:'%'}};
+var VIDX={fpe:4,plays:2,follows:3,progress:5,favRate:6};
+function drawVideos(k){
+  var idx=VIDX[k], rows=VIDEOS.filter(function(v){return v[idx]!=null})
+    .sort(function(a,b){return b[idx]-a[idx]});
+  var W=1000,rowH=34,mt=8,ml=210,mr=90,H=mt+rows.length*rowH+10;
+  var max=rows[0][idx];
+  var s=svgOpen(W,H);
+  rows.forEach(function(v,i){
+    var y=mt+i*rowH, w=(W-ml-mr)*(v[idx]/max);
+    var col=k==='fpe'?(v[idx]>=20?'#34c759':(v[idx]<6?'#ff3b30':'#0071e3')):(k==='plays'?'#0071e3':'#86868b');
+    s+='<rect x="'+ml+'" y="'+(y+6)+'" width="'+Math.max(w,3).toFixed(1)+'" height="'+(rowH-14)+'" rx="6" fill="'+col+'" fill-opacity=".85"><title>'+v[0]+' '+v[idx]+VMETA[k].unit+'</title></rect>';
+    s+=txt(ml-10,y+rowH/2+1,v[0]+' · '+v[1],12,'#1d1d1f','end');
+    var lab=(k==='plays'||k==='follows')?wan(v[idx]):(v[idx]+VMETA[k].unit);
+    s+=txt(ml+Math.max(w,3)+10,y+rowH/2+1,lab,12,'#6e6e73','start','600');
+  });
+  set(document.getElementById('c-videos'),s+'</svg>');
+  document.getElementById('vnote').textContent='按「'+VMETA[k].name+'」降序 · 仅含有该字段稿件 '
+    +rows.length+' 条 · 《爆肝》涨粉效率 268.8 为全账号第一（次高的 12.4 倍），但 n=1 待验证';
+}
+(function(){
+  var seg=document.getElementById('vseg');
+  var bs=seg.querySelectorAll('button');
+  for(var i=0;i<bs.length;i++){
+    bs[i].addEventListener('click',function(){
+      for(var j=0;j<bs.length;j++)bs[j].classList.remove('on');
+      this.classList.add('on');
+      drawVideos(this.getAttribute('data-k'));
+    });
+  }
+  drawVideos('fpe');
+})();
+</script>
+</body>
+</html>

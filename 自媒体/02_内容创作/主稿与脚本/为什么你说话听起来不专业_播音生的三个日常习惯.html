@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>为什么你说话听起来不专业：播音生的三个日常习惯</title>
+<style>
+:root {
+  --milk: #F5F3EF;
+  --ink: #1A1A1A;
+  --electric: #0066FF;
+  --electric-light: #E8F0FE;
+  --gray-1: #2D2D2D;
+  --gray-2: #6B6B6B;
+  --gray-3: #9E9E9E;
+  --gray-4: #D4D4D4;
+  --gray-5: #EEEEEE;
+  --green: #2E7D32;
+  --green-light: #E8F5E9;
+  --amber: #F57F17;
+  --amber-light: #FFF8E1;
+  --red: #E53935;
+  --red-light: #FFEBEE;
+  --purple: #7B1FA2;
+  --purple-light: #F3E5F5;
+  --teal: #00897B;
+  --teal-light: #E0F2F1;
+  --card-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--milk);
+  color: var(--ink);
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+}
+.container { max-width: 820px; margin: 0 auto; padding: 24px 20px; }
+
+/* ===== HERO ===== */
+.hero {
+  background: var(--ink);
+  color: var(--milk);
+  padding: 56px 0 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  margin: -24px -20px 36px;
+  padding-left: 20px; padding-right: 20px;
+}
+.hero::before {
+  content: '';
+  position: absolute; top:0; left:0; right:0; bottom:0;
+  background: repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(0,102,255,0.05) 59px, rgba(0,102,255,0.05) 60px);
+}
+.hero-inner { position: relative; z-index:1; }
+.hero .kicker { font-size: 12px; font-weight: 600; color: var(--electric); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+.hero h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.3; margin-bottom: 10px; }
+.hero .sub { font-size: 14px; color: var(--gray-3); line-height: 1.6; }
+.hero .chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+.hero .chip {
+  background: rgba(0,102,255,0.15);
+  color: var(--electric);
+  font-size: 11px; font-weight: 600;
+  padding: 4px 12px; border-radius: 16px;
+}
+
+/* ===== SECTION HEAD ===== */
+.sec-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 2px; color: var(--electric); margin-bottom: 4px;
+}
+.sec-title { font-size: 22px; font-weight: 800; margin-bottom: 6px; line-height: 1.3; }
+.sec-desc { font-size: 14px; color: var(--gray-2); margin-bottom: 24px; }
+
+/* ===== ARTICLE BODY ===== */
+.article-body { margin-bottom: 48px; }
+.article-body p { font-size: 15px; line-height: 1.9; margin-bottom: 16px; color: var(--gray-1); }
+.article-body p.lead { font-size: 16px; font-weight: 500; color: var(--ink); border-left: 3px solid var(--electric); padding-left: 16px; }
+
+/* ===== SOUND COMPARE CARD (声音对比卡) ===== */
+.sound-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 20px 0;
+}
+.sound-side {
+  border-radius: 12px;
+  padding: 20px;
+  position: relative;
+  box-shadow: var(--card-shadow);
+}
+.sound-side.before {
+  background: var(--red-light);
+  border: 1px solid rgba(229,57,53,0.2);
+}
+.sound-side.after {
+  background: var(--green-light);
+  border: 1px solid rgba(46,125,50,0.2);
+}
+.sound-tag {
+  display: inline-block;
+  font-size: 10px; font-weight: 700;
+  padding: 2px 8px; border-radius: 4px;
+  margin-bottom: 8px;
+}
+.sound-side.before .sound-tag { background: var(--red); color: #fff; }
+.sound-side.after .sound-tag { background: var(--green); color: #fff; }
+.sound-text {
+  font-size: 14px; line-height: 1.8; color: var(--gray-1);
+}
+.sound-text em {
+  font-style: normal;
+  padding: 1px 4px; border-radius: 3px;
+  font-weight: 600;
+}
+.sound-side.before .sound-text em { background: rgba(229,57,53,0.12); color: var(--red); }
+.sound-side.after .sound-text em { background: rgba(46,125,50,0.12); color: var(--green); }
+.sound-note {
+  font-size: 11px; color: var(--gray-3); margin-top: 8px; font-style: italic;
+}
+
+/* ===== HABIT CARD ===== */
+.habit-card {
+  background: #fff;
+  border: 1px solid var(--gray-5);
+  border-radius: 14px;
+  padding: 28px;
+  margin: 28px 0;
+  box-shadow: var(--card-shadow);
+  position: relative;
+  overflow: hidden;
+}
+.habit-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 4px;
+}
+.habit-card.h1::before { background: linear-gradient(90deg, var(--teal), #26A69A); }
+.habit-card.h2::before { background: linear-gradient(90deg, var(--purple), #AB47BC); }
+.habit-card.h3::before { background: linear-gradient(90deg, var(--amber), #FFB300); }
+
+.habit-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border-radius: 50%;
+  font-size: 14px; font-weight: 800; color: #fff;
+  margin-bottom: 12px;
+}
+.habit-card.h1 .habit-num { background: var(--teal); }
+.habit-card.h2 .habit-num { background: var(--purple); }
+.habit-card.h3 .habit-num { background: var(--amber); }
+
+.habit-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+.habit-card .explain { font-size: 14px; color: var(--gray-1); line-height: 1.8; margin-bottom: 16px; }
+
+/* ===== PRACTICE STEP (练习步骤) ===== */
+.practice {
+  background: var(--milk);
+  border: 1px solid var(--gray-5);
+  border-radius: 10px;
+  padding: 20px;
+  margin: 16px 0;
+}
+.practice-title {
+  font-size: 12px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; margin-bottom: 12px;
+}
+.habit-card.h1 .practice-title { color: var(--teal); }
+.habit-card.h2 .practice-title { color: var(--purple); }
+.habit-card.h3 .practice-title { color: var(--amber); }
+
+.step {
+  display: flex; gap: 12px; align-items: flex-start;
+  margin-bottom: 10px;
+}
+.step-num {
+  min-width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0; margin-top: 2px;
+}
+.habit-card.h1 .step-num { background: var(--teal); }
+.habit-card.h2 .step-num { background: var(--purple); }
+.habit-card.h3 .step-num { background: var(--amber); }
+.step-text { font-size: 13px; color: var(--gray-1); line-height: 1.7; }
+
+/* ===== JUDGE BOX (判断标准) ===== */
+.judge-box {
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin: 12px 0;
+  font-size: 13px; line-height: 1.7;
+}
+.judge-label {
+  font-size: 11px; font-weight: 700; margin-bottom: 4px;
+}
+.habit-card.h1 .judge-box { background: var(--teal-light); border: 1px solid rgba(0,137,123,0.15); }
+.habit-card.h1 .judge-label { color: var(--teal); }
+.habit-card.h2 .judge-box { background: var(--purple-light); border: 1px solid rgba(123,31,162,0.15); }
+.habit-card.h2 .judge-label { color: var(--purple); }
+.habit-card.h3 .judge-box { background: var(--amber-light); border: 1px solid rgba(245,127,23,0.15); }
+.habit-card.h3 .judge-label { color: var(--amber); }
+
+/* ===== ACCENT DEMO (重音演示) ===== */
+.accent-group {
+  display: flex; flex-direction: column; gap: 8px;
+  margin: 12px 0;
+}
+.accent-line {
+  background: #fff;
+  border: 1px solid var(--gray-5);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 14px; line-height: 1.8;
+}
+.accent-line strong {
+  color: var(--purple);
+  font-weight: 800;
+  font-size: 15px;
+  text-decoration: underline;
+  text-decoration-color: rgba(123,31,162,0.3);
+  text-underline-offset: 3px;
+}
+.accent-meaning {
+  font-size: 12px; color: var(--gray-2);
+  margin-left: 4px;
+}
+
+/* ===== PENDING BOX (待补标记) ===== */
+.pending {
+  background: var(--amber-light);
+  border: 1px dashed var(--amber);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 12px; color: var(--amber);
+  margin: 12px 0;
+  font-weight: 600;
+}
+.pending::before { content: '待补 '; font-weight: 800; }
+
+/* ===== REFERENCE CARD (对标引用卡) ===== */
+.ref-card {
+  background: var(--electric-light);
+  border: 1px solid rgba(0,102,255,0.15);
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin: 16px 0;
+  font-size: 13px; line-height: 1.7; color: var(--gray-1);
+}
+.ref-card .ref-label {
+  font-size: 10px; font-weight: 700; color: var(--electric);
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;
+}
+.ref-card .ref-source {
+  font-size: 11px; color: var(--gray-3); margin-top: 6px;
+}
+
+/* ===== MATERIAL TABLE ===== */
+.mat-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 16px 0; }
+.mat-table th {
+  background: var(--ink); color: var(--milk);
+  padding: 10px 14px; text-align: left; font-weight: 600; font-size: 12px;
+}
+.mat-table td {
+  padding: 10px 14px; border-bottom: 1px solid var(--gray-5);
+  color: var(--gray-1); vertical-align: top;
+}
+.mat-table tr:hover td { background: var(--electric-light); }
+.mat-status { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+.mat-ok { background: var(--green-light); color: var(--green); }
+.mat-pending { background: var(--amber-light); color: var(--amber); }
+.mat-no { background: var(--red-light); color: var(--red); }
+
+/* ===== FULL SCRIPT (展开阅读) ===== */
+details {
+  background: #fff;
+  border: 1px solid var(--gray-5);
+  border-radius: 12px;
+  margin: 20px 0;
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+}
+details summary {
+  padding: 16px 20px;
+  font-size: 14px; font-weight: 700;
+  cursor: pointer; list-style: none;
+  display: flex; align-items: center; gap: 8px;
+  user-select: none;
+}
+details summary::before {
+  content: '+';
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px;
+  background: var(--electric-light); color: var(--electric);
+  border-radius: 50%; font-size: 16px; font-weight: 700;
+  flex-shrink: 0;
+}
+details[open] summary::before { content: '-'; }
+details .detail-body {
+  padding: 0 20px 24px;
+  font-size: 14px; color: var(--gray-1); line-height: 2;
+}
+details .detail-body p { margin-bottom: 14px; }
+details .detail-body .time-mark {
+  display: inline-block; background: var(--electric); color: #fff;
+  font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px;
+  margin-right: 6px;
+}
+details .detail-body .voice-mark {
+  display: inline-block; background: var(--purple-light); color: var(--purple);
+  font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px;
+  margin-right: 6px;
+}
+
+/* ===== RECORDING CHECKLIST ===== */
+.rec-checklist {
+  background: #fff;
+  border: 1px solid var(--gray-5);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 20px 0;
+  box-shadow: var(--card-shadow);
+}
+.rec-checklist h4 { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+.rec-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--gray-5);
+  font-size: 13px;
+}
+.rec-item:last-child { border-bottom: none; }
+.rec-box {
+  width: 18px; height: 18px; border-radius: 4px;
+  border: 2px solid var(--gray-4); flex-shrink: 0;
+}
+
+/* ===== FOOTER ===== */
+.footer {
+  text-align: center; padding: 32px 0;
+  border-top: 1px solid var(--gray-4); margin-top: 40px;
+}
+.footer p { font-size: 11px; color: var(--gray-3); line-height: 2; }
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:600px) {
+  .sound-compare { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 24px; }
+  .habit-card { padding: 20px; }
+}
+</style>
+</head>
+<body class="genji-theme genji-script"><nav class="script-pack-nav"><a href="../../00_%E5%AF%BC%E8%88%AA/%E6%89%93%E5%BC%80%E4%B8%89%E5%B9%B3%E5%8F%B0%E7%A8%BF%E4%BB%B6.html">← 第二节三平台稿件</a><span>千问生成 · 课程成果原文件</span></nav>
+<div class="container">
+
+<!-- ===== HERO ===== -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="kicker">知识科普 · 首发选题</div>
+    <h1>为什么你说话听起来不专业<br>播音生的三个日常习惯</h1>
+    <p class="sub">不是让你学播音腔，是让声音撑得住你想说的话</p>
+    <div class="chips">
+      <span class="chip">本人原声</span>
+      <span class="chip">不露脸</span>
+      <span class="chip">4-6分钟</span>
+      <span class="chip">B站首发</span>
+      <span class="chip">工时4h</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PART 1: 素材选用清单 ===== -->
+<div class="sec-label">Part 1 / MATERIAL</div>
+<div class="sec-title">素材选用清单</div>
+<div class="sec-desc">本期内容引用了哪些素材、来自哪里、版权状态如何。收进清单不等于已核实，标注"待补"的需录制或制作后才能使用。</div>
+
+<table class="mat-table">
+  <thead>
+    <tr><th style="width:40%">素材</th><th style="width:25%">来源</th><th style="width:20%">用途</th><th style="width:15%">状态</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>心中之城：前配音成员，6条涨粉1300万，完播率82%</td>
+      <td>深度调研/凤凰网/抖音</td>
+      <td>声音壁垒案例</td>
+      <td><span class="mat-status mat-ok">可用</span></td>
+    </tr>
+    <tr>
+      <td>陈鲁豫慢谈：十多秒沉默被反复截取；"弱提问、不逼问"</td>
+      <td>中国新闻周刊 2026-10</td>
+      <td>停顿技法案例</td>
+      <td><span class="mat-status mat-ok">可用</span></td>
+    </tr>
+    <tr>
+      <td>无穷小亮："科普不是高高在上讲课，而是推心置腹聊天"</td>
+      <td>人民日报署名文章</td>
+      <td>通俗化表达案例</td>
+      <td><span class="mat-status mat-ok">可用</span></td>
+    </tr>
+    <tr>
+      <td>小王Albert：5人团队周产10万+流量；"叙事能力是核心竞争力"</td>
+      <td>SMG官网 2026-08</td>
+      <td>表达能力案例</td>
+      <td><span class="mat-status mat-ok">可用</span></td>
+    </tr>
+    <tr>
+      <td>手工耿："冷面叙述荒唐场景"的表达方式</td>
+      <td>36氪/克劳锐 2026</td>
+      <td>语调控制案例</td>
+      <td><span class="mat-status mat-ok">可用</span></td>
+    </tr>
+    <tr>
+      <td>杨一面对面：播音主持专业背景，8粉丝时即邀约嘉宾</td>
+      <td>百度百科</td>
+      <td>播音转型路径参考</td>
+      <td><span class="mat-status mat-ok">可用</span></td>
+    </tr>
+    <tr style="background:rgba(0,102,255,0.04)">
+      <td><strong>史铁生《故乡的胡同》朗读感悟</strong>：小优手写播音方法论，含"用情声气融汇表达""情绪转换应用声音尽力塑造""历史厚重感贯穿始终"</td>
+      <td>账号素材库 · <code>史铁生《故乡的胡同》 朗读感受.docx</code></td>
+      <td>习惯一（气息服务情感）+ 习惯三（留白/韵味）的亲身案例</td>
+      <td><span class="mat-status mat-ok">本人原创</span></td>
+    </tr>
+    <tr style="background:rgba(0,102,255,0.04)">
+      <td><strong>史铁生《老家》朗读感悟</strong>："以情感带动声音和气息""回忆段音调抬高、语速加快""文末放慢语速、留足韵味、适当留白"</td>
+      <td>账号素材库 · <code>史铁生《老家》 简介与朗读感受.doc</code></td>
+      <td>习惯二（语调变化）+ 习惯三（文末留白）的亲身案例</td>
+      <td><span class="mat-status mat-ok">本人原创</span></td>
+    </tr>
+    <tr style="background:rgba(0,102,255,0.04)">
+      <td><strong>个人简介</strong>：武汉大学播音与主持艺术专业、诵读中国大学组优秀奖、武大樱花诗赛三等奖、CCTV6《佳片有约》出镜</td>
+      <td>账号素材库 · <code>史铁生《老家》 简介与朗读感受.doc</code></td>
+      <td>片头信任锚点："本科播音方向，拿过诵读中国优秀奖"</td>
+      <td><span class="mat-status mat-ok">本人信息</span></td>
+    </tr>
+    <tr style="background:rgba(0,102,255,0.04)">
+      <td><strong>佳片有约实习成果</strong>：9篇公众号影评（最高3.4万阅读）、7个署名出镜视频、给岩井俊二写采访函</td>
+      <td>账号素材库 · <code>《佳片有约》实习成果.docx</code></td>
+      <td>证明"播音训练是真刀真枪"的背景素材</td>
+      <td><span class="mat-status mat-ok">引用事实</span></td>
+    </tr>
+    <tr>
+      <td>本人"日常语感"vs"专业语感"对比录音（4组）</td>
+      <td>需新录制</td>
+      <td>全片核心听觉素材</td>
+      <td><span class="mat-status mat-pending">待录制</span></td>
+    </tr>
+    <tr>
+      <td>腹式呼吸 vs 胸式呼吸示意图</td>
+      <td>需制作</td>
+      <td>习惯一配图</td>
+      <td><span class="mat-status mat-pending">待制作</span></td>
+    </tr>
+    <tr>
+      <td>重音标注示范文本截图</td>
+      <td>需制作</td>
+      <td>习惯二配图</td>
+      <td><span class="mat-status mat-pending">待制作</span></td>
+    </tr>
+    <tr>
+      <td>声波可视化对比图（波形图）</td>
+      <td>录制后导出</td>
+      <td>气息差异可视化</td>
+      <td><span class="mat-status mat-pending">待录制后导出</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<div style="background:var(--red-light);border:1px solid rgba(229,57,53,0.15);border-radius:10px;padding:16px 20px;margin:16px 0;">
+  <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:6px;">明确不使用</div>
+  <ul style="font-size:12px;color:var(--gray-1);padding-left:18px;line-height:2;">
+    <li>不搬运陈鲁豫慢谈原片画面或音频（版权风险）</li>
+    <li>不使用心中之城的解说原声（版权风险）</li>
+    <li>不使用任何已故作者的朗读录音（保护期未过）</li>
+    <li>不透露CCTV6/武汉台内部信息或前同事信息</li>
+    <li>不使用实习期间产出的原始录音与画面（可能属职务作品）</li>
+  </ul>
+</div>
+
+<!-- ===== PART 2: 配图文章 ===== -->
+<div style="margin-top:48px;">
+  <div class="sec-label">Part 2 / ARTICLE</div>
+  <div class="sec-title">配图文章</div>
+  <div class="sec-desc">视频的图文版本，可直接发布为公众号/小红书长图文或B站专栏。</div>
+</div>
+
+<div class="article-body">
+
+  <p class="lead">同一句话，用平时说话的方式读一遍，再用训练过的方式读一遍——差别不在于音色，而在于三个小习惯。这三个习惯播音生每天都在练，但普通人知道了也能马上用。</p>
+
+  <p>先说一个前提："专业"不等于"播音腔"。播音腔是一种特定的播报风格，新闻联播需要它，但日常说话不需要。我们这里聊的是更底层的东西——让你的声音撑得住你想说的话。</p>
+
+  <p>我本科是播音方向，大三在CCTV6《佳片有约》栏目组实习，给9部电影写过公众号影评，出镜做过影评推介，还给岩井俊二导演写过采访邀请函。后来参加"诵读中国"经典诵读大赛拿了大学组优秀奖。四年下来我发现，播音训练里最有用的不是那些"像播音员"的技巧，而是三个最基础的习惯。</p>
+
+  <div class="ref-card">
+    <div class="ref-label">对标参考</div>
+    心中之城证明了声音本身可以构成内容壁垒——这位前毒舌电影配音成员，仅凭6条深度解说视频就在抖音涨粉1300万，完播率高达82%。无穷小亮则在人民日报署名文章中写道："科普不是高高在上讲课，而是推心置腹聊天。"两个人的共同点是：声音为内容服务，而不是反过来。
+    <div class="ref-source">来源：凤凰网/心中之城专访 · 人民日报/无穷小亮署名文章</div>
+  </div>
+
+  <!-- ===== 习惯一 ===== -->
+  <div class="habit-card h1">
+    <div class="habit-num">1</div>
+    <h3>气息往下走</h3>
+    <div class="explain">
+      <p>你先深吸一口气，然后说"我今天很开心"。肩膀是不是往上抬了？声音是不是从头几秒就开始变弱？</p>
+      <p>这是胸式呼吸——气在胸腔上半截，容量小，说到后半句就没气了。而腹式呼吸动用横膈膜（胸腔和腹腔之间那层肌肉），它往下压时肺能装更多空气，声带振动的"燃料"就足了，声音自然不虚。</p>
+      <p>普通人说话越说越小声、越说越含糊，80%是气息的问题。不是嗓子不好，是气不够。</p>
+      <p>我在大学写朗读感悟时总结过一句话：<strong>"以情感带动声音和气息，声音的表达从朗读者的情绪出发，最终映射进每一位听众的心中。"</strong>——这不是我编的，是播音学里"情声气融汇"的基本功。气息不是孤立的技术，它是为情感服务的。你在说一件让自己激动的事，气息自然会沉下去；你在敷衍，气就浮在嗓子眼。</p>
+    </div>
+
+    <div class="sound-compare">
+      <div class="sound-side before">
+        <span class="sound-tag">胸式呼吸</span>
+        <div class="sound-text">"我今天<em>很</em>开心"——声音从胸口出来，后半句<em>明显变弱</em>，尾音发飘。</div>
+        <div class="sound-note">肩膀上抬，气浅，撑不住整句</div>
+      </div>
+      <div class="sound-side after">
+        <span class="sound-tag">腹式呼吸</span>
+        <div class="sound-text">"我今天<em>很开心</em>"——声音从腹部位置出来，全程<em>稳定有力</em>，尾音不飘。</div>
+        <div class="sound-note">肩膀不动，肚子起伏，气息充足</div>
+      </div>
+    </div>
+
+    <div class="pending">腹式呼吸 vs 胸式呼吸示意图（横膈膜运动方向标注）</div>
+
+    <div class="practice">
+      <div class="practice-title">练习步骤</div>
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">躺着，肚子上放一本书。吸气时把书顶起来，呼气时让书慢慢落下去。躺着比坐着容易找到腹式呼吸的感觉。</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">找到感觉后坐起来练。把手放在肚子上，吸气时肚子鼓起来，说话时肚子慢慢收回去。</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">每天花两分钟练。一到两周可以养成习惯，之后说话时自动使用腹式呼吸。</div>
+      </div>
+    </div>
+
+    <div class="judge-box">
+      <div class="judge-label">判断标准</div>
+      说话的时候肩膀不动，就是腹式呼吸。如果肩膀每句话都往上抬，说明还在用胸式。
+    </div>
+  </div>
+
+  <!-- ===== 习惯二 ===== -->
+  <div class="habit-card h2">
+    <div class="habit-num">2</div>
+    <h3>重音放对地方</h3>
+    <div class="explain">
+      <p>同一句话，重音放在不同的字上，意思会变：</p>
+    </div>
+
+    <div class="accent-group">
+      <div class="accent-line">
+        "<strong>我</strong>昨天没去健身房。"<span class="accent-meaning">→ 别人去了，我没去</span>
+      </div>
+      <div class="accent-line">
+        "我<strong>昨天</strong>没去健身房。"<span class="accent-meaning">→ 今天去了，昨天没去</span>
+      </div>
+      <div class="accent-line">
+        "我昨天没去<strong>健身房</strong>。"<span class="accent-meaning">→ 去了别的地方，没去健身房</span>
+      </div>
+    </div>
+
+    <div class="explain">
+      <p>一句话，三个意思。这就是重音的力量。</p>
+      <p>播音学里把重音分成三种：语法重音（句子结构决定，比如"非常漂亮"重音自然在"非常"上）、逻辑重音（你特别想强调的那个词，取决于你想让听众记住什么）、感情重音（情绪推动，说到激动处自然加重）。</p>
+      <p>普通人说话"平"，不是因为没有重音，而是重音落错了位置。最常见的错误是重音落在虚词上——"我觉得这个事情<strong>的</strong>话，<strong>可能</strong>需要考虑一下"。"的""可能"被加重了，但它们是废话，听众抓不到重点。</p>
+      <p>举个我自己的例子。大学时我录过史铁生的散文《老家》，里面有段回忆童年庙会的描写。我在朗读感悟里写：<strong>"回忆小学、庙会、石桥时可把声音放得年轻一些，愉悦高兴一些，音调随之抬高，语速随之加快。文末出现的陌生人将故事打破，需放慢语速，留足韵味。"</strong>——你看，同样是"重音"，不是哪个字加重的问题，而是整段话的情绪色彩在变。音调抬高、语速加快，这就是感情重音在起作用。</p>
+    </div>
+
+    <div class="pending">重音标注示范文本截图（同一段文字标注不同重音位置的三版对比）</div>
+
+    <div class="practice">
+      <div class="practice-title">练习步骤</div>
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">下次说话之前，先在脑子里过一遍：这句话里，哪个词如果只说一个字，最能代表我的意思？</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">把力气砸在那个词上。其他词正常说，不要平均用力。</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">录下自己说的一段话，回听，看重音是不是都落在实词（名词、动词、形容词）上。</div>
+      </div>
+    </div>
+
+    <div class="judge-box">
+      <div class="judge-label">判断标准</div>
+      回听录音，如果重音落在"的""了""吧"这些虚词上，就是位置偏了。正确的重音应该落在你想让听众记住的那个实词上。
+    </div>
+  </div>
+
+  <!-- ===== 习惯三 ===== -->
+  <div class="habit-card h3">
+    <div class="habit-num">3</div>
+    <h3>敢停下来</h3>
+    <div class="explain">
+      <p>很多人说话特别怕安静。一安静就慌，赶紧用"嗯""然后""就是说"去填。</p>
+    </div>
+
+    <div class="sound-compare">
+      <div class="sound-side before">
+        <span class="sound-tag">不停顿</span>
+        <div class="sound-text">"<em>嗯</em>我觉得这个方案<em>嗯</em>还是可以的<em>然后</em>就是执行层面可能需要再讨论一下<em>就是说</em>时间安排上<em>嗯</em>还不太确定。"</div>
+        <div class="sound-note">填充词多，听起来犹豫、不自信</div>
+      </div>
+      <div class="sound-side after">
+        <span class="sound-tag">有停顿</span>
+        <div class="sound-text">"我觉得这个方案是可以的。<em>（停）</em>执行层面需要再讨论。<em>（停）</em>时间安排上，还不太确定。"</div>
+        <div class="sound-note">同样的信息量，听起来更从容、更有条理</div>
+      </div>
+    </div>
+
+    <div class="explain">
+      <p>停顿不是空白，是在帮听众消化。播音学里停顿有四种功能：</p>
+      <p><strong>区分语义</strong>——"我喜欢做饭的妈妈"和"我喜欢做饭的，妈妈"，停的位置不同，意思完全不同。<strong>强调重点</strong>——重要的话说完，停一拍，让它沉下去。<strong>调节节奏</strong>——一直快说听众会疲劳，停一下等于给耳朵喘口气。<strong>留白思考</strong>——给对方反应的时间。</p>
+    </div>
+
+    <div class="ref-card" style="background:var(--teal-light);border-color:rgba(0,137,123,0.15)">
+      <div class="ref-label" style="color:var(--teal)">我的朗读笔记 · 《故乡的胡同》</div>
+      大学时我分析史铁生《故乡的胡同》的朗读处理，写过这样一段话：<strong>"情绪的转换更明显，出生时的好奇、幼儿园的惊恐、母亲及初恋离去的痛苦都是清晰可感的，我们也应用声音尽力塑造。"</strong>——从好奇到惊恐到痛苦，每个情绪转折点都需要一个微小的停顿来"换挡"。不是技巧在驱动，是情感在驱动。我在感悟里写的原话是：<strong>"基调的确立从文章中来，最终要用情声气融汇表达。"</strong>
+      <div class="ref-source">来源：本人朗读感悟文稿 · <code>史铁生《故乡的胡同》 朗读感受.docx</code></div>
+    </div>
+
+    <div class="ref-card">
+      <div class="ref-label">对标参考 · 陈鲁豫的沉默</div>
+      陈鲁豫在《慢谈》中最被传播的片段，不是她说了什么，而是她没说什么——易立竞期十多秒的沉默被反复截取传播。她的风格被概括为"弱提问、不逼问"，嘉宾说到动情处她不接话，以沉默给予空间。这不是不会说话，而是知道什么时候不说话比说话更有力。
+      <div class="ref-source">来源：中国新闻周刊 2026年10月报道</div>
+    </div>
+
+    <div class="practice">
+      <div class="practice-title">练习步骤</div>
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">给自己定一个规则：每说完一个完整的想法，在心里数"一"，然后再开口。</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">一开始会觉得那个停顿特别长。但回听录音你会发现，其实也就零点几秒，听感上刚刚好。</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">录一段自己一分钟的说话，数一下里面有多少个"嗯""然后""就是说"。目标是降到五个以下。</div>
+      </div>
+    </div>
+
+    <div class="judge-box">
+      <div class="judge-label">判断标准</div>
+      录一段一分钟的说话，数填充词（"嗯""然后""就是说"）。超过五个说明在用填充词替代停顿。降到五个以下，你的说话会立刻显得从容。
+    </div>
+  </div>
+
+  <!-- ===== 结尾 ===== -->
+  <p class="lead">这三个习惯不是让你学播音腔。播音腔是一种特定的播报风格，日常说话不需要。它们解决的是更底层的问题：让你的声音撑得住你想说的话。</p>
+
+  <p>我本科是播音方向，学了四年才发现，这些基本功不是用来"像播音员"的，是用来"像自己，但更清楚"的。在CCTV6实习时出镜做影评，在武汉台参与节目制作，拿过诵读中国的奖——但真正让我觉得"这四年没白学"的，不是那些光环，而是有一天朋友跟我说："跟你聊天特别舒服，你说话很清楚。"</p>
+
+  <p>不用改变音色，不用拿腔拿调，只是气沉下去、重点放对、该停的时候停——别人就会觉得，你说话怎么变好听了。</p>
+
+</div>
+
+<!-- ===== PART 3: 完整逐字稿（可展开） ===== -->
+<div class="sec-label">Part 3 / FULL SCRIPT</div>
+<div class="sec-title">视频逐字稿（完整）</div>
+<div class="sec-desc">以下为完整口播文本，含时间标记和声音对比提示。点击展开阅读。</div>
+
+<details>
+  <summary>展开完整逐字稿（约2800字 / 4分30秒）</summary>
+  <div class="detail-body">
+
+    <p><span class="time-mark">00:00-00:12</span> <strong>开头</strong></p>
+    <p>同一句话，我先用平时说话的方式读一遍，再用训练过的方式读一遍。你听一下区别在哪。</p>
+    <p><span class="voice-mark">声音对比A · 日常语感</span> "我今天去了一家新开的咖啡馆，他们的拿铁做得还挺好的，环境也不错，就是人有点多。"</p>
+    <p><span class="voice-mark">声音对比B · 训练后语感</span> "我今天去了一家新开的咖啡馆。他们的拿铁做得还挺好的，环境也不错——就是人有点多。"</p>
+    <p>差别大吗？不是因为第二遍用了播音腔，而是三个小习惯不一样。这三个习惯，播音生每天都在练，但普通人知道了也能马上用。</p>
+
+    <p style="margin-top:20px;"><span class="time-mark">00:12-01:30</span> <strong>习惯一：气息往下走</strong></p>
+    <p>你先试一下，深吸一口气，然后说"我今天很开心"。</p>
+    <p>注意，你的肩膀是不是往上抬了？声音是不是从头几秒就开始变弱？这是胸式呼吸，气在胸腔上半截，容量小，说到后半句就没气了。</p>
+    <p>再来一次。这次把手放在肚子上，吸气的时候肚子鼓起来，说话的时候肚子慢慢收回去。感觉到了吗？声音从肚子那个位置出来，稳得多。</p>
+    <p>为什么会这样？因为腹式呼吸动用了横膈膜——就是胸腔和腹腔之间那层肌肉。它往下压的时候，肺能装更多空气。空气多了，声带振动的"燃料"就足了，声音自然不虚。</p>
+    <p>普通人说话越说越小声、越说越含糊，80%是气息的问题。不是嗓子不好，是气不够。</p>
+    <p>怎么练？每天花两分钟做一件事：躺着，肚子上放一本书，吸气把书顶起来，呼气让书慢慢落下去。躺着比坐着容易找到感觉。找到之后再坐着练，一两周就能养成习惯。</p>
+    <p>判断标准很简单：说话的时候肩膀不动，就是腹式呼吸。</p>
+
+    <p style="margin-top:20px;"><span class="time-mark">01:30-02:50</span> <strong>习惯二：重音放对地方</strong></p>
+    <p>同一句话，我把重音放在不同的字上，意思会变。你听：</p>
+    <p>"<strong>我</strong>昨天没去健身房。"——别人去了，我没去。</p>
+    <p>"我<strong>昨天</strong>没去健身房。"——今天去了，昨天没去。</p>
+    <p>"我昨天没去<strong>健身房</strong>。"——去了别的地方，没去健身房。</p>
+    <p>一句话，三个意思。这就是重音的力量。</p>
+    <p>播音学里把重音分成三种：语法重音，就是句子结构决定的，比如"非常漂亮"，重音自然落在"非常"上；逻辑重音，就是你特别想强调的那个词，它取决于你想让听众记住什么；感情重音，是情绪推动的，说到激动处声音自然加重。</p>
+    <p>普通人说话"平"，不是因为没有重音，而是重音落错了位置。最常见的错误是重音落在虚词上——"我觉得这个事情<strong>的</strong>话，<strong>可能</strong>需要考虑一下"。"的""可能"被加重了，但它们是废话，听众抓不到重点。</p>
+    <p>怎么改？下次说话之前，先在脑子里过一遍：这句话里，哪个词如果只说一个字，最能代表我的意思？把力气砸在那个词上。</p>
+    <p>判断标准：录下自己说的一段话，回听，看重音是不是都落在实词（名词、动词、形容词）上。如果重音落在"的""了""吧"这些虚词上，就是位置偏了。</p>
+
+    <p style="margin-top:20px;"><span class="time-mark">02:50-04:10</span> <strong>习惯三：敢停下来</strong></p>
+    <p>你注意过没有，很多人说话的时候特别怕安静。一安静就慌，赶紧用"嗯""然后""就是说"去填。</p>
+    <p>"嗯我觉得这个方案嗯还是可以的然后就是执行层面可能需要再讨论一下就是说时间安排上嗯还不太确定。"</p>
+    <p>换一个方式：</p>
+    <p>"我觉得这个方案是可以的。（停）执行层面需要再讨论。（停）时间安排上，还不太确定。"</p>
+    <p>同样的信息量，第二遍听起来更从容、更有条理。因为停顿不是空白，是在帮听众消化。</p>
+    <p>停顿在播音学里有四种功能：区分语义——"我喜欢做饭的妈妈"和"我喜欢做饭的，妈妈"，停的位置不同，意思完全不同；强调重点——重要的话说完，停一拍，让它沉下去；调节节奏——一直快说听众会疲劳，停一下等于给耳朵喘口气；留白思考——给对方反应的时间，这也是陈鲁豫在慢谈里经常做的事，嘉宾说到动情处她不接话，十多秒的沉默反而让对话更深。</p>
+    <p>普通人怎么练？给自己定一个规则：每说完一个完整的想法，在心里数"一"，然后再开口。一开始会觉得那个停顿特别长，但回听录音你会发现，其实也就零点几秒，听感上刚刚好。</p>
+    <p>判断标准：录一段自己一分钟的说话，数一下里面有多少个"嗯""然后""就是说"。如果超过五个，说明你在用填充词替代停顿。</p>
+
+    <p style="margin-top:20px;"><span class="time-mark">04:10-04:30</span> <strong>结尾</strong></p>
+    <p>这三个习惯——气息往下走、重音放对地方、敢停下来——不是让你学播音腔。播音腔是一种特定的播报风格，新闻联播需要它，但日常说话不需要。</p>
+    <p>这三个习惯解决的是更底层的问题：让你的声音撑得住你想说的话。</p>
+    <p>我本科是播音方向，学了四年才发现，这些基本功不是用来"像播音员"的，是用来"像自己，但更清楚"的。</p>
+    <p>下次说话之前试试。你会发现，不用改变音色，不用拿腔拿调，只是气沉下去、重点放对、该停的时候停，别人就会觉得——你说话怎么变好听了。</p>
+
+  </div>
+</details>
+
+<!-- ===== PART 4: 录音清单 ===== -->
+<div class="sec-label">Part 4 / RECORDING</div>
+<div class="sec-title">声音对比录制清单</div>
+<div class="sec-desc">以下4组录音需本人新录，选日常对话文本，不复用任何已有节目素材。</div>
+
+<div class="rec-checklist">
+  <h4>录制清单（全部待录）</h4>
+  <div class="rec-item"><div class="rec-box"></div><strong>S1</strong> 开头咖啡馆句子 · 日常语感版（平铺直叙，无断句）</div>
+  <div class="rec-item"><div class="rec-box"></div><strong>S1</strong> 开头咖啡馆句子 · 训练后版（三个短句，有呼吸点）</div>
+  <div class="rec-item"><div class="rec-box"></div><strong>S2</strong> "我今天很开心" · 胸式呼吸版（后半句虚）</div>
+  <div class="rec-item"><div class="rec-box"></div><strong>S2</strong> "我今天很开心" · 腹式呼吸版（全程稳）</div>
+  <div class="rec-item"><div class="rec-box"></div><strong>S3</strong> "我昨天没去健身房" · 无重音区分版</div>
+  <div class="rec-item"><div class="rec-box"></div><strong>S3</strong> "我昨天没去健身房" · 三个重音版本</div>
+  <div class="rec-item"><div class="rec-box"></div><strong>S4</strong> 方案讨论段落 · 填满"嗯""然后"版</div>
+  <div class="rec-item"><div class="rec-box"></div><strong>S4</strong> 方案讨论段落 · 干净停顿版</div>
+</div>
+
+<div class="pending">波形图：S2的胸式 vs 腹式呼吸录音导出波形对比（录制完成后用Audacity/AU导出）</div>
+<div class="pending">波形图：S4的填充词版 vs 停顿版录音导出波形对比</div>
+
+<!-- ===== FOOTER ===== -->
+<div class="footer">
+  <p>
+    定位：影视拆解 × 知识科普 双轨 | 支柱B · 知识科普<br>
+    对标引用仅作分析参考，公开使用须核对授权；优先本人新录示范<br>
+    收进清单 ≠ 已核实或可直接使用 | 最后更新：2026-11-12
+  </p>
+</div>
+
+</div>
+</body>
+</html>

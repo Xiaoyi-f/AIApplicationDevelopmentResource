@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小红书 + 视频号 脚本对照</title>
+<style>
+:root {
+  --milk: #F5F3EF; --ink: #1A1A1A; --electric: #0066FF;
+  --xhs: #FF2442; --xhs-light: #FFF0F3;
+  --wx: #07C160; --wx-light: #E8F8EF;
+  --gray-1: #2D2D2D; --gray-2: #6B6B6B; --gray-3: #9E9E9E;
+  --gray-4: #D4D4D4; --gray-5: #EEEEEE;
+  --teal: #00897B; --purple: #7B1FA2; --amber: #F57F17; --red: #E53935;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--milk); color:var(--ink); font-family:-apple-system,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif; line-height:1.7; -webkit-font-smoothing:antialiased; }
+.container { max-width:960px; margin:0 auto; padding:24px 20px; }
+
+/* Hero */
+.hero { background:var(--ink); color:var(--milk); padding:48px 0 36px; text-align:center; position:relative; overflow:hidden; margin:-24px -20px 32px; padding-left:20px; padding-right:20px; }
+.hero::before { content:''; position:absolute; top:0; left:0; right:0; bottom:0; background:repeating-linear-gradient(90deg,transparent,transparent 59px,rgba(0,102,255,0.05) 59px,rgba(0,102,255,0.05) 60px); }
+.hero-inner { position:relative; z-index:1; }
+.hero h1 { font-size:28px; font-weight:800; letter-spacing:-0.5px; line-height:1.3; margin-bottom:8px; }
+.hero h1 .a1 { color:var(--xhs); } .hero h1 .a2 { color:var(--wx); }
+.hero .sub { font-size:13px; color:var(--gray-3); }
+
+/* Section */
+.sec-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:2px; color:var(--electric); margin-bottom:4px; }
+.sec-title { font-size:20px; font-weight:800; margin-bottom:6px; }
+.sec-desc { font-size:13px; color:var(--gray-2); margin-bottom:24px; }
+
+/* Compare table */
+.cmp-table { width:100%; border-collapse:collapse; font-size:13px; margin:16px 0 32px; }
+.cmp-table th { background:var(--ink); color:var(--milk); padding:10px 14px; text-align:left; font-weight:600; font-size:12px; }
+.cmp-table td { padding:10px 14px; border-bottom:1px solid var(--gray-5); color:var(--gray-1); vertical-align:top; }
+.cmp-table tr:hover td { background:rgba(0,102,255,0.04); }
+.tag-xhs { display:inline-block; background:var(--xhs); color:#fff; font-size:10px; font-weight:700; padding:2px 8px; border-radius:4px; }
+.tag-wx { display:inline-block; background:var(--wx); color:#fff; font-size:10px; font-weight:700; padding:2px 8px; border-radius:4px; }
+
+/* Strategy cards */
+.strategy { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:20px 0; }
+.strat-card { border-radius:12px; padding:24px; box-shadow:var(--shadow); position:relative; overflow:hidden; }
+.strat-card::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; }
+.strat-card.xhs { background:var(--xhs-light); border:1px solid rgba(255,36,66,0.15); }
+.strat-card.xhs::before { background:var(--xhs); }
+.strat-card.wx { background:var(--wx-light); border:1px solid rgba(7,193,96,0.15); }
+.strat-card.wx::before { background:var(--wx); }
+.strat-card h4 { font-size:14px; font-weight:700; margin-bottom:6px; }
+.strat-card .q { font-size:16px; font-weight:800; margin-bottom:8px; }
+.strat-card.xhs .q { color:var(--xhs); }
+.strat-card.wx .q { color:var(--wx); }
+.strat-card p { font-size:12px; color:var(--gray-2); line-height:1.7; }
+
+/* Script section */
+.script-sec { margin:40px 0; }
+.script-head { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
+.script-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:18px; font-weight:800; flex-shrink:0; }
+.script-icon.xhs { background:var(--xhs); }
+.script-icon.wx { background:var(--wx); }
+.script-title { font-size:20px; font-weight:800; }
+.script-meta { font-size:12px; color:var(--gray-3); }
+
+/* Segment card */
+.seg { background:#fff; border:1px solid var(--gray-5); border-radius:14px; padding:20px 24px; margin:16px 0; box-shadow:var(--shadow); position:relative; overflow:hidden; }
+.seg::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+.seg.xhs::before { background:var(--xhs); }
+.seg.wx::before { background:var(--wx); }
+.seg-time { display:inline-block; background:var(--ink); color:var(--milk); font-size:10px; font-weight:700; padding:2px 10px; border-radius:4px; margin-bottom:10px; }
+.seg-title { font-size:15px; font-weight:700; margin-bottom:12px; }
+.seg-grid { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:13px; }
+.seg-grid .lbl { font-weight:700; color:var(--gray-3); font-size:11px; text-transform:uppercase; letter-spacing:0.5px; padding-top:2px; }
+.seg-grid .val { color:var(--gray-1); line-height:1.7; }
+.seg-grid .val strong { color:var(--electric); }
+.seg-grid .val .voice-tag { display:inline-block; background:rgba(123,31,162,0.1); color:var(--purple); font-size:10px; font-weight:700; padding:1px 6px; border-radius:3px; margin-right:4px; }
+.seg-grid .val .card-tag { display:inline-block; background:rgba(0,102,255,0.1); color:var(--electric); font-size:10px; font-weight:700; padding:1px 6px; border-radius:3px; margin-right:4px; }
+.seg-grid .val .pending-tag { display:inline-block; background:var(--amber); color:#fff; font-size:10px; font-weight:700; padding:1px 6px; border-radius:3px; margin-right:4px; }
+
+/* Reason box */
+.reason { background:var(--milk); border-left:3px solid var(--gray-4); padding:10px 16px; margin-top:12px; font-size:12px; color:var(--gray-2); line-height:1.7; }
+.reason strong { color:var(--ink); }
+
+/* Expandable */
+details { background:#fff; border:1px solid var(--gray-5); border-radius:12px; margin:16px 0; box-shadow:var(--shadow); overflow:hidden; }
+details summary { padding:14px 20px; font-size:13px; font-weight:700; cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px; user-select:none; }
+details summary::before { content:'+'; display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; background:rgba(0,102,255,0.1); color:var(--electric); border-radius:50%; font-size:14px; font-weight:700; flex-shrink:0; }
+details[open] summary::before { content:'-'; }
+details .detail-body { padding:0 20px 20px; font-size:13px; color:var(--gray-1); line-height:2; }
+details .detail-body p { margin-bottom:12px; }
+details .detail-body .note-body { background:var(--xhs-light); border:1px solid rgba(255,36,66,0.12); border-radius:8px; padding:14px 16px; font-size:12px; line-height:1.8; white-space:pre-line; }
+
+/* Material summary */
+.mat-sum { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; margin:20px 0; }
+.mat-card { background:#fff; border:1px solid var(--gray-5); border-radius:10px; padding:16px; box-shadow:var(--shadow); }
+.mat-card h5 { font-size:12px; font-weight:700; margin-bottom:8px; }
+.mat-item { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--gray-5); font-size:12px; }
+.mat-item:last-child { border-bottom:none; }
+.mat-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.mat-dot.need { background:var(--amber); }
+.mat-dot.ready { background:var(--teal); }
+.mat-platform { font-size:10px; font-weight:600; padding:1px 6px; border-radius:3px; margin-left:auto; flex-shrink:0; }
+.mat-platform.x { background:var(--xhs-light); color:var(--xhs); }
+.mat-platform.w { background:var(--wx-light); color:var(--wx); }
+.mat-platform.b { background:rgba(0,102,255,0.1); color:var(--electric); }
+
+.footer { text-align:center; padding:32px 0; border-top:1px solid var(--gray-4); margin-top:40px; }
+.footer p { font-size:11px; color:var(--gray-3); line-height:2; }
+
+@media(max-width:640px) { .strategy { grid-template-columns:1fr; } }
+</style>
+</head>
+<body class="genji-theme genji-script"><nav class="script-pack-nav"><a href="../../00_%E5%AF%BC%E8%88%AA/%E6%89%93%E5%BC%80%E4%B8%89%E5%B9%B3%E5%8F%B0%E7%A8%BF%E4%BB%B6.html">← 第二节三平台稿件</a><span>千问生成 · 课程成果原文件</span></nav>
+<div class="container">
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1><span class="a1">小红书</span> + <span class="a2">视频号</span><br>短视频脚本对照</h1>
+    <p class="sub">基于已确认B站逐字稿改编 | 每版围绕一个核心问题 | 2026-11-13</p>
+  </div>
+</div>
+
+<!-- ===== Part 1: 平台比较 ===== -->
+<div class="sec-label">Part 1 / PLATFORM</div>
+<div class="sec-title">平台观看场景比较</div>
+<div class="sec-desc">两版脚本不是同一内容的字数压缩，而是基于不同观看场景重新设计结构。</div>
+
+<table class="cmp-table">
+  <thead><tr><th>维度</th><th><span class="tag-xhs">小红书</span></th><th><span class="tag-wx">视频号</span></th></tr></thead>
+  <tbody>
+    <tr><td><strong>观看环境</strong></td><td>碎片化刷信息流，单手竖屏，静音比例约40%</td><td>微信生态内分享进入，熟人推荐，外放比例高</td></tr>
+    <tr><td><strong>受众画像</strong></td><td>18-30岁女性为主，对"自我提升""说话技巧"敏感</td><td>25-45岁职场人群，对"专业感""职场表达"敏感</td></tr>
+    <tr><td><strong>决策时间</strong></td><td>前2秒定生死，划走成本极低</td><td>前3秒定生死，有社交信任加持</td></tr>
+    <tr><td><strong>完播驱动</strong></td><td>信息密度+视觉冲击，每5秒需新刺激</td><td>实用价值+身份认同，"这个方法我能用"</td></tr>
+    <tr><td><strong>互动驱动</strong></td><td>收藏（教程类收藏率 > 点赞）</td><td>转发（"转给需要的人"）</td></tr>
+    <tr><td><strong>时长甜点</strong></td><td>60-90秒</td><td>90-120秒</td></tr>
+    <tr><td><strong>字幕依赖</strong></td><td>极高——静音用户全靠字幕+字卡</td><td>高——但外放用户可听声音对比</td></tr>
+  </tbody>
+</table>
+
+<!-- ===== Strategy ===== -->
+<div class="sec-label">Part 2 / STRATEGY</div>
+<div class="sec-title">改编策略：每版围绕一个问题</div>
+<div class="sec-desc">B站原版围绕"三个习惯"展开（4分30秒），短视频必须砍到只剩一个核心问题。</div>
+
+<div class="strategy">
+  <div class="strat-card xhs">
+    <h4>小红书版</h4>
+    <div class="q">"为什么你说话越说越没力气？"</div>
+    <p><strong>只讲习惯一（气息）</strong>——小红书用户对"说话小声""底气不足"共鸣最强，且腹式呼吸可跟练、可截图收藏。删掉习惯二（重音）和习惯三（停顿），放不下。</p>
+  </div>
+  <div class="strat-card wx">
+    <h4>视频号版</h4>
+    <div class="q">"同一句话，怎么说意思完全不同？"</div>
+    <p><strong>只讲习惯二（重音）</strong>——视频号职场用户多，"表达精准"是刚需，重音对比示范冲击力强、易转发。删掉习惯一（气息）和习惯三（停顿）。</p>
+  </div>
+</div>
+
+<div style="background:#fff;border:1px solid var(--gray-5);border-radius:10px;padding:16px 20px;margin:16px 0;box-shadow:var(--shadow);">
+  <div style="font-size:12px;font-weight:700;color:var(--ink);margin-bottom:6px;">删留理由</div>
+  <ul style="font-size:12px;color:var(--gray-2);padding-left:18px;line-height:2;">
+    <li><strong>习惯三（停顿）两版都删</strong>：需要较长铺垫（填充词示范+陈鲁豫案例），短视频里放不下，留作B站长视频独占内容</li>
+    <li><strong>小红书保留气息</strong>：因为"跟着练"的动作性强（躺下放书），适合图文教程收藏</li>
+    <li><strong>视频号保留重音</strong>：因为"同一句话三个意思"的对比冲击力最强，3秒就能抓住人</li>
+  </ul>
+</div>
+
+<!-- ===== Part 3: 小红书脚本 ===== -->
+<div class="script-sec" id="xhs">
+  <div class="script-head">
+    <div class="script-icon xhs">R</div>
+    <div><div class="script-title">小红书版脚本</div><div class="script-meta">60-90秒 · 竖屏 · 核心问题：为什么你说话越说越没力气？</div></div>
+  </div>
+
+  <!-- Seg 1: 开头 -->
+  <div class="seg xhs">
+    <span class="seg-time">0:00 - 0:08</span>
+    <div class="seg-title">开头 · 直接声音对比（无引导语）</div>
+    <div class="seg-grid">
+      <span class="lbl">口播</span><span class="val">（无口播，直接声音对比）</span>
+      <span class="lbl">画面</span><span class="val">黑屏+字幕，先后弹出两行文字：<span class="card-tag">字卡</span>「日常版」（灰色小字）→「训练后」（白色大字）</span>
+      <span class="lbl">字幕</span><span class="val">第一行灰色 · 第二行白色加粗</span>
+      <span class="lbl">声音</span><span class="val"><span class="voice-tag">S1-A</span> 日常语感读咖啡馆句子 → <span class="voice-tag">S1-B</span> 训练后语感读同一句 <span class="pending-tag">待录制</span></span>
+    </div>
+    <div class="reason"><strong>改编说明：</strong>砍掉B站版"我先读两遍你听听"引导语，直接上声音。小红书前2秒不能有废话，观众划走的阈值极低。黑屏+字幕让注意力全在声音上。</div>
+  </div>
+
+  <!-- Seg 2: 问题抛出 -->
+  <div class="seg xhs">
+    <span class="seg-time">0:08 - 0:15</span>
+    <div class="seg-title">问题抛出 · 戳痛点</div>
+    <div class="seg-grid">
+      <span class="lbl">口播</span><span class="val">"你说话是不是也这样？开头还行，越往后越虚，最后几个字基本听不清？"</span>
+      <span class="lbl">画面</span><span class="val"><span class="card-tag">字卡</span>「越说越小声？」大字居中，红色问号 <span class="pending-tag">待制作 T1</span></span>
+      <span class="lbl">字幕</span><span class="val">同步口播</span>
+    </div>
+    <div class="reason"><strong>改编说明：</strong>B站版用"你先试一下"引导互动，小红书版改成直接戳痛点——"你说话是不是也这样"，制造代入感。</div>
+  </div>
+
+  <!-- Seg 3: 原因 -->
+  <div class="seg xhs">
+    <span class="seg-time">0:15 - 0:30</span>
+    <div class="seg-title">原因 · 胸式呼吸为什么不行</div>
+    <div class="seg-grid">
+      <span class="lbl">口播</span><span class="val">"80%不是嗓子的问题，是气不够。你现在吸一口气——肩膀是不是往上抬了？这叫胸式呼吸，气只在胸腔上半截，容量很小，说到后半句就没燃料了。"</span>
+      <span class="lbl">画面</span><span class="val">左侧 <span class="card-tag">字卡</span>「胸式呼吸」+ 右上方箭头指肩膀上抬的简笔画 <span class="pending-tag">待补 D1</span>；下方字卡「气浅 → 声虚」</span>
+      <span class="lbl">字幕</span><span class="val">同步口播，"肩膀往上抬"加粗变色</span>
+    </div>
+    <div class="reason"><strong>改编说明：</strong>B站版用了30秒解释横膈膜原理，小红书版压缩到一句话（"气只在胸腔上半截"），砍掉解剖学细节。小红书用户不需要知道横膈膜叫什么，只需要知道"气不够"。</div>
+  </div>
+
+  <!-- Seg 4: 方法 -->
+  <div class="seg xhs">
+    <span class="seg-time">0:30 - 0:55</span>
+    <div class="seg-title">方法 · 腹式呼吸怎么练</div>
+    <div class="seg-grid">
+      <span class="lbl">口播</span><span class="val">"试试腹式呼吸。手放肚子上，吸气——肚子鼓起来；说话——肚子慢慢收回去。再来一次，吸——（停顿）说'我今天很开心'。感觉到了吗？声音从肚子出来，稳得多。每天花两分钟练：躺着，肚子上放本书，吸气把书顶起来，呼气让书落下去。一到两周就能养成习惯。"</span>
+      <span class="lbl">画面</span><span class="val">字卡切换：<span class="card-tag">T2</span>「腹式呼吸」→「吸气·肚子鼓起」→「说话·肚子收回」→<span class="card-tag">T3</span>「每天2分钟·躺着练」；最后定格：练习步骤三步卡片 <span class="pending-tag">待制作</span></span>
+      <span class="lbl">字幕</span><span class="val">同步口播，"肚子鼓起来""肚子收回去"加粗变色</span>
+      <span class="lbl">声音</span><span class="val"><span class="voice-tag">S2-B</span> 腹式呼吸版"我今天很开心" <span class="pending-tag">待录制</span></span>
+    </div>
+    <div class="reason"><strong>改编说明：</strong>B站版"每天花两分钟"的练习方法完整保留——这是小红书用户最爱收藏的"可执行干货"。砍掉了"为什么横膈膜往下压肺能装更多空气"的解释，短视频里不需要"为什么有效"，只需要"怎么做"。</div>
+  </div>
+
+  <!-- Seg 5: 判断标准 + 收尾 -->
+  <div class="seg xhs">
+    <span class="seg-time">0:55 - 1:05</span>
+    <div class="seg-title">判断标准 + 收尾 · 信任锚点</div>
+    <div class="seg-grid">
+      <span class="lbl">口播</span><span class="val">"判断标准很简单：说话的时候肩膀不动，就是腹式呼吸。我本科播音方向，这个习惯练了四年。不用学播音腔，只是让气沉下去，声音就撑得住了。"</span>
+      <span class="lbl">画面</span><span class="val"><span class="card-tag">T4</span>「肩膀不动 = 腹式呼吸」绿色勾号 → 底部小字「播音专业4年 · CCTV6《佳片有约》实习」<span class="pending-tag">待制作</span></span>
+      <span class="lbl">字幕</span><span class="val">同步口播</span>
+    </div>
+    <div class="reason"><strong>改编说明：</strong>B站版结尾有"三个习惯"的总结和"像自己但更清楚"的升华，小红书版只留一句话的信任锚点（"本科播音方向"），不做总结——短视频的结尾应该是"让人觉得有用然后收藏"，不是"让人觉得深刻"。</div>
+  </div>
+</div>
+
+<!-- XHS 图文笔记正文 -->
+<details>
+  <summary>展开：小红书图文笔记正文（配合视频发布）</summary>
+  <div class="detail-body">
+    <div class="note-body">说话越说越小声？一个播音生教你两分钟改过来
+
+你有没有发现，自己说话开头还行，越往后声音越小，
+最后几个字基本靠猜？
+
+这不是嗓子的问题，是气不够。
+
+播音专业有一个最基础的练习叫「腹式呼吸」，
+每天2分钟就能练：
+
+1. 躺着，肚子上放一本书
+2. 吸气，把书顶起来
+3. 呼气，让书慢慢落下去
+
+躺着比坐着容易找到感觉，一两周就能养成习惯。
+
+判断标准：说话的时候肩膀不动 = 你在用腹式呼吸。
+
+我本科播音方向，在CCTV6《佳片有约》实习过，
+这些基本功不是用来学播音腔的，
+是让声音撑得住你想说的话。
+
+#说话技巧 #播音 #声音训练 #自我提升 #表达能力
+#腹式呼吸 #声音好听 #职场表达 #播音专业 #干货分享</div>
+  </div>
+</details>
+
+<!-- ===== Part 4: 视频号脚本 ===== -->
+<div class="script-sec" id="wx">
+  <div class="script-head">
+    <div class="script-icon wx">V</div>
+    <div><div class="script-title">视频号版脚本</div><div class="script-meta">90-120秒 · 竖屏 · 核心问题：同一句话，怎么说意思完全不同？</div></div>
+  </div>
+
+  <!-- Seg 1: 开头 -->
+  <div class="seg wx">
+    <span class="seg-time">0:00 - 0:10</span>
+    <div class="seg-title">开头 · 互动指令</div>
+    <div class="seg-grid">
+      <span class="lbl">口播</span><span class="val">"同一句话，我说三遍，你听意思有什么不同。"</span>
+      <span class="lbl">画面</span><span class="val">黑屏+白色大字 <span class="card-tag">T5</span>「同一句话 · 三个意思」<span class="pending-tag">待制作</span></span>
+      <span class="lbl">字幕</span><span class="val">同步口播</span>
+    </div>
+    <div class="reason"><strong>改编说明：</strong>视频号用户通过微信分享进入，有社交信任加持，开头可以比小红书稍慢（3秒 vs 2秒）。"我说三遍你听不同"是明确的互动指令，适合"认真看"的场景。</div>
+  </div>
+
+  <!-- Seg 2: 三次示范 -->
+  <div class="seg wx">
+    <span class="seg-time">0:10 - 0:30</span>
+    <div class="seg-title">三次示范 · 一句话三个意思</div>
+    <div class="seg-grid">
+      <span class="lbl">口播</span><span class="val"><span class="voice-tag">S3-A</span> "我昨天没去健身房。"（平读）→ <span class="voice-tag">S3-B1</span> "<strong>我</strong>昨天没去健身房。"→ "别人去了，我没去。" → <span class="voice-tag">S3-B2</span> "我<strong>昨天</strong>没去健身房。"→ "今天去了，昨天没去。" → <span class="voice-tag">S3-B3</span> "我昨天没去<strong>健身房</strong>。"→ "去了别的地方。" <span class="pending-tag">待录制</span></span>
+      <span class="lbl">画面</span><span class="val"><span class="card-tag">T6</span> 每次重音词放大高亮：「<strong>我</strong>」→「<strong>昨天</strong>」→「<strong>健身房</strong>」；对比后弹出灰色小字解释意思差异 <span class="pending-tag">待制作</span></span>
+      <span class="lbl">字幕</span><span class="val">重音词加粗+下划线，解释文字用浅色</span>
+    </div>
+    <div class="reason"><strong>改编说明：</strong>B站版的三次示范完整保留——这是全片冲击力最强的段落，"一句话三个意思"天然适合短视频。砍掉了B站版在三次示范后的"这就是重音的力量"过渡句，直接进原因。</div>
+  </div>
+
+  <!-- Seg 3: 原因 -->
+  <div class="seg wx">
+    <span class="seg-time">0:30 - 0:50</span>
+    <div class="seg-title">原因 · 重音落错位置</div>
+    <div class="seg-grid">
+      <span class="lbl">口播</span><span class="val">"一句话三个意思，差别只在重音落在哪个字上。播音学把重音分三种：语法重音——句子结构决定的；逻辑重音——你想让人记住的那个词；感情重音——情绪推动的。普通人说话'平'，不是没重音，是重音落错了。最常犯的错：重音落在'的''了''可能'这些废话上——'我觉得这个事情<strong>的</strong>话，<strong>可能</strong>需要考虑一下'。听众抓不到重点。"</span>
+      <span class="lbl">画面</span><span class="val"><span class="card-tag">T7</span> 字卡依次弹出：「语法重音」「逻辑重音」「感情重音」→ <span class="card-tag">T8</span> 错误示范句高亮「的」「可能」（红色删除线）<span class="pending-tag">待制作</span></span>
+      <span class="lbl">字幕</span><span class="val">同步口播，虚词加粗标红</span>
+    </div>
+    <div class="reason"><strong>改编说明：</strong>B站版"虚词重音"的错误示范完整保留——"的事情的话，可能需要考虑一下"是职场人最常犯的毛病，视频号用户会立刻代入。三种重音的分类保留但压缩为各一句话。</div>
+  </div>
+
+  <!-- Seg 4: 方法 -->
+  <div class="seg wx">
+    <span class="seg-time">0:50 - 1:15</span>
+    <div class="seg-title">方法 · 职场场景立刻能试</div>
+    <div class="seg-grid">
+      <span class="lbl">口播</span><span class="val">"怎么改？说话之前先在脑子里过一遍：这句话里，哪个词只说一个字就能代表我的意思？把力气砸在那个词上。比如你跟老板汇报，'这个方案<strong>可以执行</strong>'——重点在'可以执行'，不在'这个方案'。试试看。"</span>
+      <span class="lbl">画面</span><span class="val"><span class="card-tag">T9</span>「找到那个词 → 把力气砸上去」→ 示范句高亮「<strong>可以执行</strong>」<span class="pending-tag">待制作</span></span>
+      <span class="lbl">字幕</span><span class="val">同步口播</span>
+    </div>
+    <div class="reason"><strong>改编说明：</strong>B站版的"怎么改"方法保留，但把例子从泛泛的"哪句话"换成了"跟老板汇报"——视频号用户多为职场人，这个场景直接命中。砍掉了B站版的"录下自己说的一段话回听"的判断标准。</div>
+  </div>
+
+  <!-- Seg 5: 收尾 -->
+  <div class="seg wx">
+    <span class="seg-time">1:15 - 1:30</span>
+    <div class="seg-title">收尾 + 信任锚点 + 转发引导</div>
+    <div class="seg-grid">
+      <span class="lbl">口播</span><span class="val">"我本科播音方向，在CCTV6实习时出镜做影评，参加过诵读中国大赛拿了大学组优秀奖。学了四年，最有用的不是播音腔，是知道把力气放在哪。下次开会之前试试——不用改变音色，只是把重音放对地方，别人就会觉得你说话变清楚了。觉得有用，转给需要的朋友。"</span>
+      <span class="lbl">画面</span><span class="val">底部小字「武汉大学播音与主持艺术 · CCTV6《佳片有约》实习 · 诵读中国大学组优秀奖」→ 结束画面：账号名+关注引导</span>
+      <span class="lbl">字幕</span><span class="val">同步口播</span>
+    </div>
+    <div class="reason"><strong>改编说明：</strong>信任锚点（CCTV6/诵读中国）放在结尾而非开头——视频号用户通过朋友分享进入，开头的信任来自"朋友推荐"，结尾的信任来自"这个人确实专业"。CTA用"转给需要的朋友"而非"点赞收藏"——视频号的核心传播机制是社交分享。</div>
+  </div>
+</div>
+
+<!-- ===== Part 5: 素材需求汇总 ===== -->
+<div class="sec-label">Part 5 / MATERIALS</div>
+<div class="sec-title">两版素材需求汇总</div>
+
+<div class="mat-sum">
+  <div class="mat-card">
+    <h5>需要新录的声音</h5>
+    <div class="mat-item"><div class="mat-dot need"></div>S1 咖啡馆句子 · 日常版+训练后版<span class="mat-platform x">小红书</span></div>
+    <div class="mat-item"><div class="mat-dot need"></div>S2 "我今天很开心" · 腹式呼吸版<span class="mat-platform x">小红书</span></div>
+    <div class="mat-item"><div class="mat-dot need"></div>S3 "我昨天没去健身房" · 平读+三个重音版<span class="mat-platform w">视频号</span></div>
+  </div>
+  <div class="mat-card">
+    <h5>需要制作的字卡</h5>
+    <div class="mat-item"><div class="mat-dot need"></div>T1「越说越小声？」红色问号<span class="mat-platform x">小红书</span></div>
+    <div class="mat-item"><div class="mat-dot need"></div>T2「胸式呼吸」「腹式呼吸」对比卡<span class="mat-platform x">小红书</span></div>
+    <div class="mat-item"><div class="mat-dot need"></div>T3 练习步骤三步卡片<span class="mat-platform x">小红书</span></div>
+    <div class="mat-item"><div class="mat-dot need"></div>T4「肩膀不动 = 腹式呼吸」<span class="mat-platform x">小红书</span></div>
+    <div class="mat-item"><div class="mat-dot need"></div>T5「同一句话 · 三个意思」<span class="mat-platform w">视频号</span></div>
+    <div class="mat-item"><div class="mat-dot need"></div>T6 三个重音高亮卡<span class="mat-platform w">视频号</span></div>
+    <div class="mat-item"><div class="mat-dot need"></div>T7 重音三种类型卡<span class="mat-platform w">视频号</span></div>
+    <div class="mat-item"><div class="mat-dot need"></div>T8 错误示范句红色删除线<span class="mat-platform w">视频号</span></div>
+    <div class="mat-item"><div class="mat-dot need"></div>T9「找到那个词 → 砸上去」<span class="mat-platform w">视频号</span></div>
+  </div>
+  <div class="mat-card">
+    <h5>需要制作的示意图</h5>
+    <div class="mat-item"><div class="mat-dot need"></div>D1 胸式 vs 腹式呼吸简笔画<span class="mat-platform x">小红书</span></div>
+  </div>
+</div>
+
+<!-- ===== Part 6: 标题方案 ===== -->
+<div class="sec-label">Part 6 / TITLES</div>
+<div class="sec-title">标题方案（各3个 · 各推荐1个）</div>
+<div class="sec-desc">按平台标题规范拟定，全部通过「是…的」判断句式自检。</div>
+
+<div class="strategy">
+  <div class="strat-card xhs">
+    <h4>小红书 · 20字以内</h4>
+    <div style="font-size:13px;line-height:1.9;color:var(--gray-1);">
+      <p style="margin-bottom:10px;"><strong style="color:var(--xhs)">R1 ✓推荐</strong>　说话越说越小声？播音生教你2分钟改过来🎙️<br><span style="color:var(--gray-2);font-size:12px;">吸引：觉得自己说话没底气、声音小的女生。兑现：开头声音对比→腹式呼吸方法→躺下放书练2分钟。</span></p>
+      <p style="margin-bottom:10px;"><strong>R2</strong>　播音专业练了4年的气息法，每天只要2分钟✨<br><span style="color:var(--gray-2);font-size:12px;">吸引：对播音/声音训练好奇、想自我提升的人。兑现：胸式vs腹式对比→练习步骤→判断标准。</span></p>
+      <p><strong>R3</strong>　学了4年播音才发现，说话好听根本不用播音腔💡<br><span style="color:var(--gray-2);font-size:12px;">吸引：以为"说话好听=学播音腔"的人。兑现：声音对比证明差别不在音色→"像自己但更清楚"。</span></p>
+    </div>
+    <p style="margin-top:12px;font-size:12px;color:var(--xhs);font-weight:600;">推荐R1理由：痛点精准＋数字具体＋身份锚点＋解决方案承诺，四项齐全。</p>
+  </div>
+  <div class="strat-card wx">
+    <h4>视频号 · 21字以内</h4>
+    <div style="font-size:13px;line-height:1.9;color:var(--gray-1);">
+      <p style="margin-bottom:10px;"><strong style="color:var(--wx)">V1 ✓推荐</strong>　同一句话说三遍，意思完全不同，你听出来了吗<br><span style="color:var(--gray-2);font-size:12px;">吸引：职场人、对沟通表达有需求的人。兑现：三次重音示范→三个意思对比→重音落错位置的常见错误。</span></p>
+      <p style="margin-bottom:10px;"><strong>V2</strong>　学了4年播音才搞明白，开会说话清楚只靠一招<br><span style="color:var(--gray-2);font-size:12px;">吸引：经常开会汇报、想提升表达力的职场人。兑现：三次示范→跟老板汇报的例子→"把力气砸在那个词上"。</span></p>
+      <p><strong>V3</strong>　重音放错位置，说再多别人也抓不到重点<br><span style="color:var(--gray-2);font-size:12px;">吸引：说话经常被误解、汇报时领导皱眉的人。兑现：虚词重音错误示范→正确方法→职场场景。</span></p>
+    </div>
+    <p style="margin-top:12px;font-size:12px;color:var(--wx);font-weight:600;">推荐V1理由：开头即互动指令，制造悬念与参与感，转发时自带话题性。</p>
+  </div>
+</div>
+
+<!-- ===== Part 7: 封面与字卡实物 ===== -->
+<div class="sec-label">Part 7 / COVERS &amp; CARDS</div>
+<div class="sec-title">封面与字卡（已渲染 PNG）</div>
+<div class="sec-desc">瑞士国际主义风格 · 克莱因蓝单一强调色 · 纸白＋墨黑。全部 1080px 宽，缩到手机小图标题仍清晰。已逐板校验：零溢出、零欠填。</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0;">
+  <div style="background:#fff;border:1px solid var(--gray-5);border-radius:12px;padding:16px;box-shadow:var(--shadow);">
+    <div style="font-size:12px;font-weight:700;color:var(--xhs);margin-bottom:10px;">小红书封面 · 1080×1440（3:4）· 标题R1</div>
+    <img src="../%E8%A7%86%E8%A7%89%E7%89%A9%E6%96%99/%E5%B9%B3%E5%8F%B0%E5%B0%81%E9%9D%A2/xhs-01-cover.png" alt="小红书封面" style="width:100%;display:block;border:1px solid var(--gray-5);">
+    <p style="font-size:11px;color:var(--gray-3);margin-top:8px;">主体：A/B 原声对比双卡（墨黑=日常，克莱因蓝=训练后）</p>
+  </div>
+  <div style="background:#fff;border:1px solid var(--gray-5);border-radius:12px;padding:16px;box-shadow:var(--shadow);">
+    <div style="font-size:12px;font-weight:700;color:var(--wx);margin-bottom:10px;">视频号封面 · 1080×1920（9:16）· 标题V1</div>
+    <img src="../%E8%A7%86%E8%A7%89%E7%89%A9%E6%96%99/%E5%B9%B3%E5%8F%B0%E5%B0%81%E9%9D%A2/wx-01-cover.png" alt="视频号封面" style="width:100%;display:block;border:1px solid var(--gray-5);">
+    <p style="font-size:11px;color:var(--gray-3);margin-top:8px;">主体：三行重音编号账本，重音词蓝色高亮</p>
+  </div>
+</div>
+
+<h4 style="font-size:15px;font-weight:700;margin:28px 0 12px;">小红书配套字卡（5张）</h4>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+  <div><img src="../%E8%A7%86%E8%A7%89%E7%89%A9%E6%96%99/%E5%B0%81%E9%9D%A2%E5%AD%97%E5%8D%A1/card-t1-pain.png" alt="T1痛点" style="width:100%;display:block;border:1px solid var(--gray-5);"><p style="font-size:11px;color:var(--gray-2);margin-top:6px;">T1 越说越小声？</p></div>
+  <div><img src="../%E8%A7%86%E8%A7%89%E7%89%A9%E6%96%99/%E5%B0%81%E9%9D%A2%E5%AD%97%E5%8D%A1/card-t2-breath-compare.png" alt="T2呼吸对比" style="width:100%;display:block;border:1px solid var(--gray-5);"><p style="font-size:11px;color:var(--gray-2);margin-top:6px;">T2 胸式vs腹式</p></div>
+  <div><img src="../%E8%A7%86%E8%A7%89%E7%89%A9%E6%96%99/%E5%B0%81%E9%9D%A2%E5%AD%97%E5%8D%A1/card-d1-diaphragm.png" alt="D1横膈膜示意" style="width:100%;display:block;border:1px solid var(--gray-5);"><p style="font-size:11px;color:var(--gray-2);margin-top:6px;">D1 横膈膜示意图</p></div>
+  <div><img src="../%E8%A7%86%E8%A7%89%E7%89%A9%E6%96%99/%E5%B0%81%E9%9D%A2%E5%AD%97%E5%8D%A1/card-t3-practice-steps.png" alt="T3练习步骤" style="width:100%;display:block;border:1px solid var(--gray-5);"><p style="font-size:11px;color:var(--gray-2);margin-top:6px;">T3 练习四步</p></div>
+  <div><img src="../%E8%A7%86%E8%A7%89%E7%89%A9%E6%96%99/%E5%B0%81%E9%9D%A2%E5%AD%97%E5%8D%A1/card-t4-judge.png" alt="T4判断标准" style="width:100%;display:block;border:1px solid var(--gray-5);"><p style="font-size:11px;color:var(--gray-2);margin-top:6px;">T4 肩膀不动</p></div>
+</div>
+
+<h4 style="font-size:15px;font-weight:700;margin:28px 0 12px;">视频号配套字卡（5张）</h4>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+  <div><img src="../%E8%A7%86%E8%A7%89%E7%89%A9%E6%96%99/%E5%B0%81%E9%9D%A2%E5%AD%97%E5%8D%A1/card-t5-opening.png" alt="T5开场" style="width:100%;display:block;border:1px solid var(--gray-5);"><p style="font-size:11px;color:var(--gray-2);margin-top:6px;">T5 同一句话三个意思</p></div>
+  <div><img src="../%E8%A7%86%E8%A7%89%E7%89%A9%E6%96%99/%E5%B0%81%E9%9D%A2%E5%AD%97%E5%8D%A1/card-t6-accent-triple.png" alt="T6重音三连" style="width:100%;display:block;border:1px solid var(--gray-5);"><p style="font-size:11px;color:var(--gray-2);margin-top:6px;">T6 重音落在哪</p></div>
+  <div><img src="../%E8%A7%86%E8%A7%89%E7%89%A9%E6%96%99/%E5%B0%81%E9%9D%A2%E5%AD%97%E5%8D%A1/card-t7-accent-types.png" alt="T7重音三型" style="width:100%;display:block;border:1px solid var(--gray-5);"><p style="font-size:11px;color:var(--gray-2);margin-top:6px;">T7 重音三种类型</p></div>
+  <div><img src="../%E8%A7%86%E8%A7%89%E7%89%A9%E6%96%99/%E5%B0%81%E9%9D%A2%E5%AD%97%E5%8D%A1/card-t8-wrong-accent.png" alt="T8虚词错误" style="width:100%;display:block;border:1px solid var(--gray-5);"><p style="font-size:11px;color:var(--gray-2);margin-top:6px;">T8 力气砸在废话上</p></div>
+  <div><img src="../%E8%A7%86%E8%A7%89%E7%89%A9%E6%96%99/%E5%B0%81%E9%9D%A2%E5%AD%97%E5%8D%A1/card-t9-method.png" alt="T9方法" style="width:100%;display:block;border:1px solid var(--gray-5);"><p style="font-size:11px;color:var(--gray-2);margin-top:6px;">T9 找到那个词</p></div>
+</div>
+
+<h4 style="font-size:15px;font-weight:700;margin:28px 0 12px;">停顿对比字卡（2张 · B站主稿用）</h4>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:520px;">
+  <div><img src="../%E8%A7%86%E8%A7%89%E7%89%A9%E6%96%99/%E5%B0%81%E9%9D%A2%E5%AD%97%E5%8D%A1/card-t10-pause-compare.png" alt="T10停顿对比" style="width:100%;display:block;border:1px solid var(--gray-5);"><p style="font-size:11px;color:var(--gray-2);margin-top:6px;">T10 填充词版vs停顿版</p></div>
+  <div><img src="../%E8%A7%86%E8%A7%89%E7%89%A9%E6%96%99/%E5%B0%81%E9%9D%A2%E5%AD%97%E5%8D%A1/card-t11-pause-functions.png" alt="T11停顿四功能" style="width:100%;display:block;border:1px solid var(--gray-5);"><p style="font-size:11px;color:var(--gray-2);margin-top:6px;">T11 停顿四种功能</p></div>
+</div>
+
+<div style="background:var(--wx-light);border:1px solid rgba(7,193,96,0.15);border-radius:10px;padding:16px 20px;margin:24px 0;">
+  <div style="font-size:12px;font-weight:700;color:var(--wx);margin-bottom:6px;">视觉与合规说明</div>
+  <ul style="font-size:12px;color:var(--gray-1);padding-left:18px;line-height:2;">
+    <li>统一视觉：瑞士国际主义 · 克莱因蓝 #002FA7 单一强调色 · 纸白 #fafaf8 ＋ 墨黑 #0a0a0a，对应奶白/墨黑/电光蓝</li>
+    <li>语义配色：墨黑卡＝改之前，克莱因蓝卡＝改之后，全套一致</li>
+    <li>字卡内引用的两段朗读笔记均为本人原创文稿，可自由使用</li>
+    <li>陈鲁豫案例仅作知识点穿插（T11 一行文字＋来源标注），未使用任何节目画面或音频</li>
+    <li>D1 为结构示意非解剖精确图，标注「本人手绘可替换」</li>
+    <li>声音 S1/S2/S3/S4 全部待本人新录，字卡上已标「待录制」</li>
+  </ul>
+</div>
+
+<div class="footer">
+  <p>基于已确认B站逐字稿改编 | 事实和方法保持一致，不编效果数据<br>
+  未录声音、缺失画面标「待补」，不复用未授权节目素材 | 2026-11-13</p>
+</div>
+
+</div>
+</body>
+</html>

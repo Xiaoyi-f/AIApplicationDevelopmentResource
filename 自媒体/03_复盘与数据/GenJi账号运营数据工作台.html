@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GenJi 账号运营数据工作台</title>
+<!-- SECTION: styles -->
+<style>
+:root{
+  --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --line:#2a2f3a;
+  --txt:#e8eaed; --sub:#9aa3b2; --dim:#6b7280;
+  --up:#3ddc97; --down:#ff6b6b; --warn:#ffb84d; --info:#5b9dff; --keep:#3ddc97;
+  --less:#ffb84d; --try:#5b9dff; --radius:12px;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 16px 60px}
+/* ---- header ---- */
+header{padding:22px 0 18px;border-bottom:1px solid var(--line);margin-bottom:18px}
+h1{font-size:22px;font-weight:700;letter-spacing:.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px;background:rgba(91,157,255,.15);color:var(--info);border:1px solid rgba(91,157,255,.3)}
+.metaline{color:var(--sub);font-size:12.5px;margin-top:8px;display:flex;gap:16px;flex-wrap:wrap}
+.metaline b{color:var(--txt);font-weight:600}
+/* ---- kpi ---- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px;margin:16px 0 20px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px}
+.kpi .k{color:var(--sub);font-size:11.5px;margin-bottom:5px}
+.kpi .v{font-size:21px;font-weight:700;font-family:var(--mono);letter-spacing:-.5px}
+.kpi .s{color:var(--dim);font-size:11px;margin-top:3px}
+.kpi.good .v{color:var(--up)} .kpi.bad .v{color:var(--down)} .kpi.warn .v{color:var(--warn)}
+/* ---- tabs ---- */
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:18px;scrollbar-width:thin}
+nav button{flex:0 0 auto;background:var(--panel);border:1px solid var(--line);color:var(--sub);padding:8px 15px;border-radius:9px;cursor:pointer;font-size:13px;font-family:inherit;transition:.15s;white-space:nowrap}
+nav button:hover{color:var(--txt);border-color:#3d4553}
+nav button.on{background:rgba(91,157,255,.16);border-color:var(--info);color:#bcd5ff;font-weight:600}
+nav button .cnt{font-family:var(--mono);font-size:11px;opacity:.75;margin-left:5px}
+section{display:none} section.on{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* ---- panel ---- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.panel h2{font-size:15px;font-weight:650;margin-bottom:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.panel h2 .tag{font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:4px;background:var(--panel2);color:var(--sub);border:1px solid var(--line)}
+.desc{color:var(--sub);font-size:12.5px;margin-bottom:13px}
+.note{background:rgba(255,184,77,.09);border-left:3px solid var(--warn);padding:9px 12px;border-radius:0 7px 7px 0;color:#ffd9a0;font-size:12.5px;margin:11px 0}
+.note b{color:#ffca7a}
+.note.blue{background:rgba(91,157,255,.09);border-left-color:var(--info);color:#b9d2ff}
+.note.blue b{color:#8fbcff}
+.note.red{background:rgba(255,107,107,.09);border-left-color:var(--down);color:#ffc4c4}
+.note.red b{color:#ff9c9c}
+/* ---- table ---- */
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:640px}
+th{background:var(--panel2);color:var(--sub);font-weight:600;text-align:left;padding:9px 10px;white-space:nowrap;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2;font-size:11.5px}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:var(--txt)}
+th .ar{opacity:.4;font-size:9px;margin-left:3px}
+th.act .ar{opacity:1;color:var(--info)}
+td{padding:8px 10px;border-bottom:1px solid rgba(42,47,58,.55);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(255,255,255,.025)}
+.num{font-family:var(--mono);text-align:right;white-space:nowrap}
+td.num{font-variant-numeric:tabular-nums}
+.hi{color:var(--up);font-weight:650} .lo{color:var(--down);font-weight:650} .mid{color:var(--warn)}
+.ttl{max-width:330px;line-height:1.45}
+.pill{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:20px;white-space:nowrap;border:1px solid}
+.pill.form{background:rgba(91,157,255,.1);border-color:rgba(91,157,255,.28);color:#a9cbff}
+.pill.keep{background:rgba(61,220,151,.12);border-color:rgba(61,220,151,.32);color:#8ff0c4}
+.pill.less{background:rgba(255,184,77,.12);border-color:rgba(255,184,77,.32);color:#ffd79a}
+.pill.try{background:rgba(91,157,255,.12);border-color:rgba(91,157,255,.32);color:#a9cbff}
+.pill.p0{background:rgba(255,107,107,.14);border-color:rgba(255,107,107,.36);color:#ffb0b0}
+.pill.p1{background:rgba(255,184,77,.12);border-color:rgba(255,184,77,.3);color:#ffd79a}
+.pill.p2{background:rgba(155,163,178,.12);border-color:rgba(155,163,178,.3);color:#c2c9d4}
+.pill.hi2{background:rgba(61,220,151,.12);border-color:rgba(61,220,151,.3);color:#8ff0c4}
+.pill.mid2{background:rgba(255,184,77,.12);border-color:rgba(255,184,77,.3);color:#ffd79a}
+.pill.lo2{background:rgba(155,163,178,.12);border-color:rgba(155,163,178,.3);color:#c2c9d4}
+.bar{height:5px;border-radius:3px;background:var(--panel2);overflow:hidden;min-width:52px}
+.bar i{display:block;height:100%;background:var(--info);border-radius:3px}
+.bar.g i{background:var(--up)} .bar.r i{background:var(--down)} .bar.y i{background:var(--warn)}
+/* ---- controls ---- */
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.ctrl label{color:var(--sub);font-size:12px}
+select,input[type=text]{background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:6px 10px;border-radius:7px;font-size:12.5px;font-family:inherit;outline:none}
+select:focus,input[type=text]:focus{border-color:var(--info)}
+input[type=text]{min-width:170px}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--sub);padding:6px 13px;border-radius:7px;cursor:pointer;font-size:12.5px;font-family:inherit;transition:.15s}
+.btn:hover{color:var(--txt);border-color:#3d4553}
+.btn.pri{background:rgba(91,157,255,.16);border-color:var(--info);color:#bcd5ff;font-weight:600}
+.btn.pri:hover{background:rgba(91,157,255,.26)}
+.empty{padding:34px 16px;text-align:center;color:var(--dim);font-size:13px}
+/* ---- chart ---- */
+.chart{width:100%;overflow-x:auto}
+.chart svg{display:block;min-width:700px;width:100%;height:auto}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--sub);margin-top:9px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.axl{fill:var(--dim);font-size:10px;font-family:var(--mono)}
+.gl{stroke:rgba(42,47,58,.7);stroke-width:1}
+/* ---- action cards ---- */
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.acard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:9px;transition:.15s}
+.acard:hover{border-color:#3d4553}
+.acard.s-done{opacity:.62}
+.acard.s-doing{border-left:3px solid var(--info)}
+.acard.s-done{border-left:3px solid var(--up)}
+.acard.s-block{border-left:3px solid var(--down)}
+.ahd{display:flex;justify-content:space-between;align-items:flex-start;gap:9px}
+.aid{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.atitle{font-size:13.5px;font-weight:650;line-height:1.45;margin-top:2px}
+.af{font-size:12px;color:var(--sub);line-height:1.55}
+.af b{color:#cfd6e0;font-weight:600;display:block;font-size:11px;margin-bottom:2px;text-transform:uppercase;letter-spacing:.4px;color:var(--dim)}
+.ajudge{background:var(--panel2);border-radius:7px;padding:8px 10px;font-size:12px;color:#d5dbe4;border-left:2px solid var(--up)}
+.arow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:auto;padding-top:4px}
+.st{flex:0 0 auto;background:var(--panel2);border:1px solid var(--line);color:var(--sub);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:11.5px;font-family:inherit;transition:.12s}
+.st:hover{color:var(--txt);border-color:#3d4553}
+.st.on{background:rgba(61,220,151,.18);border-color:var(--up);color:#8ff0c4;font-weight:600}
+.ntin{flex:1 1 130px;min-width:110px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:4px 9px;border-radius:6px;font-size:11.5px;font-family:inherit;outline:none}
+.ntin:focus{border-color:var(--info)}
+.prog{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-bottom:13px}
+.prog span b{color:var(--txt);font-family:var(--mono)}
+/* ---- misc ---- */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.log{border-left:2px solid var(--line);padding-left:15px;margin-left:5px}
+.logitem{position:relative;padding-bottom:17px}
+.logitem::before{content:"";position:absolute;left:-20px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--info);box-shadow:0 0 0 3px rgba(91,157,255,.18)}
+.logitem h3{font-size:13.5px;font-weight:650;margin-bottom:2px}
+.logitem .ld{color:var(--dim);font-size:11.5px;font-family:var(--mono);margin-bottom:7px}
+.logitem p{font-size:12.5px;color:var(--sub);margin-bottom:5px}
+.logitem p b{color:#cfd6e0;font-weight:600}
+footer{color:var(--dim);font-size:11.5px;text-align:center;padding:24px 0 0;border-top:1px solid var(--line);margin-top:22px;line-height:1.8}
+@media(max-width:640px){
+  .wrap{padding:14px 11px 44px}
+  h1{font-size:18px}
+  .kpi .v{font-size:18px}
+  .acts{grid-template-columns:1fr}
+  .ttl{max-width:190px}
+}
+</style>
+</head>
+<body><nav class="pack-original-nav"><a href="../00_%E5%AF%BC%E8%88%AA/%E6%89%93%E5%BC%80%E6%9C%AC%E8%8A%82%E6%88%90%E6%9E%9C.html">← 本节成果目录</a><span>GenJi × 千问 · 课程生成案例</span></nav>
+<div class="wrap">
+
+<!-- SECTION: header -->
+<header>
+  <h1>GenJi 账号运营数据工作台 <span class="badge" id="m-badge">v3 · 舆情专项</span></h1>
+  <div class="metaline" id="m-line"></div>
+</header>
+
+<!-- SECTION: kpi -->
+<div class="kpis" id="kpis"></div>
+
+<!-- SECTION: nav -->
+<nav id="nav"></nav>
+
+<!-- SECTION: view-week -->
+<section id="v-week">
+  <div class="panel">
+    <h2>周度趋势 <span class="tag">双轴：播放量 vs 涨粉效率</span></h2>
+    <p class="desc">柱为当周播放量合计，折线为涨粉效率（粉/万播放）。二者走势背离即为本账号的核心特征。</p>
+    <div class="chart" id="c-week"></div>
+    <div class="legend">
+      <span><i style="background:#3a4356"></i>播放量（柱·左轴）</span>
+      <span><i style="background:#3ddc97"></i>涨粉效率 粉/万播放（线·右轴）</span>
+      <span><i style="background:#ffb84d"></i>部分周（不足7天，不可与整周直接比较）</span>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>周度明细</h2>
+    <div class="tblwrap"><table id="t-week"></table></div>
+  </div>
+  <div class="panel">
+    <h2>月度汇总</h2>
+    <div class="tblwrap"><table id="t-month"></table></div>
+  </div>
+</section>
+
+<!-- SECTION: view-video -->
+<section id="v-video">
+  <div class="panel">
+    <h2>稿件四维对比 <span class="tag" id="v-cnt"></span></h2>
+    <p class="desc">点击表头可排序。涨粉效率 = 涨粉量 ÷ 播放量 × 10000。默认按涨粉效率降序——本账号播放量与转化系统性脱钩，故不以播放量为首要排序。</p>
+    <div class="ctrl">
+      <label>内容形式</label><select id="f-form"></select>
+      <label>标题前缀</label><select id="f-br"><option value="">全部</option><option value="1">有【】</option><option value="0">无前缀</option></select>
+      <label>搜索</label><input type="text" id="f-q" placeholder="标题关键词">
+      <button class="btn" id="f-ex" type="button">剔除极端值《爆肝》</button>
+      <button class="btn" id="f-rs" type="button">重置</button>
+    </div>
+    <div class="tblwrap"><table id="t-video"></table></div>
+    <div class="note blue" id="v-sum"></div>
+  </div>
+  <div class="panel">
+    <h2>播放量 vs 涨粉效率 <span class="tag">散点·验证脱钩</span></h2>
+    <p class="desc">横轴播放量、纵轴涨粉效率（对数刻度）。若二者正相关，点应沿左下—右上分布；实际分布用于检验"高播放=高转化"这一直觉。</p>
+    <div class="chart" id="c-scatter"></div>
+  </div>
+</section>
+
+<!-- SECTION: view-pattern -->
+<section id="v-pattern">
+  <div class="panel">
+    <h2>星期规律 <span class="tag">日度数据·每组 n≥12</span></h2>
+    <p class="desc">样本量最充足的一组对比。播放量与涨粉效率呈反向关系：周末播放高但转化低，工作日相反。</p>
+    <div class="note"><b>口径说明：</b>本表涨粉效率为<b>合计口径</b>（当周涨粉合计 ÷ 播放合计），复盘报告附表用的是<b>日均口径</b>（每日效率的算术平均）。两者数值不同但<b>方向一致</b>——工作日高、周末低。合计口径受单日大值影响更小，建议以本表为准。</div>
+    <div class="chart" id="c-wd"></div>
+    <div class="tblwrap"><table id="t-wd"></table></div>
+    <div class="note red"><b>不可直接据此调排期：</b>源数据无发布日历，无法区分"时段效应"与"内容排期效应"。若重点内容固定排在周末发布，则播放高是内容效应而非时段效应。需先做 4 周同时段同类内容对照。</div>
+  </div>
+  <div class="panel">
+    <h2>分组对比稳健性检验 <span class="tag">极端值陷阱示范</span></h2>
+    <p class="desc">同一份数据，剔除单条极端值前后结论完全反转。这是本次复盘最重要的方法论警示。</p>
+    <div class="tblwrap"><table id="t-robust"></table></div>
+    <div class="note red"><b>结论：</b>"去掉【】前缀更好"是<b>伪结论</b>。无前缀组的全部优势由《爆肝》单条贡献，剔除后四项指标全部反转，仅播放量优势（+60%）保留。<b>n=10 的样本里，单条极端值足以制造 6 倍的假差异。</b></div>
+  </div>
+  <div class="panel">
+    <h2>内容形式分组 <span class="tag">含样本量警示</span></h2>
+    <div class="tblwrap"><table id="t-form"></table></div>
+  </div>
+</section>
+
+<!-- SECTION: view-anom -->
+<section id="v-anom">
+  <div class="panel">
+    <h2>10 月涨粉异动 <span class="tag">现象确凿·成因未知</span></h2>
+    <p class="desc">10/08–10/15 共 8 天：播放量处 90 天低位，涨粉却创三个月新高。</p>
+    <div class="tblwrap"><table id="t-anom"></table></div>
+    <div class="note"><b>最硬的证据是播放/访客比：从 81.6 崩到 9.8。</b>8 月高峰日是"每个访客带来约 82 次播放"（视频被大量推荐，访客只是其中一小部分）；异动窗口是"每个访客只带来约 10 次播放"，访客量级几乎追平播放量级，且窗口内访客持续上升 53.9% 而播放压在低位——<b>关注不是从视频播放来的</b>。</div>
+    <div class="note red"><b>四项候选假设，均无数据支撑：</b>站外渠道导流／充电会员或直播等视频外场景／旧视频在合集搜索位持续发酵／平台口径变更。源数据无流量来源明细、无运营动作记录，<b>成因无法判定</b>。注意 10/17 播放冲至全周期最高（535,733）而涨粉效率回落到 36.7，说明这 8 天与播放高峰是两件独立的事。</div>
+  </div>
+  <div class="panel">
+    <h2>数据异常追踪 <span class="tag" id="a-cnt"></span></h2>
+    <p class="desc">负值异常已保留原值，未填 0、未删行。点击"已核查"标记处理进度，状态保存在本浏览器。</p>
+    <div class="tblwrap"><table id="t-anomlist"></table></div>
+    <div class="note blue"><b>双口径影响：</b>评论日均含负值 92.9 / 剔除负值 104.3（差 12.3%）；净增粉日均含负值 1044.0 / 剔除 1060.7（差 1.6%）。结论方向不受影响，但 08-25 的评论 −739 是 90 天内最大单点异常，且 3 天后出现净增粉 −440，建议一并核查该时段是否发生内容争议或平台清理。</div>
+  </div>
+</section>
+
+<!-- SECTION: view-action -->
+<section id="v-action">
+  <div class="panel">
+    <h2>三类行动建议 <span class="tag">含验证判据·可追踪状态</span></h2>
+    <p class="desc">每条都附<b>数据依据</b>、<b>置信度</b>与<b>可判定通过的验证判据</b>。低置信度项（多为 n=1）在通过判据前不得作为策略依据。</p>
+    <div class="ctrl">
+      <label>类别</label><select id="a-form"><option value="">全部</option><option>继续做</option><option>减少做</option><option>尝试做</option></select>
+      <label>状态</label><select id="a-st"><option value="">全部</option><option>待启动</option><option>进行中</option><option>已完成</option><option>受阻</option></select>
+      <span class="prog" id="a-prog"></span>
+    </div>
+    <div class="acts" id="acts"></div>
+    <div class="empty" id="a-empty" style="display:none">没有符合条件的行动项</div>
+  </div>
+</section>
+
+<!-- SECTION: view-topic -->
+<section id="v-topic">
+  <div class="panel">
+    <h2>下周选题建议 <span class="tag">2026-11-30 ~ 12-06 · 依据评论区舆情</span></h2>
+    <p class="desc">账号近期节奏约每周 1 条（14 条/14 周），建议「1 条主推＋1 条筹备＋1 个机动位」。发布时段不按星期数据调整（R4：排期混淆未控制）。每条附依据、动作与验证判据，编号对应行动建议视图。</p>
+    <div class="acts" id="topics"></div>
+  </div>
+  <div class="panel">
+    <h2>备选池 <span class="tag">信号高·排期靠后</span></h2>
+    <div class="tblwrap"><table id="t-alt"></table></div>
+    <div class="note blue"><b>来源与局限：</b>选题信号来自 2026-11-23 采集的三视频 427 条评论（约占总评论 28%，热评为主），为定性推断；发布后按各条验证判据回填，未达标不加码。模型/定价类信息发布前必须核实最新数据。</div>
+  </div>
+</section>
+
+<!-- SECTION: view-gap -->
+<section id="v-gap">
+  <div class="panel">
+    <h2>数据缺口清单 <span class="tag" id="g-cnt"></span></h2>
+    <p class="desc">当前分析的天花板不在方法，在数据。以下缺口直接导致部分维度无法分析。</p>
+    <div class="tblwrap"><table id="t-gap"></table></div>
+    <div class="note red"><b>两项用户要求但本次无法执行的：</b>① <b>点击维度</b>——两份源文件均无曝光量与点击率字段，只能用播放量和空间访客做代理指标，<b>代理指标不等于 CTR</b>；② <b>结合评论样本判断原因</b>——后台导出仍无评论正文；2026-11-23 已另行采集三视频 427 条评论（见舆情报告），评论侧结论仅覆盖这三条视频，其余稿件归因仍待补数据。</div>
+  </div>
+</section>
+
+<!-- SECTION: view-log -->
+<section id="v-log">
+  <div class="panel">
+    <h2>更新日志 <span class="tag">每周一定时任务后追加</span></h2>
+    <p class="desc">每周一 10:00 导出新数据 → 重新分析 → 更新本工作台与运营周报 → 在此追加一条记录。</p>
+    <div class="log" id="log"></div>
+  </div>
+</section>
+
+<footer>
+  <div id="f-rec"></div>
+  <div>数据来源：B站创作者后台导出「近期稿件对比.csv」「近90天数据趋势.csv」｜生成于 <span id="f-date"></span></div>
+  <div>所有归因均为相关性观察与可能性推测，非受控实验结论，不构成对任何单一因素有效性的认定</div>
+</footer>
+
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

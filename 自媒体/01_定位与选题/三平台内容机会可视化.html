@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>抖音·B站·小红书 内容机会可视化</title>
+<script src="https://echarts.apache.org/en/js/vendors/echarts/dist/echarts.min.js"></script>
+<style>
+:root {
+  --douyin: #FE2C55;
+  --bili: #00A1D6;
+  --xhs: #FF2442;
+  --bg: #0f1117;
+  --card: #1a1d2e;
+  --card-hover: #222640;
+  --text: #e8e8ed;
+  --text-dim: #8b8fa3;
+  --border: #2a2e3f;
+  --accent-green: #22c55e;
+  --accent-amber: #f59e0b;
+  --accent-red: #ef4444;
+  --accent-purple: #a78bfa;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; line-height:1.6; }
+.container { max-width:1400px; margin:0 auto; padding:24px; }
+
+/* Header */
+.header { text-align:center; padding:48px 0 32px; border-bottom:1px solid var(--border); margin-bottom:32px; }
+.header h1 { font-size:32px; font-weight:700; letter-spacing:-0.5px; margin-bottom:8px; }
+.header p { color:var(--text-dim); font-size:14px; }
+.header .legend { display:flex; gap:24px; justify-content:center; margin-top:16px; flex-wrap:wrap; }
+.header .legend span { display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--text-dim); }
+.legend-dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+.tag { display:inline-block; font-size:11px; padding:2px 8px; border-radius:4px; font-weight:600; vertical-align:middle; margin-left:4px; }
+.tag-data { background:rgba(34,197,94,0.15); color:#22c55e; }
+.tag-estimate { background:rgba(245,158,11,0.15); color:#f59e0b; }
+.tag-case { background:rgba(167,139,250,0.15); color:#a78bfa; }
+
+/* Section */
+.section { margin-bottom:40px; }
+.section-title { font-size:20px; font-weight:700; margin-bottom:6px; padding-left:12px; border-left:3px solid var(--accent-green); }
+.section-desc { color:var(--text-dim); font-size:13px; margin-bottom:20px; padding-left:16px; }
+
+/* Cards grid */
+.cards { display:grid; gap:16px; }
+.cards-3 { grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); }
+.cards-2 { grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); }
+.card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; transition:background 0.2s; }
+.card:hover { background:var(--card-hover); }
+.card-header { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+.card-platform { font-size:13px; font-weight:700; padding:3px 10px; border-radius:6px; color:#fff; }
+.card-platform.douyin { background:var(--douyin); }
+.card-platform.bili { background:var(--bili); }
+.card-platform.xhs { background:var(--xhs); }
+.card-title { font-size:15px; font-weight:600; }
+.card-body { font-size:13px; color:var(--text-dim); line-height:1.8; }
+.card-body strong { color:var(--text); }
+.card-chart { width:100%; height:220px; margin-top:12px; }
+.card-chart-lg { height:280px; }
+.metric-row { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border); }
+.metric-row:last-child { border-bottom:none; }
+.metric-label { color:var(--text-dim); font-size:13px; }
+.metric-value { font-weight:700; font-size:14px; }
+.metric-value.up { color:var(--accent-green); }
+.metric-value.warn { color:var(--accent-amber); }
+.metric-value.danger { color:var(--accent-red); }
+.source { font-size:11px; color:var(--text-dim); opacity:0.7; margin-top:8px; }
+
+/* Comparison table */
+.cmp-table { width:100%; border-collapse:collapse; font-size:13px; margin-top:12px; }
+.cmp-table th { background:#1e2235; padding:10px 12px; text-align:left; font-weight:600; color:var(--text); border-bottom:2px solid var(--border); }
+.cmp-table td { padding:10px 12px; border-bottom:1px solid var(--border); color:var(--text-dim); vertical-align:top; }
+.cmp-table tr:hover td { background:rgba(255,255,255,0.02); }
+
+/* Opportunity matrix */
+.opp-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:12px; }
+.opp-item { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; }
+.opp-item .opp-name { font-size:14px; font-weight:600; margin-bottom:6px; }
+.opp-item .opp-signal { font-size:12px; color:var(--accent-green); margin-bottom:4px; }
+.opp-item .opp-gap { font-size:12px; color:var(--accent-amber); margin-bottom:8px; }
+.opp-item .opp-monetize { font-size:12px; color:var(--text-dim); }
+.opp-platforms { display:flex; gap:4px; margin-top:8px; }
+.opp-platforms span { font-size:11px; padding:2px 6px; border-radius:4px; color:#fff; }
+
+/* Footer */
+.footer { text-align:center; padding:32px 0; border-top:1px solid var(--border); margin-top:40px; }
+.footer p { color:var(--text-dim); font-size:12px; line-height:2; }
+
+@media (max-width:768px) {
+  .cards-3, .cards-2 { grid-template-columns:1fr; }
+  .opp-grid { grid-template-columns:1fr; }
+  .header h1 { font-size:24px; }
+}
+</style>
+</head>
+<body class="genji-theme genji-report"><div style="padding:12px 20px;background:#fff3cf;color:#493b19;font:14px/1.7 sans-serif">课程生成案例原页面。内容与数字保留课程生成时状态，并非现行规则或实时数据。图表从Apache ECharts官方网站加载，需要联网。<a href="../00_导航/目录.html">返回总目录</a></div>
+<div class="container">
+
+<!-- Header -->
+<div class="header">
+  <h1>抖音 · B站 · 小红书 内容机会全景</h1>
+  <p>基于 2024-2026 年公开数据的市场信号、候选机会、制作条件与商业路径分析</p>
+  <div class="legend">
+    <span><span class="legend-dot" style="background:var(--douyin)"></span>抖音</span>
+    <span><span class="legend-dot" style="background:var(--bili)"></span>B站</span>
+    <span><span class="legend-dot" style="background:var(--xhs)"></span>小红书</span>
+    <span><span class="tag tag-data">实际数据</span></span>
+    <span><span class="tag tag-estimate">分析判断</span></span>
+    <span><span class="tag tag-case">案例</span></span>
+  </div>
+</div>
+
+<!-- ============ 第一层：市场信号 ============ -->
+<div class="section">
+  <div class="section-title">市场信号</div>
+  <div class="section-desc">各平台有明确增长数据的内容品类，数字附统计期与指标定义</div>
+
+  <div class="cards cards-3">
+    <!-- 抖音市场信号 -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-platform douyin">抖音</span>
+        <span class="card-title">高增长品类 <span class="tag tag-data">实际数据</span></span>
+      </div>
+      <div id="chart-dy-growth" class="card-chart card-chart-lg"></div>
+      <div class="source">来源：凤凰网/B站财报/news.cn/蝉妈妈，统计期见图表标注</div>
+    </div>
+
+    <!-- B站市场信号 -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-platform bili">B站</span>
+        <span class="card-title">高增长分区 <span class="tag tag-data">实际数据</span></span>
+      </div>
+      <div id="chart-bili-growth" class="card-chart card-chart-lg"></div>
+      <div class="source">来源：B站2025年Q4财报/17周年庆/ESG报告，统计期见图表标注</div>
+    </div>
+
+    <!-- 小红书市场信号 -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-platform xhs">小红书</span>
+        <span class="card-title">高增长类目 <span class="tag tag-data">实际数据</span></span>
+      </div>
+      <div id="chart-xhs-growth" class="card-chart card-chart-lg"></div>
+      <div class="source">来源：小红书年度兴趣报告/千瓜数据/RED创作盛典，统计期见图表标注</div>
+    </div>
+  </div>
+
+  <!-- 跨平台增长对比 -->
+  <div class="cards" style="grid-template-columns:1fr; margin-top:16px;">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">跨平台同口径增长对比 <span class="tag tag-data">实际数据</span></span>
+      </div>
+      <div id="chart-cross-growth" class="card-chart card-chart-lg"></div>
+      <div class="source">各品类增长率取自各平台官方报告，统计期以各平台最新完整口径为准；中长视频口径：抖音30min+、B站5min+、小红书2min+</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 第二层：候选机会 ============ -->
+<div class="section">
+  <div class="section-title">候选机会</div>
+  <div class="section-desc">搜索需求旺盛但优质供给不足的细分方向；标注实际数据或分析判断</div>
+
+  <div class="opp-grid">
+    <div class="opp-item">
+      <div class="opp-name">银发/适老内容</div>
+      <div class="opp-signal">月活2.14亿（抖音2025.11）；创作者规模4倍增长（小红书）</div>
+      <div class="opp-gap">供给严重不足：智能手机教学、防诈骗、挂号订票等刚需内容获赞数是粉丝数的10倍</div>
+      <div class="opp-monetize">电商带货（适老产品）、知识付费（手机教学课）、本地生活（健康服务）</div>
+      <div class="opp-platforms"><span style="background:var(--douyin)">抖音</span><span style="background:var(--xhs)">小红书</span></div>
+    </div>
+    <div class="opp-item">
+      <div class="opp-name">AI应用实操/评测</div>
+      <div class="opp-signal">播放时长+53%（B站Q4）；创作者+200%（小红书）；AI广告+180%</div>
+      <div class="opp-gap">专业从业者（吴恩达、稚晖君级别）仍为稀缺供给；商业需求远超优质内容</div>
+      <div class="opp-monetize">花火商单（B站）、蒲公英商单（小红书）、知识付费（AI工具课）</div>
+      <div class="opp-platforms"><span style="background:var(--douyin)">抖音</span><span style="background:var(--bili)">B站</span><span style="background:var(--xhs)">小红书</span></div>
+    </div>
+    <div class="opp-item">
+      <div class="opp-name">视频播客（深度访谈）</div>
+      <div class="opp-signal">用户6700万、累计80亿分钟（B站截至2026年中）</div>
+      <div class="opp-gap">2024年7月才推出，头部栏目仅少数几个；平台给予10亿级流量扶持</div>
+      <div class="opp-monetize">花火商单、充电计划、品牌定制</div>
+      <div class="opp-platforms"><span style="background:var(--bili)">B站</span></div>
+    </div>
+    <div class="opp-item">
+      <div class="opp-name">拼豆/手工DIY</div>
+      <div class="opp-signal">近10万人搜索"拼豆是什么"；话题浏览57亿（小红书截至2026.1）</div>
+      <div class="opp-gap">专业教程与高阶技法内容供给相对稀缺</div>
+      <div class="opp-monetize">蒲公英商单（手工品牌）、买手带货（材料包）、知识付费（教程）</div>
+      <div class="opp-platforms"><span style="background:var(--xhs)">小红书</span></div>
+    </div>
+    <div class="opp-item">
+      <div class="opp-name">观鸟/自然观察</div>
+      <div class="opp-signal">话题阅读近10亿；105万观鸟人问了370万次"这是什么鸟"</div>
+      <div class="opp-gap">鉴定类、入门装备类内容需求旺盛但优质供给不足</div>
+      <div class="opp-monetize">买手带货（望远镜/装备）、蒲公英商单（户外品牌）、本地生活（观鸟团）</div>
+      <div class="opp-platforms"><span style="background:var(--xhs)">小红书</span></div>
+    </div>
+    <div class="opp-item">
+      <div class="opp-name">非遗手作/传统技艺</div>
+      <div class="opp-signal">非遗商家销售额+219%；景德镇陶瓷动销商品+535%（抖音2025）</div>
+      <div class="opp-gap">供给端有技艺壁垒，"文化故事+实用体验"结合型内容稀缺</div>
+      <div class="opp-monetize">电商带货（非遗产品）、品牌合作、知识付费</div>
+      <div class="opp-platforms"><span style="background:var(--douyin)">抖音</span></div>
+    </div>
+    <div class="opp-item">
+      <div class="opp-name">头皮护理</div>
+      <div class="opp-signal">商业笔记数环比+143%+；功效词笔记+890%+（小红书2026H1）</div>
+      <div class="opp-gap">脱发年轻化推动需求爆发，专业化、成分透明化内容仍有缺口</div>
+      <div class="opp-monetize">蒲公英商单（洗护品牌）、买手带货、知识付费</div>
+      <div class="opp-platforms"><span style="background:var(--xhs)">小红书</span></div>
+    </div>
+    <div class="opp-item">
+      <div class="opp-name">微观史学/冷门人文</div>
+      <div class="opp-signal">百大首次出现中世纪教会史、餐桌饮食文化（B站2025）</div>
+      <div class="opp-gap">知识区选题颗粒度明显细化，极垂类创作者供给稀少</div>
+      <div class="opp-monetize">充电计划、花火商单（出版/文创）、知识付费（课程）</div>
+      <div class="opp-platforms"><span style="background:var(--bili)">B站</span></div>
+    </div>
+    <div class="opp-item">
+      <div class="opp-name">本地生活细分场景</div>
+      <div class="opp-signal">茶馆订单+160%、足疗+90%、棋牌室+120%（抖音2025）</div>
+      <div class="opp-gap">竞争远小于餐饮，强线下体验属性适合内容种草转化</div>
+      <div class="opp-monetize">团购核销、到店引流、职人直播</div>
+      <div class="opp-platforms"><span style="background:var(--douyin)">抖音</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 第三层：制作条件 ============ -->
+<div class="section">
+  <div class="section-title">制作条件</div>
+  <div class="section-desc">各平台对创作者的内容深度、门槛与竞争烈度的结构性差异；个人资源匹配留到下一步</div>
+
+  <div class="cards cards-3">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-platform douyin">抖音</span>
+        <span class="card-title">内容深度与竞争烈度</span>
+      </div>
+      <div class="card-body">
+        <div class="metric-row"><span class="metric-label">内容形态</span><span class="metric-value">短视频为主，中长视频（30min+）获算法倾斜</span></div>
+        <div class="metric-row"><span class="metric-label">进入门槛</span><span class="metric-value warn">低门槛高淘汰</span></div>
+        <div class="metric-row"><span class="metric-label">竞争烈度参考</span><span class="metric-value danger">AI短剧22.19万部，破亿率仅0.48%</span></div>
+        <div class="metric-row"><span class="metric-label">算法偏好</span><span class="metric-value">停留时长>3min 获流量加权</span></div>
+        <div class="metric-row"><span class="metric-label">适合人群</span><span class="metric-value">有供应链/电商能力、能快速产出</span></div>
+      </div>
+      <div class="source">分析判断：基于AI短剧破亿率0.48%（yeyulingfeng.com）与算法机制推断</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-platform bili">B站</span>
+        <span class="card-title">内容深度与竞争烈度</span>
+      </div>
+      <div class="card-body">
+        <div class="metric-row"><span class="metric-label">内容形态</span><span class="metric-value">中长视频为主（5min+占65%观看时长）</span></div>
+        <div class="metric-row"><span class="metric-label">进入门槛</span><span class="metric-value warn">中等门槛、深度要求最高</span></div>
+        <div class="metric-row"><span class="metric-label">粉丝关系</span><span class="metric-value up">2000万人连续追更同一UP主10期</span></div>
+        <div class="metric-row"><span class="metric-label">创作激励</span><span class="metric-value warn">知识区1万播放≈28元（完播>70%）；月上限2000元</span></div>
+        <div class="metric-row"><span class="metric-label">适合人群</span><span class="metric-value">有专业知识深度、能持续输出长内容</span></div>
+      </div>
+      <div class="source">实际数据取自B站2025年Q4财报与17周年庆</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-platform xhs">小红书</span>
+        <span class="card-title">内容深度与竞争烈度</span>
+      </div>
+      <div class="card-body">
+        <div class="metric-row"><span class="metric-label">内容形态</span><span class="metric-value">图文+短视频+中长视频（2min+消费+43%）</span></div>
+        <div class="metric-row"><span class="metric-label">进入门槛</span><span class="metric-value warn">较高（需图文专业度+消费决策价值）</span></div>
+        <div class="metric-row"><span class="metric-label">商单获取</span><span class="metric-value up">千粉至万粉即可获蒲公英商单</span></div>
+        <div class="metric-row"><span class="metric-label">核心价值</span><span class="metric-value">搜索决策场景，用户带明确消费意图</span></div>
+        <div class="metric-row"><span class="metric-label">适合人群</span><span class="metric-value">精准种草型、有消费品类专业度</span></div>
+      </div>
+      <div class="source">实际数据取自小红书2025年蒲公英数据与RED创作盛典</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 第四层：商业路径 ============ -->
+<div class="section">
+  <div class="section-title">商业路径</div>
+  <div class="section-desc">各平台已验证的变现模式与规模数据，区分实际数据与案例</div>
+
+  <div class="cards cards-3">
+    <!-- 抖音变现 -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-platform douyin">抖音</span>
+        <span class="card-title">变现路径 <span class="tag tag-data">实际数据</span></span>
+      </div>
+      <div id="chart-dy-money" class="card-chart"></div>
+      <div class="source">来源：蝉妈妈/news.cn/百度百家号/腾讯网，统计期2024-2025年</div>
+    </div>
+
+    <!-- B站变现 -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-platform bili">B站</span>
+        <span class="card-title">变现路径 <span class="tag tag-data">实际数据</span></span>
+      </div>
+      <div id="chart-bili-money" class="card-chart"></div>
+      <div class="source">来源：B站2025年Q4财报/17周年庆/媒体报道，统计期2025年</div>
+    </div>
+
+    <!-- 小红书变现 -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-platform xhs">小红书</span>
+        <span class="card-title">变现路径 <span class="tag tag-data">实际数据</span></span>
+      </div>
+      <div id="chart-xhs-money" class="card-chart"></div>
+      <div class="source">来源：小红书LINK创作伙伴周/蒲公英数据/媒体报道，统计期2025-2026H1</div>
+    </div>
+  </div>
+
+  <!-- 变现对比表 -->
+  <div class="cards" style="grid-template-columns:1fr; margin-top:16px;">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">三平台变现模式横向对比</span>
+      </div>
+      <table class="cmp-table">
+        <thead>
+          <tr>
+            <th>变现模式</th>
+            <th>抖音</th>
+            <th>B站</th>
+            <th>小红书</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>品牌广告/商单</strong></td>
+            <td>星图GMV 200亿+；变现达人+100% <span class="tag tag-data">实际数据</span></td>
+            <td>广告收入100.6亿（+23%）；AI广告+180% <span class="tag tag-data">实际数据</span></td>
+            <td>蒲公英邀约2700万次（+34%）<span class="tag tag-data">实际数据</span></td>
+          </tr>
+          <tr>
+            <td><strong>电商带货</strong></td>
+            <td>货架场GMV+49%；9800家商家从0到百万级 <span class="tag tag-data">实际数据</span></td>
+            <td>影视飓风T恤卖20万件 <span class="tag tag-case">案例</span></td>
+            <td>买手获收入人数+118% <span class="tag tag-data">实际数据</span></td>
+          </tr>
+          <tr>
+            <td><strong>知识付费</strong></td>
+            <td>客单价158元；复购率28.7% <span class="tag tag-data">实际数据</span></td>
+            <td>超1000万人充电；食贫道225万人充电 <span class="tag tag-data">实际数据</span></td>
+            <td>笔记付费内测（100粉开通）；问到课堂年流水3亿 <span class="tag tag-data">实际数据</span></td>
+          </tr>
+          <tr>
+            <td><strong>本地生活</strong></td>
+            <td>中小商家自播+95%；丽人支付用户+69% <span class="tag tag-data">实际数据</span></td>
+            <td>—（非B站主要变现路径）</td>
+            <td>生服合作客户+39%；留资成本-42.3% <span class="tag tag-data">实际数据</span></td>
+          </tr>
+          <tr>
+            <td><strong>粉丝付费/充电</strong></td>
+            <td>—（非抖音主要模式）</td>
+            <td>充电收入+71.1%（17周年庆口径）<span class="tag tag-data">实际数据</span></td>
+            <td>粉丝团用户年消费是非粉的15.3倍 <span class="tag tag-data">实际数据</span></td>
+          </tr>
+          <tr>
+            <td><strong>创作者获收规模</strong></td>
+            <td>星图变现达人+100% <span class="tag tag-data">实际数据</span></td>
+            <td>近300万创作者获收；人均+21% <span class="tag tag-data">实际数据</span></td>
+            <td>蒲公英千粉-万粉占获单主体 <span class="tag tag-data">实际数据</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  <p>
+    报告日期：2026年11月6日 | 数据截至各平台最新公开报告（多为2025全年或2026H1）<br>
+    <span class="tag tag-data">实际数据</span> 附统计期与来源 &nbsp;
+    <span class="tag tag-estimate">分析判断</span> 标注推断逻辑 &nbsp;
+    <span class="tag tag-case">案例</span> 附品牌/博主名称<br>
+    个人制作条件匹配（设备投入、技能门槛、时间成本、团队规模）留待下一步分析
+  </p>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ===== Chart: 抖音高增长品类 =====
+var chartDY = echarts.init(document.getElementById('chart-dy-growth'));
+chartDY.setOption({
+  tooltip: { trigger:'axis', axisPointer:{type:'shadow'} },
+  grid: { left:120, right:30, top:10, bottom:30 },
+  xAxis: { type:'value', axisLabel:{formatter:'{value}%', color:'#8b8fa3'}, splitLine:{lineStyle:{color:'#2a2e3f'}} },
+  yAxis: { type:'category', data:['银发月活(亿)','知识万粉作者','财经投稿量','财经播放量','丽人交易规模','AI兴趣用户','知识30min+视频','小游戏DAU','小游戏流水','科技30min+视频'], axisLabel:{color:'#e8e8ed', fontSize:11} },
+  series: [{
+    type:'bar',
+    data:[
+      {value:2.14, label:{show:true, position:'right', formatter:'2.14亿', color:'#e8e8ed'}},
+      {value:27, label:{show:true, position:'right', formatter:'+27%', color:'#22c55e'}},
+      {value:55, label:{show:true, position:'right', formatter:'+55%', color:'#22c55e'}},
+      {value:50, label:{show:true, position:'right', formatter:'+50%', color:'#22c55e'}},
+      {value:149, label:{show:true, position:'right', formatter:'+149%', color:'#22c55e'}},
+      {value:105, label:{show:true, position:'right', formatter:'+105%', color:'#22c55e'}},
+      {value:207, label:{show:true, position:'right', formatter:'+207%', color:'#22c55e'}},
+      {value:120, label:{show:true, position:'right', formatter:'+120%', color:'#22c55e'}},
+      {value:100, label:{show:true, position:'right', formatter:'+100%', color:'#22c55e'}},
+      {value:298, label:{show:true, position:'right', formatter:'+298%', color:'#22c55e'}}
+    ],
+    itemStyle: { color:'#FE2C55', borderRadius:[0,4,4,0] },
+    barWidth: 16
+  }]
+});
+
+// ===== Chart: B站高增长分区 =====
+var chartBili = echarts.init(document.getElementById('chart-bili-growth'));
+chartBili.setOption({
+  tooltip: { trigger:'axis', axisPointer:{type:'shadow'} },
+  grid: { left:120, right:30, top:10, bottom:30 },
+  xAxis: { type:'value', axisLabel:{formatter:'{value}%', color:'#8b8fa3'}, splitLine:{lineStyle:{color:'#2a2e3f'}} },
+  yAxis: { type:'category', data:['二次元播放时长','千粉+UP主','亲子播放时长','游戏播放时长','中长视频(5min+)','汽车技术解读','AI播放时长','AI广告收入'], axisLabel:{color:'#e8e8ed', fontSize:11} },
+  series: [{
+    type:'bar',
+    data:[
+      {value:12, label:{show:true, position:'right', formatter:'+12%', color:'#22c55e'}},
+      {value:30, label:{show:true, position:'right', formatter:'+30%', color:'#22c55e'}},
+      {value:22, label:{show:true, position:'right', formatter:'+22%', color:'#22c55e'}},
+      {value:24, label:{show:true, position:'right', formatter:'+24%', color:'#22c55e'}},
+      {value:20, label:{show:true, position:'right', formatter:'+20%', color:'#22c55e'}},
+      {value:68, label:{show:true, position:'right', formatter:'+68%', color:'#22c55e'}},
+      {value:53, label:{show:true, position:'right', formatter:'+53%', color:'#22c55e'}},
+      {value:180, label:{show:true, position:'right', formatter:'+180%', color:'#22c55e'}}
+    ],
+    itemStyle: { color:'#00A1D6', borderRadius:[0,4,4,0] },
+    barWidth: 16
+  }]
+});
+
+// ===== Chart: 小红书高增长类目 =====
+var chartXHS = echarts.init(document.getElementById('chart-xhs-growth'));
+chartXHS.setOption({
+  tooltip: { trigger:'axis', axisPointer:{type:'shadow'} },
+  grid: { left:120, right:40, top:10, bottom:30 },
+  xAxis: { type:'value', axisLabel:{formatter:'{value}%', color:'#8b8fa3'}, splitLine:{lineStyle:{color:'#2a2e3f'}} },
+  yAxis: { type:'category', data:['美妆笔记增速','家居笔记发布','运动户外发布','科技发布量','科技创作者','中长视频消费','买手获收入','头皮护理商业','痛金笔记','高尔夫拍照'], axisLabel:{color:'#e8e8ed', fontSize:11} },
+  series: [{
+    type:'bar',
+    data:[
+      {value:47, label:{show:true, position:'right', formatter:'+47%', color:'#22c55e'}},
+      {value:85, label:{show:true, position:'right', formatter:'+85%', color:'#22c55e'}},
+      {value:120, label:{show:true, position:'right', formatter:'+120%', color:'#22c55e'}},
+      {value:100, label:{show:true, position:'right', formatter:'+100%', color:'#22c55e'}},
+      {value:200, label:{show:true, position:'right', formatter:'+200%', color:'#22c55e'}},
+      {value:43, label:{show:true, position:'right', formatter:'+43%', color:'#22c55e'}},
+      {value:118, label:{show:true, position:'right', formatter:'+118%', color:'#22c55e'}},
+      {value:143, label:{show:true, position:'right', formatter:'+143%', color:'#22c55e'}},
+      {value:1440, label:{show:true, position:'right', formatter:'+1440%', color:'#f59e0b'}},
+      {value:372, label:{show:true, position:'right', formatter:'+372%', color:'#22c55e'}}
+    ],
+    itemStyle: { color:'#FF2442', borderRadius:[0,4,4,0] },
+    barWidth: 16
+  }]
+});
+
+// ===== Chart: 跨平台对比 =====
+var chartCross = echarts.init(document.getElementById('chart-cross-growth'));
+chartCross.setOption({
+  tooltip: { trigger:'axis' },
+  legend: { data:['抖音','B站','小红书'], textStyle:{color:'#8b8fa3'}, top:0 },
+  grid: { left:100, right:30, top:40, bottom:30 },
+  xAxis: { type:'category', data:['AI/科技内容','中长视频','银发/适老','游戏/二次元','知识/教育'], axisLabel:{color:'#e8e8ed', fontSize:12} },
+  yAxis: { type:'value', axisLabel:{formatter:'{value}%', color:'#8b8fa3'}, splitLine:{lineStyle:{color:'#2a2e3f'}}, name:'同比增长率(%)', nameTextStyle:{color:'#8b8fa3'} },
+  series: [
+    {
+      name:'抖音', type:'bar', barGap:'15%',
+      data:[298, 207, null, null, 27],
+      itemStyle:{color:'#FE2C55', borderRadius:[4,4,0,0]},
+      label:{show:true, position:'top', formatter:function(p){return p.value?'+'+p.value+'%':'';}, color:'#FE2C55', fontSize:11}
+    },
+    {
+      name:'B站', type:'bar',
+      data:[53, 20, null, 24, null],
+      itemStyle:{color:'#00A1D6', borderRadius:[4,4,0,0]},
+      label:{show:true, position:'top', formatter:function(p){return p.value?'+'+p.value+'%':'';}, color:'#00A1D6', fontSize:11}
+    },
+    {
+      name:'小红书', type:'bar',
+      data:[200, 43, null, 1440, null],
+      itemStyle:{color:'#FF2442', borderRadius:[4,4,0,0]},
+      label:{show:true, position:'top', formatter:function(p){return p.value?'+'+p.value+'%':'';}, color:'#FF2442', fontSize:11}
+    }
+  ]
+});
+
+// ===== Chart: 抖音变现 =====
+var chartDYmoney = echarts.init(document.getElementById('chart-dy-money'));
+chartDYmoney.setOption({
+  tooltip: { trigger:'item' },
+  series: [{
+    type:'pie', radius:['40%','70%'], center:['50%','55%'],
+    label: { color:'#e8e8ed', fontSize:11, formatter:'{b}\n{c}' },
+    data: [
+      {value:49, name:'电商带货\n货架GMV+49%', itemStyle:{color:'#FE2C55'}},
+      {value:149, name:'本地生活\n交易+149%', itemStyle:{color:'#ff6b8a'}},
+      {value:158, name:'知识付费\n客单价158元', itemStyle:{color:'#ff9eb5'}},
+      {value:200, name:'广告/商单\n星图GMV 200亿+', itemStyle:{color:'#ffb8c9'}},
+      {value:220, name:'小游戏\n流水+220%', itemStyle:{color:'#ffd5e0'}}
+    ]
+  }]
+});
+
+// ===== Chart: B站变现 =====
+var chartBiliMoney = echarts.init(document.getElementById('chart-bili-money'));
+chartBiliMoney.setOption({
+  tooltip: { trigger:'item' },
+  series: [{
+    type:'pie', radius:['40%','70%'], center:['50%','55%'],
+    label: { color:'#e8e8ed', fontSize:11, formatter:'{b}\n{c}' },
+    data: [
+      {value:100.6, name:'广告收入\n100.6亿元', itemStyle:{color:'#00A1D6'}},
+      {value:2535, name:'大会员\n2535万人', itemStyle:{color:'#33b5d6'}},
+      {value:1000, name:'充电付费\n超1000万人', itemStyle:{color:'#66c9e6'}},
+      {value:19.7, name:'IP衍生\n19.7亿元', itemStyle:{color:'#99ddf6'}},
+      {value:21, name:'创作者人均\n收入+21%', itemStyle:{color:'#ccf0fb'}}
+    ]
+  }]
+});
+
+// ===== Chart: 小红书变现 =====
+var chartXHSmoney = echarts.init(document.getElementById('chart-xhs-money'));
+chartXHSmoney.setOption({
+  tooltip: { trigger:'item' },
+  series: [{
+    type:'pie', radius:['40%','70%'], center:['50%','55%'],
+    label: { color:'#e8e8ed', fontSize:11, formatter:'{b}\n{c}' },
+    data: [
+      {value:2700, name:'蒲公英邀约\n2700万次(+34%)', itemStyle:{color:'#FF2442'}},
+      {value:118, name:'买手获收\n+118%', itemStyle:{color:'#ff5a6e'}},
+      {value:3, name:'知识付费\n年流水3亿', itemStyle:{color:'#ff8a9a'}},
+      {value:39, name:'生服合作\n客户+39%', itemStyle:{color:'#ffb4be'}},
+      {value:15.3, name:'粉丝团\n消费15.3倍', itemStyle:{color:'#ffdde2'}}
+    ]
+  }]
+});
+
+// Responsive
+window.addEventListener('resize', function(){
+  chartDY.resize(); chartBili.resize(); chartXHS.resize();
+  chartCross.resize(); chartDYmoney.resize(); chartBiliMoney.resize(); chartXHSmoney.resize();
+});
+</script>
+</body>
+</html>

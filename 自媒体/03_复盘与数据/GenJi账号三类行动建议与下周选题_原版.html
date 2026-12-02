@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GenJi 账号行动建议看板</title>
+<script src="https://echarts.apache.org/en/js/vendors/echarts/dist/echarts.min.js"></script>
+<style>
+  :root {
+    --blue: #007AFF;
+    --green: #34C759;
+    --red: #FF3B30;
+    --orange: #FF9500;
+    --gray1: #F2F2F7;
+    --gray2: #E5E5EA;
+    --gray3: #C7C7CC;
+    --gray4: #8E8E93;
+    --text: #1C1C1E;
+    --text2: #3A3A3C;
+    --text3: #636366;
+    --card: #FFFFFF;
+    --bg: #F2F2F7;
+    --radius: 16px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.04);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+
+  .header {
+    background: var(--card);
+    padding: 28px 24px 0;
+    border-bottom: 0.5px solid var(--gray2);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+  .header .sub { font-size: 13px; color: var(--text3); margin-top: 4px; padding-bottom: 16px; }
+
+  .tabs {
+    display: flex; gap: 0; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; padding: 0;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0;
+    padding: 10px 18px;
+    font-size: 14px; font-weight: 500;
+    color: var(--text3);
+    border: none; background: none;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.2s;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--text2); }
+  .tab.active { color: var(--blue); font-weight: 600; }
+  .tab.active::after {
+    content: '';
+    position: absolute; bottom: -0.5px; left: 18px; right: 18px;
+    height: 3px; background: var(--blue); border-radius: 2px;
+  }
+
+  .content { padding: 20px 16px 40px; max-width: 960px; margin: 0 auto; }
+  .panel { display: none; animation: fadeIn 0.25s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .card h3 {
+    font-size: 17px; font-weight: 600; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card p { font-size: 14px; color: var(--text2); margin-bottom: 8px; }
+
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 6px;
+    letter-spacing: 0.3px;
+  }
+  .badge-p0 { background: #FF3B3020; color: var(--red); }
+  .badge-p1 { background: #FF950020; color: var(--orange); }
+  .badge-p2 { background: #007AFF18; color: var(--blue); }
+  .badge-high { background: #34C75920; color: var(--green); }
+  .badge-mid { background: #FF950020; color: var(--orange); }
+  .badge-low { background: #8E8E9318; color: var(--gray4); }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi {
+    background: var(--card); border-radius: var(--radius);
+    padding: 16px; box-shadow: var(--shadow); text-align: center;
+  }
+  .kpi .num { font-size: 28px; font-weight: 700; color: var(--blue); }
+  .kpi .label { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+  .chart-box { width: 100%; height: 320px; }
+  .chart-box-sm { width: 100%; height: 260px; }
+
+  table {
+    width: 100%; border-collapse: collapse; font-size: 13px;
+  }
+  table th {
+    text-align: left; padding: 8px 10px; font-weight: 600;
+    color: var(--text3); font-size: 12px; text-transform: uppercase;
+    letter-spacing: 0.3px;
+    border-bottom: 1px solid var(--gray2);
+  }
+  table td {
+    padding: 10px 10px; border-bottom: 0.5px solid var(--gray1);
+    color: var(--text2);
+  }
+  table tr:last-child td { border-bottom: none; }
+
+  .section-title {
+    font-size: 22px; font-weight: 700; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title .icon { font-size: 24px; }
+
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+  .pill-keep { background: #34C75918; color: var(--green); }
+  .pill-reduce { background: #FF3B3018; color: var(--red); }
+  .pill-try { background: #007AFF15; color: var(--blue); }
+  .pill-avoid { background: #FF950018; color: var(--orange); }
+
+  .insight {
+    background: var(--gray1); border-radius: 12px;
+    padding: 14px 16px; margin-top: 12px;
+    font-size: 13px; color: var(--text3); line-height: 1.65;
+  }
+  .insight strong { color: var(--text2); }
+
+  .action-list { list-style: none; }
+  .action-list li {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 14px 0;
+    border-bottom: 0.5px solid var(--gray1);
+  }
+  .action-list li:last-child { border-bottom: none; }
+  .action-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--blue); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; flex-shrink: 0;
+  }
+  .action-text { flex: 1; }
+  .action-text .title { font-size: 14px; font-weight: 500; color: var(--text); }
+  .action-text .meta { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+  .warn-box {
+    background: #FFF3E0; border-left: 4px solid var(--orange);
+    border-radius: 0 12px 12px 0; padding: 16px; margin: 12px 0;
+    font-size: 13px; color: var(--text2);
+  }
+
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 600px) { .compare-grid { grid-template-columns: 1fr; } }
+
+  .flow-arrow { text-align: center; color: var(--gray3); font-size: 20px; margin: 8px 0; }
+  .flow-step {
+    background: var(--gray1); border-radius: 12px; padding: 12px 16px;
+    text-align: center; font-size: 13px; color: var(--text2);
+  }
+
+  .topic-card {
+    background: var(--card); border-radius: var(--radius);
+    padding: 20px; margin-bottom: 12px; box-shadow: var(--shadow);
+    border-left: 4px solid var(--blue);
+  }
+  .topic-card h4 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  .topic-card .hits { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+</style>
+</head>
+<body><nav class="pack-original-nav"><a href="../00_%E5%AF%BC%E8%88%AA/%E6%89%93%E5%BC%80%E6%9C%AC%E8%8A%82%E6%88%90%E6%9E%9C.html">← 本节成果目录</a><span>GenJi × 千问 · 课程生成案例</span></nav>
+
+<div class="header">
+  <h1>GenJi 账号行动建议</h1>
+  <div class="sub">基于《GenJi账号数据复盘报告》· 稿件 10 条 + 日度 90 天 · 2026-10-23</div>
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="overview">总览</button>
+    <button class="tab" data-tab="keep">✓ 继续做</button>
+    <button class="tab" data-tab="reduce">✕ 减少做</button>
+    <button class="tab" data-tab="try">→ 尝试做</button>
+    <button class="tab" data-tab="method">方法论</button>
+    <button class="tab" data-tab="topics">下周选题</button>
+    <button class="tab" data-tab="actions">执行清单</button>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ========== 总览 ========== -->
+<div class="panel active" id="overview">
+  <div class="kpi-row">
+    <div class="kpi"><div class="num">10</div><div class="label">分析稿件数</div></div>
+    <div class="kpi"><div class="num">90</div><div class="label">日度数据天数</div></div>
+    <div class="kpi"><div class="num">11</div><div class="label">行动建议条数</div></div>
+    <div class="kpi"><div class="num">3</div><div class="label">P0 紧急项</div></div>
+  </div>
+
+  <div class="card">
+    <h3>三类行动分布</h3>
+    <div class="chart-box" id="chart-overview-pie"></div>
+  </div>
+
+  <div class="card">
+    <h3>置信度 × 优先级矩阵</h3>
+    <div class="chart-box" id="chart-overview-scatter"></div>
+  </div>
+
+  <div class="card">
+    <h3>核心发现速览</h3>
+    <table>
+      <thead><tr><th>类别</th><th>条数</th><th>关键结论</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill pill-keep">继续做</span></td><td>3</td><td>【】前缀播放高 60% · 参与式开场弹幕率 7.6 倍 · 涨粉效率优于播放量</td></tr>
+        <tr><td><span class="pill pill-reduce">减少做</span></td><td>4</td><td>纯热点涨粉最低 · 猎奇揭秘互动最差 · 进度不可跨片比 · 排期勿轻调</td></tr>
+        <tr><td><span class="pill pill-try">尝试做</span></td><td>4</td><td>长教程可复制性 · 开头 3 分钟留存 · 涨粉异动溯源 · 收藏指令</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========== 继续做 ========== -->
+<div class="panel" id="keep">
+  <div class="section-title"><span class="icon">✅</span> 继续做（3 条）</div>
+  <p style="color:var(--text3);font-size:14px;margin-bottom:16px;">已被数据支持、应保持的做法</p>
+
+  <div class="card">
+    <h3><span class="badge badge-p1">P1</span> K1 · 【】前缀栏目标题</h3>
+    <p>有【】前缀组播放均值 <strong>163.7 万</strong> vs 无前缀组 <strong>102.4 万</strong>，高出 60%</p>
+    <div class="chart-box-sm" id="chart-k1"></div>
+    <div class="insight"><strong>做法：</strong>《AI进化论》继续用【硬核拆解】【深度科普】式前缀，不改标题结构<br><strong>验证：</strong>连续 4 条【】前缀播放均值 ≥ 130 万</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="badge badge-p1">P1</span> K2 · 开场参与式设计</h3>
+    <p>《直觉总在骗你》以最低播放拿到<strong>弹幕率全组第 1</strong>（0.183%，是最低值的 7.6 倍）</p>
+    <div class="chart-box-sm" id="chart-k2"></div>
+    <div class="insight"><strong>机制：</strong>物件切入 → 立"理应如此" → 当场打破 → 让观众先下注再输<br><strong>验证：</strong>新片弹幕率 ≥ 0.10% 且涨粉效率 ≥ 15</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="badge badge-p0">P0</span> K3 · 用涨粉效率评价内容</h3>
+    <p>播放量 TOP3 的涨粉效率全在下半区；两个独立数据集互证</p>
+    <div class="chart-box-sm" id="chart-k3"></div>
+    <div class="insight"><strong>证据最强的一条</strong>（置信度：高）。播放量 TOP10 日涨粉效率 22–40 窄区间，涨粉效率 TOP10 日为 472–888，<strong>两组零重叠</strong></div>
+  </div>
+</div>
+
+<!-- ========== 减少做 ========== -->
+<div class="panel" id="reduce">
+  <div class="section-title"><span class="icon">⚠️</span> 减少做（4 条）</div>
+  <p style="color:var(--text3);font-size:14px;margin-bottom:16px;">数据指向负面、应收缩或停止的做法</p>
+
+  <div class="card">
+    <h3><span class="badge badge-p1">P1</span> R1 · 减少纯热点事件选题</h3>
+    <p>《Vibe Coding 竞赛》转发第 2、投币中上，但<strong>涨粉效率全组最低（2.1）</strong></p>
+    <div class="chart-box-sm" id="chart-r1"></div>
+    <div class="insight">观众为事件而来，消费完即离开。事件型选题控 ≤ 1 条/月，须挂靠系列主线</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="badge badge-p2">P2</span> R2 · 减少纯猎奇揭秘型</h3>
+    <p>《秘密配方》播放第 3（127.5 万）但<strong>评论率全组最低（0.015%）</strong></p>
+    <div class="chart-box-sm" id="chart-r2"></div>
+    <div class="insight">好奇心满足即完成消费闭环，不产生表达动机。若保留需设置必须表态的问题</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="badge badge-p0">P0</span> R3 · 停止跨片比较播放进度</h3>
+    <p>源数据无视频时长字段。90 分钟的 17.9% ≈ 16 分钟 vs 8 分钟的 10% 仅 48 秒</p>
+    <div class="insight">进度只与同时长量级比较。时长字段补齐前，排名仅作参考不作结论</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="badge badge-p1">P1</span> R4 · 停止据单次数据调排期</h3>
+    <p>工作日转化高、周末低（n≥12），但<strong>无法排除内容排期混淆</strong></p>
+    <div class="chart-box-sm" id="chart-r4"></div>
+    <div class="insight">调整前需连续 4 周同时段投放同类内容做 A/B，差异 > 50% 才可认定</div>
+  </div>
+</div>
+
+<!-- ========== 尝试做 ========== -->
+<div class="panel" id="try">
+  <div class="section-title"><span class="icon">🧪</span> 尝试做（4 条）</div>
+  <p style="color:var(--text3);font-size:14px;margin-bottom:16px;">有信号但未验证、值得投入测试的方向</p>
+
+  <div class="card">
+    <h3><span class="badge badge-p1">P1</span> T1 · 验证《爆肝》长教程可复制性</h3>
+    <p>《爆肝》十项质量指标全面第一：涨粉量 <strong>29,000</strong>（次高 16.4 倍）、收藏率 <strong>10.01%</strong>（8.1 倍）</p>
+    <div class="chart-box" id="chart-t1"></div>
+    <div class="warn-box">n=1，无法区分是形式效应、时长效应、题材效应还是叠加。需 3 条中 ≥2 条涨粉效率 > 50 才可认定</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="badge badge-p1">P1</span> T2 · 优化高播放低留存片开头 3 分钟</h3>
+    <p>《汽车人》播放第 1（302.3 万）但进度最低（5.1%）；《AI越聪明》播放第 2 但涨粉效率倒数第 2</p>
+    <div class="chart-box-sm" id="chart-t2"></div>
+    <div class="insight"><strong>先修漏水的桶，再找新水源。</strong>流量已在手，把进度从 5% 提到 8% 的收益是确定的</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="badge badge-p0">P0</span> T3 · 查清 10/08–15 涨粉异动</h3>
+    <p>8 天涨粉效率 <strong>616.2</strong>（8 月高峰的 21.2 倍），播放/访客比从 81.6 崩到 9.8</p>
+    <div class="chart-box-sm" id="chart-t3"></div>
+    <div class="warn-box">业务价值最高、证据缺口也最大。成因未知前不得归因。10/17 播放冲全周期最高但涨粉效率回落到 36.7，说明这 8 天与播放高峰是两件独立的事</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="badge badge-p2">P2</span> T4 · 测试"先码再学"标题指令</h3>
+    <p>《爆肝》收藏率 10.01% 为全组 8.1 倍；收藏率极差达 30.8 倍，是所有互动分项中离散度最大的</p>
+    <div class="insight">成本最低的测试——只改标题一句话。加入指令后收藏率 ≥ 1.5% 即视为有效</div>
+  </div>
+</div>
+
+<!-- ========== 方法论 ========== -->
+<div class="panel" id="method">
+  <div class="section-title"><span class="icon">🔬</span> 方法论警示</div>
+
+  <div class="card">
+    <h3>极端值陷阱：一个 6 倍的假结论</h3>
+    <p>未剔除《爆肝》时，无前缀组涨粉效率是【】组的 6 倍；剔除后四项优势全部消失</p>
+    <div class="chart-box" id="chart-method1"></div>
+    <div class="warn-box">在 n=10 的样本里，单条极端值足以制造 6 倍的假差异。今后任何分组结论都必须先做剔除极端值的稳健性检验</div>
+  </div>
+
+  <div class="card">
+    <h3>口径陷阱：同一指标两种算法</h3>
+    <p>星期维度涨粉效率的"日均口径"与"合计口径"数值差异大，但方向一致</p>
+    <div class="chart-box-sm" id="chart-method2"></div>
+    <div class="insight"><strong>日均口径</strong> = 每日效率的算术平均，被低播放日高效率放大<br><strong>合计口径</strong> = 当周涨粉合计÷播放合计，受单日大值影响更小</div>
+  </div>
+</div>
+
+<!-- ========== 下周选题 ========== -->
+<div class="panel" id="topics">
+  <div class="section-title"><span class="icon">📋</span> 下周选题建议</div>
+
+  <div class="topic-card" style="border-left-color: var(--green);">
+    <h4>优先级 1：《闻见》— 已就绪，直接可拍</h4>
+    <p style="font-size:14px;color:var(--text2);">天然命中三条"继续做"，脚本已通过文风自检（FAIL 0 / WARN 0）</p>
+    <div class="hits">
+      <span class="pill pill-keep">K1【】前缀</span>
+      <span class="pill pill-keep">K2 参与式开场</span>
+      <span class="pill pill-keep">栏目科普型</span>
+    </div>
+    <div class="warn-box" style="margin-top:12px;">拍摄前必须完成：实拍蒙眼测试 + 大模型分子名回答，占位数据须替换为真实输出；7 项数据待核实</div>
+  </div>
+
+  <div class="topic-card" style="border-left-color: var(--blue);">
+    <h4>优先级 2：一条"完整流程长教程"— 验证 T1</h4>
+    <p style="font-size:14px;color:var(--text2);">控制变量：保留完整流程交付 + 收藏价值 + 行为指令 + 长时长，只变题材</p>
+    <div class="hits">
+      <span class="pill pill-try">T1 可复制性验证</span>
+    </div>
+    <div class="insight" style="margin-top:8px;">
+      <strong>候选 1：</strong>【全流程】从选题到成片：AI 做一条科普视频的完整工作流<br>
+      <strong>候选 2：</strong>【全流程】用 AI 把一份原始数据做成运营看板
+    </div>
+  </div>
+
+  <div class="topic-card" style="border-left-color: var(--orange);">
+    <h4>优先级 3：改造 2 条高播放低留存选题 — 执行 T2</h4>
+    <p style="font-size:14px;color:var(--text2);">重做已验证有流量能力的选题的前 3 分钟钩子与地图交代</p>
+    <div class="hits">
+      <span class="pill pill-avoid">T2 留存优化</span>
+    </div>
+    <div class="insight" style="margin-top:8px;">
+      具身智能/机器人方向（《汽车人》302 万播放）<br>
+      AI 与工作方式方向（《AI越聪明》185 万播放）
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>下周应避免</h3>
+    <table>
+      <tbody>
+        <tr><td style="color:var(--red);font-weight:600;">✕</td><td>纯热点事件型选题 — 涨粉效率最低（R1）</td></tr>
+        <tr><td style="color:var(--red);font-weight:600;">✕</td><td>纯猎奇揭秘型且无表态问题 — 评论率最低（R2）</td></tr>
+        <tr><td style="color:var(--red);font-weight:600;">✕</td><td>据本次星期数据调排期 — 混淆变量未控制（R4）</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========== 执行清单 ========== -->
+<div class="panel" id="actions">
+  <div class="section-title"><span class="icon">📌</span> 执行清单（10 项）</div>
+
+  <div class="card">
+    <div class="chart-box-sm" id="chart-actions"></div>
+  </div>
+
+  <div class="card">
+    <ul class="action-list">
+      <li><div class="action-num" style="background:var(--red)">1</div><div class="action-text"><div class="title">补齐 4 项高级数据缺口（曝光/CTR、时长、评论正文、流量来源）</div><div class="meta"><span class="badge badge-p0">P0</span> · 关联：缺口清单</div></div></li>
+      <li><div class="action-num" style="background:var(--red)">2</div><div class="action-text"><div class="title">查清 10/08–15 涨粉异动来源</div><div class="meta"><span class="badge badge-p0">P0</span> · 关联：T3</div></div></li>
+      <li><div class="action-num" style="background:var(--red)">3</div><div class="action-text"><div class="title">停止跨片比较播放进度，改用同时长量级</div><div class="meta"><span class="badge badge-p0">P0</span> · 关联：R3</div></div></li>
+      <li><div class="action-num">4</div><div class="action-text"><div class="title">周报固定并列播放量与涨粉效率双指标</div><div class="meta"><span class="badge badge-p0">P0</span> · 关联：K3</div></div></li>
+      <li><div class="action-num" style="background:var(--orange)">5</div><div class="action-text"><div class="title">核查 08-25 评论 −739 与 08-28 涨粉 −440</div><div class="meta"><span class="badge badge-p1">P1</span> · 关联：异常追踪</div></div></li>
+      <li><div class="action-num" style="background:var(--orange)">6</div><div class="action-text"><div class="title">拍摄《闻见》（先补实拍实验与信源核实）</div><div class="meta"><span class="badge badge-p1">P1</span> · 关联：K1/K2</div></div></li>
+      <li><div class="action-num" style="background:var(--orange)">7</div><div class="action-text"><div class="title">产出 1 条完整流程长教程验证 T1</div><div class="meta"><span class="badge badge-p1">P1</span> · 关联：T1 · 判据：涨粉效率 > 50</div></div></li>
+      <li><div class="action-num" style="background:var(--orange)">8</div><div class="action-text"><div class="title">改造 2 条高播放低留存选题的开头 3 分钟</div><div class="meta"><span class="badge badge-p1">P1</span> · 关联：T2 · 判据：播放进度 ≥ 8%</div></div></li>
+      <li><div class="action-num" style="background:var(--blue)">9</div><div class="action-text"><div class="title">2 条常规内容测试收藏指令句</div><div class="meta"><span class="badge badge-p2">P2</span> · 关联：T4 · 判据：收藏率 ≥ 1.5%</div></div></li>
+      <li><div class="action-num" style="background:var(--blue)">10</div><div class="action-text"><div class="title">事件型选题压缩至每月 ≤1 条</div><div class="meta"><span class="badge badge-p1">P1</span> · 关联：R1</div></div></li>
+    </ul>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<script>
+// Tab switching
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    // Resize charts in the newly visible panel
+    setTimeout(() => {
+      window.dispatchEvent(new Event('resize'));
+    }, 50);
+  });
+});
+
+// Color palette
+const BLUE = '#007AFF', GREEN = '#34C759', RED = '#FF3B30', ORANGE = '#FF9500';
+const GRAY = '#8E8E93', LIGHT = '#C7C7CC';
+
+// ========== OVERVIEW ==========
+
+// Pie chart
+const pieChart = echarts.init(document.getElementById('chart-overview-pie'));
+pieChart.setOption({
+  tooltip: { trigger: 'item', formatter: '{b}: {c} 条 ({d}%)' },
+  legend: { bottom: 0, itemGap: 20 },
+  series: [{
+    type: 'pie', radius: ['45%', '70%'], center: ['50%', '45%'],
+    avoidLabelOverlap: true,
+    itemStyle: { borderRadius: 8, borderColor: '#fff', borderWidth: 3 },
+    label: { show: true, fontSize: 13, formatter: '{b}\n{c} 条' },
+    data: [
+      { value: 3, name: '继续做', itemStyle: { color: GREEN } },
+      { value: 4, name: '减少做', itemStyle: { color: RED } },
+      { value: 4, name: '尝试做', itemStyle: { color: BLUE } }
+    ]
+  }]
+});
+
+// Scatter: confidence × priority
+const scatterChart = echarts.init(document.getElementById('chart-overview-scatter'));
+const scatterData = [
+  { name: 'K1', x: 1, y: 2, conf: '中', pri: 'P1', color: GREEN },
+  { name: 'K2', x: 1, y: 2, conf: '中', pri: 'P1', color: GREEN },
+  { name: 'K3', x: 2, y: 1, conf: '高', pri: 'P0', color: GREEN },
+  { name: 'R1', x: 0, y: 2, conf: '低', pri: 'P1', color: RED },
+  { name: 'R2', x: 0, y: 3, conf: '低', pri: 'P2', color: RED },
+  { name: 'R3', x: 2, y: 1, conf: '高', pri: 'P0', color: RED },
+  { name: 'R4', x: 1, y: 2, conf: '中', pri: 'P1', color: RED },
+  { name: 'T1', x: 0, y: 2, conf: '低', pri: 'P1', color: BLUE },
+  { name: 'T2', x: 1, y: 2, conf: '中', pri: 'P1', color: BLUE },
+  { name: 'T3', x: 1, y: 1, conf: '中', pri: 'P0', color: BLUE },
+  { name: 'T4', x: 0, y: 3, conf: '低', pri: 'P2', color: BLUE }
+];
+scatterChart.setOption({
+  tooltip: {
+    formatter: p => `<strong>${p.data[3]}</strong><br>置信度：${p.data[5]}<br>优先级：${p.data[4]}`
+  },
+  grid: { left: 80, right: 30, top: 30, bottom: 50 },
+  xAxis: {
+    type: 'category', data: ['低', '中', '高'],
+    name: '置信度', nameLocation: 'center', nameGap: 30,
+    axisLine: { lineStyle: { color: LIGHT } },
+    axisTick: { show: false }
+  },
+  yAxis: {
+    type: 'category', data: ['P0', 'P1', 'P2'],
+    name: '优先级', nameLocation: 'center', nameGap: 50,
+    axisLine: { lineStyle: { color: LIGHT } },
+    axisTick: { show: false },
+    inverse: true
+  },
+  series: [{
+    type: 'scatter', symbolSize: 32,
+    data: scatterData.map(d => [d.x, d.y, 1, d.name, d.pri, d.conf, d.color]),
+    itemStyle: { color: p => p.data[6], shadowBlur: 4, shadowColor: 'rgba(0,0,0,0.1)' },
+    label: { show: true, formatter: p => p.data[3], fontSize: 11, fontWeight: 600, color: '#fff' }
+  }]
+});
+
+// ========== KEEP ==========
+
+// K1 bar
+echarts.init(document.getElementById('chart-k1')).setOption({
+  tooltip: { trigger: 'axis' },
+  grid: { left: 60, right: 20, top: 20, bottom: 40 },
+  xAxis: { type: 'category', data: ['有【】前缀', '无前缀'], axisTick: { show: false }, axisLine: { lineStyle: { color: LIGHT } } },
+  yAxis: { type: 'value', name: '万播放', axisLine: { show: false }, splitLine: { lineStyle: { color: '#F2F2F7' } } },
+  series: [{
+    type: 'bar', barWidth: 48,
+    data: [
+      { value: 163.7, itemStyle: { color: GREEN } },
+      { value: 102.4, itemStyle: { color: LIGHT } }
+    ],
+    label: { show: true, position: 'top', fontSize: 14, fontWeight: 600, formatter: '{c} 万' },
+    itemStyle: { borderRadius: [6, 6, 0, 0] }
+  }]
+});
+
+// K2 radar
+echarts.init(document.getElementById('chart-k2')).setOption({
+  tooltip: {},
+  radar: {
+    indicator: [
+      { name: '弹幕率', max: 0.2 },
+      { name: '评论率', max: 0.12 },
+      { name: '投币率', max: 1.0 },
+      { name: '涨粉效率', max: 25 },
+      { name: '播放进度', max: 20 }
+    ],
+    radius: '65%',
+    axisName: { fontSize: 11, color: '#636366' }
+  },
+  series: [{
+    type: 'radar',
+    data: [{
+      value: [0.183, 0.102, 0.79, 21.7, 16.6],
+      name: '《直觉总在骗你》',
+      areaStyle: { color: 'rgba(52,199,89,0.15)' },
+      lineStyle: { color: GREEN, width: 2 },
+      itemStyle: { color: GREEN }
+    }]
+  }]
+});
+
+// K3: dual axis
+echarts.init(document.getElementById('chart-k3')).setOption({
+  tooltip: { trigger: 'axis' },
+  legend: { bottom: 0, textStyle: { fontSize: 11 } },
+  grid: { left: 60, right: 60, top: 20, bottom: 45 },
+  xAxis: { type: 'category', data: ['播放 TOP1', '播放 TOP2', '播放 TOP3'], axisTick: { show: false }, axisLine: { lineStyle: { color: LIGHT } } },
+  yAxis: [
+    { type: 'value', name: '万播放', axisLine: { show: false }, splitLine: { lineStyle: { color: '#F2F2F7' } } },
+    { type: 'value', name: '涨粉效率', axisLine: { show: false }, splitLine: { show: false } }
+  ],
+  series: [
+    {
+      name: '播放量', type: 'bar', barWidth: 36,
+      data: [302.3, 184.8, 127.5],
+      itemStyle: { color: LIGHT, borderRadius: [4, 4, 0, 0] },
+      label: { show: true, position: 'top', fontSize: 12, formatter: '{c}万' }
+    },
+    {
+      name: '涨粉效率', type: 'line', yAxisIndex: 1,
+      data: [4.8, 4.7, 11.1],
+      lineStyle: { color: GREEN, width: 2.5 },
+      itemStyle: { color: GREEN },
+      symbol: 'circle', symbolSize: 8,
+      label: { show: true, position: 'top', fontSize: 12, fontWeight: 600 }
+    }
+  ]
+});
+
+// ========== REDUCE ==========
+
+// R1
+echarts.init(document.getElementById('chart-r1')).setOption({
+  tooltip: { trigger: 'axis' },
+  grid: { left: 50, right: 20, top: 20, bottom: 40 },
+  xAxis: { type: 'category', data: ['转发量', '涨粉效率', '投币率(%)'], axisTick: { show: false }, axisLine: { lineStyle: { color: LIGHT } } },
+  yAxis: { type: 'value', show: false },
+  series: [{
+    type: 'bar', barWidth: 40,
+    data: [
+      { value: 5212, itemStyle: { color: GREEN } },
+      { value: 2.1, itemStyle: { color: RED } },
+      { value: 0.67, itemStyle: { color: ORANGE } }
+    ],
+    label: { show: true, position: 'top', fontSize: 12, fontWeight: 500,
+      formatter: p => p.dataIndex === 0 ? '5,212\n第2高' : p.dataIndex === 1 ? '2.1\n全组最低' : '0.67%\n中上'
+    },
+    itemStyle: { borderRadius: [4, 4, 0, 0] }
+  }]
+});
+
+// R2
+echarts.init(document.getElementById('chart-r2')).setOption({
+  tooltip: { trigger: 'axis' },
+  grid: { left: 50, right: 20, top: 20, bottom: 40 },
+  xAxis: { type: 'category', data: ['播放量', '评论率(%)', '收藏率(%)', '投币率(%)'], axisTick: { show: false }, axisLine: { lineStyle: { color: LIGHT } } },
+  yAxis: { type: 'value', show: false },
+  series: [{
+    type: 'bar', barWidth: 36,
+    data: [
+      { value: 127.5, itemStyle: { color: GREEN } },
+      { value: 0.015, itemStyle: { color: RED } },
+      { value: 0.57, itemStyle: { color: RED } },
+      { value: 0.37, itemStyle: { color: RED } }
+    ],
+    label: { show: true, position: 'top', fontSize: 11,
+      formatter: p => ['127.5万\n第3高', '0.015%\n全组最低', '0.57%\n最低档', '0.37%\n最低档'][p.dataIndex]
+    },
+    itemStyle: { borderRadius: [4, 4, 0, 0] }
+  }]
+});
+
+// R4
+echarts.init(document.getElementById('chart-r4')).setOption({
+  tooltip: { trigger: 'axis' },
+  legend: { bottom: 0, textStyle: { fontSize: 11 } },
+  grid: { left: 50, right: 50, top: 20, bottom: 45 },
+  xAxis: { type: 'category', data: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'], axisTick: { show: false }, axisLine: { lineStyle: { color: LIGHT } } },
+  yAxis: [
+    { type: 'value', name: '涨粉效率', show: false },
+    { type: 'value', name: '万播放', show: false }
+  ],
+  series: [
+    {
+      name: '涨粉效率(日均)', type: 'bar', barWidth: 24,
+      data: [206.5, 168, 199.6, 155, 140, 112.7, 95],
+      itemStyle: { color: BLUE, borderRadius: [3, 3, 0, 0] }
+    },
+    {
+      name: '日均播放(万)', type: 'line', yAxisIndex: 1,
+      data: [7.5, 8.2, 7.5, 9.1, 10.5, 17.8, 15.2],
+      lineStyle: { color: ORANGE, width: 2 },
+      itemStyle: { color: ORANGE }, symbol: 'circle', symbolSize: 6
+    }
+  ]
+});
+
+// ========== TRY ==========
+
+// T1: radar comparison
+echarts.init(document.getElementById('chart-t1')).setOption({
+  tooltip: {},
+  legend: { bottom: 0, textStyle: { fontSize: 11 } },
+  radar: {
+    indicator: [
+      { name: '涨粉效率', max: 300 },
+      { name: '收藏率(%)', max: 12 },
+      { name: '互动率(%)', max: 25 },
+      { name: '投币率(%)', max: 2.5 },
+      { name: '评论率(%)', max: 0.2 },
+      { name: '播放进度(%)', max: 20 }
+    ],
+    radius: '60%',
+    axisName: { fontSize: 11, color: '#636366' }
+  },
+  series: [{
+    type: 'radar',
+    data: [
+      {
+        value: [268.8, 10.01, 21.44, 2.13, 0.16, 17.9],
+        name: '《爆肝》',
+        areaStyle: { color: 'rgba(0,122,255,0.12)' },
+        lineStyle: { color: BLUE, width: 2 },
+        itemStyle: { color: BLUE }
+      },
+      {
+        value: [21.7, 1.23, 7.4, 0.79, 0.102, 16.6],
+        name: '次高值',
+        areaStyle: { color: 'rgba(142,142,147,0.1)' },
+        lineStyle: { color: GRAY, width: 1.5, type: 'dashed' },
+        itemStyle: { color: GRAY }
+      }
+    ]
+  }]
+});
+
+// T2
+echarts.init(document.getElementById('chart-t2')).setOption({
+  tooltip: { trigger: 'axis' },
+  legend: { bottom: 0, textStyle: { fontSize: 11 } },
+  grid: { left: 50, right: 50, top: 20, bottom: 45 },
+  xAxis: { type: 'category', data: ['汽车人', 'AI越聪明', '直觉骗你', '爆肝', '秘密配方'], axisTick: { show: false }, axisLine: { lineStyle: { color: LIGHT } } },
+  yAxis: [
+    { type: 'value', show: false },
+    { type: 'value', show: false }
+  ],
+  series: [
+    {
+      name: '播放量(万)', type: 'bar', barWidth: 28,
+      data: [
+        { value: 302.3, itemStyle: { color: LIGHT } },
+        { value: 184.8, itemStyle: { color: LIGHT } },
+        { value: 81.1, itemStyle: { color: GREEN } },
+        { value: 107.9, itemStyle: { color: GREEN } },
+        { value: 127.5, itemStyle: { color: LIGHT } }
+      ],
+      itemStyle: { borderRadius: [3, 3, 0, 0] },
+      label: { show: true, position: 'top', fontSize: 10, formatter: '{c}万' }
+    },
+    {
+      name: '播放进度(%)', type: 'line', yAxisIndex: 1,
+      data: [5.1, 6.9, 16.6, 17.9, 10.6],
+      lineStyle: { color: RED, width: 2 },
+      itemStyle: { color: RED }, symbol: 'circle', symbolSize: 8,
+      label: { show: true, position: 'top', fontSize: 11, fontWeight: 600, formatter: '{c}%' }
+    }
+  ]
+});
+
+// T3
+echarts.init(document.getElementById('chart-t3')).setOption({
+  tooltip: { trigger: 'axis' },
+  legend: { bottom: 0, textStyle: { fontSize: 11 } },
+  grid: { left: 50, right: 50, top: 20, bottom: 45 },
+  xAxis: { type: 'category', data: ['8月高峰', '10/08-15'], axisTick: { show: false }, axisLine: { lineStyle: { color: LIGHT } } },
+  yAxis: [
+    { type: 'value', name: '涨粉效率', show: false },
+    { type: 'value', name: '播放/访客比', show: false }
+  ],
+  series: [
+    {
+      name: '涨粉效率', type: 'bar', barWidth: 56,
+      data: [
+        { value: 29.1, itemStyle: { color: LIGHT } },
+        { value: 616.2, itemStyle: { color: BLUE } }
+      ],
+      label: { show: true, position: 'top', fontSize: 14, fontWeight: 600, formatter: p => p.value === 616.2 ? '616.2\n↑ 21.2 倍' : '29.1' },
+      itemStyle: { borderRadius: [6, 6, 0, 0] }
+    },
+    {
+      name: '播放/访客比', type: 'line', yAxisIndex: 1,
+      data: [81.6, 9.8],
+      lineStyle: { color: RED, width: 2.5 },
+      itemStyle: { color: RED }, symbol: 'circle', symbolSize: 10,
+      label: { show: true, position: 'bottom', fontSize: 12, fontWeight: 600 }
+    }
+  ]
+});
+
+// ========== METHOD ==========
+
+// Method 1: comparison
+const m1Chart = echarts.init(document.getElementById('chart-method1'));
+m1Chart.setOption({
+  tooltip: { trigger: 'axis' },
+  legend: { bottom: 0, textStyle: { fontSize: 11 } },
+  grid: { left: 60, right: 30, top: 30, bottom: 50 },
+  xAxis: { type: 'category', data: ['涨粉效率', '互动率(%)', '收藏率(%)', '投币率(%)'], axisTick: { show: false }, axisLine: { lineStyle: { color: LIGHT } } },
+  yAxis: { type: 'value', show: false },
+  series: [
+    {
+      name: '有【】前缀', type: 'bar', barGap: '10%',
+      data: [9.9, 4.49, 0.75, 0.58],
+      itemStyle: { color: BLUE, borderRadius: [3, 3, 0, 0] }
+    },
+    {
+      name: '无前缀(含爆肝)', type: 'bar',
+      data: [59.9, 7.24, 2.53, 0.82],
+      itemStyle: { color: RED, borderRadius: [3, 3, 0, 0] }
+    },
+    {
+      name: '无前缀(剔除爆肝)', type: 'bar',
+      data: [7.7, 3.69, 0.66, 0.49],
+      itemStyle: { color: GRAY, borderRadius: [3, 3, 0, 0] }
+    }
+  ]
+});
+
+// Method 2
+echarts.init(document.getElementById('chart-method2')).setOption({
+  tooltip: { trigger: 'axis' },
+  legend: { bottom: 0, textStyle: { fontSize: 11 } },
+  grid: { left: 50, right: 30, top: 20, bottom: 45 },
+  xAxis: { type: 'category', data: ['周一', '周三', '周六'], axisTick: { show: false }, axisLine: { lineStyle: { color: LIGHT } } },
+  yAxis: { type: 'value', show: false },
+  series: [
+    {
+      name: '日均口径', type: 'bar', barGap: '10%', barWidth: 36,
+      data: [206.5, 199.6, 112.7],
+      itemStyle: { color: BLUE, borderRadius: [3, 3, 0, 0] },
+      label: { show: true, position: 'top', fontSize: 12 }
+    },
+    {
+      name: '合计口径', type: 'bar', barWidth: 36,
+      data: [122.8, 153.6, 53.3],
+      itemStyle: { color: ORANGE, borderRadius: [3, 3, 0, 0] },
+      label: { show: true, position: 'top', fontSize: 12 }
+    }
+  ]
+});
+
+// ========== ACTIONS ==========
+
+echarts.init(document.getElementById('chart-actions')).setOption({
+  tooltip: { trigger: 'axis' },
+  grid: { left: 80, right: 30, top: 10, bottom: 30 },
+  xAxis: { type: 'value', show: false, max: 10 },
+  yAxis: {
+    type: 'category',
+    data: ['P2', 'P1', 'P0'],
+    axisTick: { show: false },
+    axisLine: { show: false },
+    axisLabel: { fontSize: 13, fontWeight: 600, color: '#1C1C1E' }
+  },
+  series: [{
+    type: 'bar', barWidth: 36,
+    data: [
+      { value: 2, itemStyle: { color: BLUE } },
+      { value: 5, itemStyle: { color: ORANGE } },
+      { value: 4, itemStyle: { color: RED } }
+    ],
+    label: { show: true, position: 'right', fontSize: 14, fontWeight: 600, formatter: '{c} 项' },
+    itemStyle: { borderRadius: [0, 6, 6, 0] }
+  }]
+});
+
+// Resize all charts on window resize
+window.addEventListener('resize', () => {
+  document.querySelectorAll('.chart-box, .chart-box-sm').forEach(el => {
+    const inst = echarts.getInstanceByDom(el);
+    if (inst) inst.resize();
+  });
+});
+</script>
+</body>
+</html>

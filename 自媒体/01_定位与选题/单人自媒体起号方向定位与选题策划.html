@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>单人自媒体起号方向定位与选题策划</title>
+<script src="https://echarts.apache.org/en/js/vendors/echarts/dist/echarts.min.js"></script>
+<style>
+:root {
+  --milk: #F5F3EF;
+  --ink: #1A1A1A;
+  --electric: #0066FF;
+  --electric-light: #E8F0FE;
+  --electric-dark: #0047B3;
+  --gray-1: #2D2D2D;
+  --gray-2: #6B6B6B;
+  --gray-3: #9E9E9E;
+  --gray-4: #D4D4D4;
+  --gray-5: #EEEEEE;
+  --accent-red: #E53935;
+  --accent-green: #2E7D32;
+  --accent-amber: #F57F17;
+  --accent-purple: #7B1FA2;
+  --card-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--milk);
+  color: var(--ink);
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
+
+/* ===== HERO ===== */
+.hero {
+  background: var(--ink);
+  color: var(--milk);
+  padding: 64px 0 48px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent, transparent 59px,
+    rgba(0,102,255,0.06) 59px, rgba(0,102,255,0.06) 60px
+  );
+}
+.hero-inner { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; padding: 0 24px; }
+.hero h1 { font-size: 36px; font-weight: 800; letter-spacing: -1px; margin-bottom: 12px; line-height: 1.3; }
+.hero h1 .accent { color: var(--electric); }
+.hero .subtitle { font-size: 15px; color: var(--gray-3); margin-bottom: 24px; }
+.hero .meta-row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.hero .meta-chip {
+  background: rgba(0,102,255,0.15);
+  color: var(--electric);
+  font-size: 12px; font-weight: 600;
+  padding: 4px 14px; border-radius: 20px;
+}
+
+/* ===== NAV ===== */
+.nav-bar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(245,243,239,0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--gray-4);
+  padding: 12px 0;
+}
+.nav-inner {
+  max-width: 1200px; margin: 0 auto; padding: 0 20px;
+  display: flex; gap: 8px; overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-inner::-webkit-scrollbar { display: none; }
+.nav-btn {
+  background: transparent;
+  border: 1px solid var(--gray-4);
+  color: var(--gray-2);
+  font-size: 13px; font-weight: 600;
+  padding: 6px 16px; border-radius: 20px;
+  cursor: pointer; white-space: nowrap;
+  transition: all 0.2s;
+}
+.nav-btn:hover, .nav-btn.active {
+  background: var(--electric);
+  color: #fff; border-color: var(--electric);
+}
+
+/* ===== SECTIONS ===== */
+.section { padding: 48px 0; }
+.section:nth-child(even) { background: #fff; }
+.section-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 2px; color: var(--electric); margin-bottom: 8px;
+}
+.section-title { font-size: 28px; font-weight: 800; margin-bottom: 8px; line-height: 1.3; }
+.section-desc { font-size: 14px; color: var(--gray-2); margin-bottom: 32px; max-width: 680px; }
+
+/* ===== SUBTITLE BAR (字幕条) ===== */
+.subtitle-bar {
+  background: var(--ink);
+  color: var(--milk);
+  padding: 16px 24px;
+  border-radius: 8px;
+  font-size: 15px; line-height: 1.8;
+  position: relative;
+  margin-bottom: 32px;
+  box-shadow: var(--card-shadow);
+}
+.subtitle-bar::before {
+  content: 'SUB';
+  position: absolute; top: -10px; left: 16px;
+  background: var(--electric);
+  color: #fff; font-size: 10px; font-weight: 700;
+  padding: 2px 8px; border-radius: 4px;
+}
+.subtitle-bar .speaker { color: var(--electric); font-weight: 600; }
+.subtitle-bar .time { color: var(--gray-3); font-size: 12px; }
+
+/* ===== TIMELINE (剪辑时间轴) ===== */
+.timeline {
+  position: relative;
+  padding-left: 32px;
+  margin: 24px 0;
+}
+.timeline::before {
+  content: '';
+  position: absolute; left: 12px; top: 0; bottom: 0;
+  width: 2px; background: var(--gray-4);
+}
+.tl-item {
+  position: relative;
+  margin-bottom: 20px;
+  padding: 16px 20px;
+  background: #fff;
+  border: 1px solid var(--gray-5);
+  border-radius: 8px;
+  box-shadow: var(--card-shadow);
+}
+.tl-item::before {
+  content: '';
+  position: absolute; left: -26px; top: 20px;
+  width: 10px; height: 10px;
+  background: var(--electric);
+  border-radius: 50%;
+  border: 2px solid var(--milk);
+}
+.tl-time {
+  font-size: 11px; font-weight: 700; color: var(--electric);
+  margin-bottom: 4px;
+}
+.tl-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.tl-desc { font-size: 13px; color: var(--gray-2); line-height: 1.6; }
+
+/* ===== CARDS ===== */
+.card-grid { display: grid; gap: 16px; }
+.card-grid-3 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+.card-grid-2 { grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); }
+
+.card {
+  background: #fff;
+  border: 1px solid var(--gray-5);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: var(--card-shadow);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+}
+
+.card-dark {
+  background: var(--ink);
+  color: var(--milk);
+  border-color: var(--gray-1);
+}
+
+.card-electric {
+  background: var(--electric);
+  color: #fff;
+  border-color: var(--electric);
+}
+
+.card-badge {
+  display: inline-block;
+  font-size: 11px; font-weight: 700;
+  padding: 3px 10px; border-radius: 4px;
+  margin-bottom: 12px;
+}
+.badge-film { background: rgba(0,102,255,0.12); color: var(--electric); }
+.badge-knowledge { background: rgba(46,125,50,0.12); color: var(--accent-green); }
+.badge-interview { background: rgba(123,31,162,0.12); color: var(--accent-purple); }
+.badge-craft { background: rgba(245,127,23,0.12); color: var(--accent-amber); }
+
+.card h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+.card p { font-size: 13px; color: var(--gray-2); line-height: 1.7; }
+.card-dark p { color: var(--gray-3); }
+
+/* ===== SHORT CARD (短卡) ===== */
+.short-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 24px 0; }
+.short-card {
+  background: #fff;
+  border: 1px solid var(--gray-5);
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: var(--card-shadow);
+}
+.short-card .big-num { font-size: 36px; font-weight: 800; color: var(--electric); line-height: 1.2; }
+.short-card .big-num.red { color: var(--accent-red); }
+.short-card .big-num.green { color: var(--accent-green); }
+.short-card .big-num.amber { color: var(--accent-amber); }
+.short-card .label { font-size: 12px; color: var(--gray-2); margin-top: 4px; font-weight: 600; }
+.short-card .sub { font-size: 11px; color: var(--gray-3); margin-top: 2px; }
+
+/* ===== COMPARISON (视觉对比) ===== */
+.compare-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 16px;
+  align-items: center;
+  margin: 24px 0;
+}
+.compare-side {
+  background: #fff;
+  border: 1px solid var(--gray-5);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: var(--card-shadow);
+}
+.compare-vs {
+  font-size: 14px; font-weight: 800;
+  color: var(--gray-3);
+  background: var(--gray-5);
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+.compare-side h4 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.compare-side .tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; margin-bottom: 8px; display: inline-block; }
+
+/* ===== CHART ===== */
+.chart-box { width: 100%; height: 320px; margin: 16px 0; }
+.chart-box-lg { height: 400px; }
+
+/* ===== DATA TABLE ===== */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 16px 0; }
+.data-table th {
+  background: var(--ink);
+  color: var(--milk);
+  padding: 10px 14px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 12px;
+}
+.data-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--gray-5);
+  color: var(--gray-1);
+  vertical-align: top;
+}
+.data-table tr:hover td { background: var(--electric-light); }
+.data-table .num { font-weight: 700; color: var(--electric); white-space: nowrap; }
+.data-table .warn { color: var(--accent-amber); }
+.data-table .good { color: var(--accent-green); }
+.data-table .bad { color: var(--accent-red); }
+
+/* ===== DETAILS (折叠) ===== */
+details {
+  background: #fff;
+  border: 1px solid var(--gray-5);
+  border-radius: 10px;
+  margin: 12px 0;
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+}
+details summary {
+  padding: 16px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  user-select: none;
+}
+details summary::before {
+  content: '+';
+  display: inline-flex;
+  align-items: center; justify-content: center;
+  width: 22px; height: 22px;
+  background: var(--electric-light);
+  color: var(--electric);
+  border-radius: 50%;
+  font-size: 16px; font-weight: 700;
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+details[open] summary::before {
+  content: '-';
+  transform: rotate(180deg);
+}
+details .detail-body {
+  padding: 0 20px 20px;
+  font-size: 13px;
+  color: var(--gray-2);
+  line-height: 1.8;
+}
+
+/* ===== TOPIC CARD ===== */
+.topic-card {
+  background: #fff;
+  border: 1px solid var(--gray-5);
+  border-radius: 12px;
+  padding: 24px;
+  margin: 16px 0;
+  box-shadow: var(--card-shadow);
+  border-left: 4px solid var(--electric);
+}
+.topic-card.recommend { border-left-color: var(--accent-green); }
+.topic-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.topic-num {
+  background: var(--electric);
+  color: #fff;
+  font-size: 12px; font-weight: 700;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.topic-card.recommend .topic-num { background: var(--accent-green); }
+.topic-title-text { font-size: 16px; font-weight: 700; }
+.topic-rec-badge {
+  font-size: 10px; font-weight: 700;
+  background: var(--accent-green);
+  color: #fff;
+  padding: 2px 8px; border-radius: 4px;
+}
+.topic-meta { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.topic-meta span { font-size: 12px; color: var(--gray-2); }
+.topic-meta span strong { color: var(--ink); }
+
+/* ===== PROGRESS BAR ===== */
+.progress-row { display: flex; align-items: center; gap: 12px; margin: 6px 0; }
+.progress-label { font-size: 12px; color: var(--gray-2); min-width: 80px; }
+.progress-bar { flex: 1; height: 8px; background: var(--gray-5); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 4px; transition: width 0.8s ease; }
+.progress-val { font-size: 12px; font-weight: 700; min-width: 40px; text-align: right; }
+
+/* ===== FOOTER ===== */
+.footer {
+  background: var(--ink);
+  color: var(--gray-3);
+  padding: 32px 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 2;
+}
+.footer a { color: var(--electric); text-decoration: none; }
+
+/* ===== SOURCE TAG ===== */
+.src { font-size: 11px; color: var(--gray-3); margin-top: 8px; font-style: italic; }
+.src a { color: var(--electric); text-decoration: none; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .hero h1 { font-size: 26px; }
+  .section-title { font-size: 22px; }
+  .card-grid-3, .card-grid-2 { grid-template-columns: 1fr; }
+  .short-cards { grid-template-columns: repeat(2, 1fr); }
+  .compare-row { grid-template-columns: 1fr; }
+  .compare-vs { margin: 0 auto; }
+  .data-table { font-size: 12px; }
+  .data-table th, .data-table td { padding: 8px 10px; }
+}
+
+@media print {
+  .nav-bar { display: none; }
+  .hero { padding: 32px 0; }
+  .section { padding: 24px 0; }
+}
+</style>
+</head>
+<body><nav class="pack-original-nav"><a href="../00_%E5%AF%BC%E8%88%AA/%E6%89%93%E5%BC%80%E6%9C%AC%E8%8A%82%E6%88%90%E6%9E%9C.html">← 本节成果目录</a><span>GenJi × 千问 · 课程生成案例</span></nav>
+
+<!-- ===== HERO ===== -->
+<div class="hero">
+  <div class="hero-inner">
+    <h1>单人自媒体起号<br><span class="accent">方向定位与选题策划</span></h1>
+    <p class="subtitle">基于观看偏好、专业经历与三平台机会的综合分析 | 2026年11月10日</p>
+    <div class="meta-row">
+      <span class="meta-chip">985新传本硕</span>
+      <span class="meta-chip">播音基础</span>
+      <span class="meta-chip">每周1-2天</span>
+      <span class="meta-chip">单人制作</span>
+      <span class="meta-chip">本人原声</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== NAV ===== -->
+<div class="nav-bar">
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="scrollTo_('#s1')">兴趣画像</button>
+    <button class="nav-btn" onclick="scrollTo_('#s2')">市场机会</button>
+    <button class="nav-btn" onclick="scrollTo_('#s3')">定位分析</button>
+    <button class="nav-btn" onclick="scrollTo_('#s4')">对标账号</button>
+    <button class="nav-btn" onclick="scrollTo_('#s5')">选题策划</button>
+    <button class="nav-btn" onclick="scrollTo_('#s6')">商业路径</button>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ========================================== -->
+<!-- SECTION 1: 兴趣画像 -->
+<!-- ========================================== -->
+<div class="section" id="s1">
+  <div class="section-label">01 / INTEREST PROFILE</div>
+  <div class="section-title">观看偏好拆解与可迁移能力</div>
+  <div class="section-desc">你偏好的六位创作者共享"把一件事讲得有意思"的底层能力，但实现路径截然不同。拆解后可提炼出四个你能直接迁移的能力模块。</div>
+
+  <!-- 字幕条：用户原话 -->
+  <div class="subtitle-bar">
+    <span class="speaker">[用户]</span> "感觉他们都能把一件事讲得有意思、让人看进去"<br>
+    <span class="time">影视飓风的画面 / 秃秃的拆解 / 鲁豫的访谈 / Albert的讲解 / 手工耿的创作 / 小亮的科普</span>
+  </div>
+
+  <!-- 六位创作者对比卡 -->
+  <div class="card-grid card-grid-3">
+
+    <div class="card">
+      <span class="card-badge badge-film">影视制作</span>
+      <h3>影视飓风 (Tim)</h3>
+      <p>B站 1849.8万粉 / 抖音 1659.5万 / 小红书 113万+</p>
+      <p style="margin-top:8px;">HKRR方法论（快乐/知识/共鸣/节奏）、百人团队、年营收过亿。<strong style="color:var(--accent-red)">单人不可复刻</strong>，可迁移的只有"节奏感"设计思维。</p>
+      <div class="src">来源：百度百科 / MCNDATA</div>
+    </div>
+
+    <div class="card">
+      <span class="card-badge badge-film">影视拆解</span>
+      <h3>不善言辞的秃秃</h3>
+      <p>B站 124.5万粉 / 2025年百大UP主 / 抖音、小红书未开设同名账号</p>
+      <p style="margin-top:8px;">"拒绝影视解说快餐化"，单期万字至十万字文本量。镜头设计→光影调度的拆解方法<strong style="color:var(--accent-green)">可直接迁移</strong>，但产能不匹配每周1-2天。</p>
+      <div class="src">来源：快懂百科</div>
+    </div>
+
+    <div class="card">
+      <span class="card-badge badge-interview">人物访谈</span>
+      <h3>陈鲁豫·慢谈</h3>
+      <p>B站 236万+ / B站独家视频播客 / 抖音、小红书无官方账号</p>
+      <p style="margin-top:8px;">"沉默留白"访谈技法、33年从业壁垒。单人起号<strong style="color:var(--accent-red)">不可直接对标</strong>，但"新闻热度过后"选题策略和倾听风格可参考。</p>
+      <div class="src">来源：中国新闻周刊</div>
+    </div>
+
+    <div class="card">
+      <span class="card-badge badge-knowledge">知识讲解</span>
+      <h3>小王Albert（王骁）</h3>
+      <p>B站 524万+ / 抖音 237万 / 小红书 1万+ / 全网 1300万+</p>
+      <p style="margin-top:8px;">5人团队+1实习生即周产10万+流量。"叙事能力本身就是核心竞争力"——<strong style="color:var(--accent-green)">证明新传人不需要额外技术壁垒</strong>。</p>
+      <div class="src">来源：SMG / 百度百科</div>
+    </div>
+
+    <div class="card">
+      <span class="card-badge badge-craft">动手创作</span>
+      <h3>手工耿</h3>
+      <p>抖音 800.2万 / B站 803.6万 / 小红书 36万</p>
+      <p style="margin-top:8px;">单人手机拍摄、"冷面叙述"是播音可迁移技能。但核心竞争力是焊工手艺，<strong style="color:var(--accent-red)">非技术背景难复制</strong>。AI时代"真人感"稀缺。</p>
+      <div class="src">来源：百度百科 / 站长之家</div>
+    </div>
+
+    <div class="card">
+      <span class="card-badge badge-knowledge">知识科普</span>
+      <h3>无穷小亮（张辰亮）</h3>
+      <p>抖音 2514.8万 / B站 1077万 / 全网 5000万+</p>
+      <p style="margin-top:8px;">"推心置腹聊天式"科普、完整展示推理过程。农学硕士背景证明<strong style="color:var(--accent-green)">专业底色+通俗表达=核心竞争力</strong>，播音功底可直接迁移。</p>
+      <div class="src">来源：人民日报 / 飞瓜数据</div>
+    </div>
+
+  </div>
+
+  <!-- 可迁移能力模块 -->
+  <h3 style="margin:32px 0 16px; font-size:18px;">四种可迁移能力模块</h3>
+
+  <table class="data-table">
+    <thead>
+      <tr><th>能力模块</th><th>代表创作者</th><th>你的已有经历</th><th>可迁移程度</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>深度文本拆解</strong></td>
+        <td>不善言辞的秃秃</td>
+        <td>CCTV6《佳片有约》影评写作、武汉台采编</td>
+        <td class="good">高</td>
+      </tr>
+      <tr>
+        <td><strong>叙事结构设计</strong></td>
+        <td>小王Albert</td>
+        <td>新传本硕训练、播音稿写作</td>
+        <td class="good">高</td>
+      </tr>
+      <tr>
+        <td><strong>通俗化表达</strong></td>
+        <td>无穷小亮、手工耿</td>
+        <td>播音基础、出镜经历、中国青年网实习</td>
+        <td class="good">高</td>
+      </tr>
+      <tr>
+        <td><strong>视觉制作能力</strong></td>
+        <td>影视飓风</td>
+        <td>有限——实习期基础设备</td>
+        <td class="bad">低</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ========================================== -->
+<!-- SECTION 2: 市场机会 -->
+<!-- ========================================== -->
+<div class="section" id="s2">
+  <div class="section-label">02 / MARKET OPPORTUNITIES</div>
+  <div class="section-title">三平台细分机会与商业路径</div>
+  <div class="section-desc">四个候选赛道的需求侧、供给侧、平台机制与商业变现路径对比。数据来源均为2025-2026年公开报告与平台公告。</div>
+
+  <!-- 短卡：赛道核心数据 -->
+  <div class="short-cards">
+    <div class="short-card">
+      <div class="big-num">3.8万亿</div>
+      <div class="label">影视解说年播放量</div>
+      <div class="sub">2025年 / 月活跃创作者1200万+</div>
+    </div>
+    <div class="short-card">
+      <div class="big-num green">8953亿</div>
+      <div class="label">抖音知识类视频播放</div>
+      <div class="sub">2025年 / 万粉作者年增长27%</div>
+    </div>
+    <div class="short-card">
+      <div class="big-num amber">270%</div>
+      <div class="label">B站视频播客消费时长增长</div>
+      <div class="sub">同比 / 2小时+投稿增9倍</div>
+    </div>
+    <div class="short-card">
+      <div class="big-num" style="color:var(--accent-purple)">3500亿</div>
+      <div class="label">抖音手工DIY总播放</div>
+      <div class="sub">参与人数2000万+</div>
+    </div>
+  </div>
+
+  <!-- 四赛道适配度排序 -->
+  <h3 style="margin:32px 0 16px; font-size:18px;">四赛道适配度排序（你的条件约束下）</h3>
+  <div class="progress-row">
+    <span class="progress-label">影视拆解</span>
+    <div class="progress-bar"><div class="progress-fill" style="width:85%;background:var(--electric)"></div></div>
+    <span class="progress-val" style="color:var(--electric)">85%</span>
+  </div>
+  <div class="progress-row">
+    <span class="progress-label">知识科普</span>
+    <div class="progress-bar"><div class="progress-fill" style="width:80%;background:var(--accent-green)"></div></div>
+    <span class="progress-val" style="color:var(--accent-green)">80%</span>
+  </div>
+  <div class="progress-row">
+    <span class="progress-label">动手创作</span>
+    <div class="progress-bar"><div class="progress-fill" style="width:50%;background:var(--accent-amber)"></div></div>
+    <span class="progress-val" style="color:var(--accent-amber)">50%</span>
+  </div>
+  <div class="progress-row">
+    <span class="progress-label">人物访谈</span>
+    <div class="progress-bar"><div class="progress-fill" style="width:40%;background:var(--accent-purple)"></div></div>
+    <span class="progress-val" style="color:var(--accent-purple)">40%</span>
+  </div>
+
+  <!-- ECharts: 三平台起号速度对比 -->
+  <div id="chart-platform" class="chart-box chart-box-lg"></div>
+
+  <!-- 影视拆解赛道详情 -->
+  <details open>
+    <summary>影视拆解赛道：低质清洗后的窗口期</summary>
+    <div class="detail-body">
+      <p>2025年影视解说年播放量突破3.8万亿，月活跃创作者超1200万。供给侧正在洗牌：2026年AI魔改专项治理要求"重点清理对四大名著、历史题材等作品的AI魔改"；原创度需超50%；"超过15秒的连续影视片段必触发版权警报"。低质搬运账号被清洗，原创窗口期打开。</p>
+      <p style="margin-top:8px;"><strong>三平台差异：</strong>抖音起号最快（冷启动300-500播放，天花板案例6条视频涨粉1300万），但CPM仅0.3-0.8元；B站千次播放8-15元但冷启动成本最高；小红书搜索流量占65%+适合图文+短视频。</p>
+      <p style="margin-top:8px;"><strong>你的切入点：</strong>深度原创解说——不依赖原片画面，用"传媒人看电影"的专业视角重构叙事。说唱解说（话题播放19.7亿）证明创新形式可获流量倾斜。</p>
+    </div>
+  </details>
+
+  <!-- 知识科普赛道详情 -->
+  <details>
+    <summary>知识科普赛道：起号最快、成本最低</summary>
+    <div class="detail-body">
+      <p>B站知识区日均播放近3.6亿次、超2亿用户学习知识。Vibe知识赛道2026年爆发：比特新语半月涨粉65万、电子智人11条作品获赞144.6万。AI工具使单人产能翻倍（熟练创作者一天可产出一条完整作品）。</p>
+      <p style="margin-top:8px;"><strong>三平台差异：</strong>B站万粉平均45天（优质垂类30天），起号最快；小红书千粉以下获50%+流量、中长视频推荐时效90天；抖音知识类占比9.1%（第4名，同比增长80%）。</p>
+      <p style="margin-top:8px;"><strong>你的切入点：</strong>"把复杂知识讲清楚"是新传训练的核心能力。AI工具补齐可视化短板，播音原声提供信任锚点。建议"本人原声+AI辅助画面"混合模式。</p>
+      <p style="margin-top:8px;"><strong>注意：</strong>B站万次播放激励已从2022年高峰约40元跌至5-10元，平台收益不是主要收入来源，需靠商单+知识付费补充。</p>
+    </div>
+  </details>
+
+  <!-- 人物访谈赛道详情 -->
+  <details>
+    <summary>人物访谈赛道：赛道爆发但素人起号难</summary>
+    <div class="detail-body">
+      <p>B站视频播客消费时长同比增270%，2小时以上投稿量增长近9倍。B站推出10亿级冷启动流量扶持。但成功案例高度依赖名人IP：陈鲁豫慢谈24条中18条破200万播放、罗永浩28条中16条破百万。</p>
+      <p style="margin-top:8px;"><strong>素人案例稀缺：</strong>杨一面对面达159.9万粉但最早作品在2020年，起号周期约1年；桑瑞君一年全网仅10万+粉丝。</p>
+      <p style="margin-top:8px;"><strong>不推荐作为起号方向的原因：</strong>嘉宾资源获取成本高、信任建立周期长、素人无背书难以冷启动。可保留为远期方向（5万粉后探索轻量级对谈）。</p>
+    </div>
+  </details>
+
+  <!-- 动手创作赛道详情 -->
+  <details>
+    <summary>动手创作赛道：市场大变现好但技能复用率低</summary>
+    <div class="detail-body">
+      <p>抖音"手工DIY"播放超3500亿次，小红书#手工话题浏览超18亿，拼豆话题浏览84亿。2025年注册手作企业6955家同比增长31%。体验经济市场2026年预计突破22万亿元。</p>
+      <p style="margin-top:8px;"><strong>适配短板：</strong>新传+播音背景在手工技艺上无直接加成，等于放弃专业优势从零开始学手工。可作为偶尔跨赛道内容（"用一天复刻电影里的道具"），不适合主方向。</p>
+    </div>
+  </details>
+
+  <!-- 三平台扶持与变现对比 -->
+  <h3 style="margin:32px 0 16px; font-size:18px;">三平台新号扶持与变现准入门槛</h3>
+  <table class="data-table">
+    <thead>
+      <tr><th>维度</th><th>抖音</th><th>B站</th><th>小红书</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>新号扶持</strong></td>
+        <td>青创计划：前3条原创定向流量激励；1.4万青年创作者累计播放5000亿次</td>
+        <td>星计划：粉丝&lt;1万新UP主全周期最高10025推广金；视频播客出圈计划10亿级冷启动流量</td>
+        <td>每天50%+流量分配给千粉以下；中长视频推荐时效90天</td>
+      </tr>
+      <tr>
+        <td><strong>商单门槛</strong></td>
+        <td class="num">1万粉（星图）</td>
+        <td class="num">1万粉（花火）</td>
+        <td class="num good">1000粉（蒲公英）</td>
+      </tr>
+      <tr>
+        <td><strong>电商带货</strong></td>
+        <td>0粉开橱窗；500有效粉解锁视频挂车</td>
+        <td>直播门槛1万粉（Bi star）</td>
+        <td>0粉开店；千粉买手橱窗</td>
+      </tr>
+      <tr>
+        <td><strong>知识付费</strong></td>
+        <td>专属会员1000粉起；平台抽佣30-50%</td>
+        <td>充电合伙人5万粉起；保底金S+级10万+</td>
+        <td class="good">付费笔记100粉起（内测中）</td>
+      </tr>
+      <tr>
+        <td><strong>AI标识规则</strong></td>
+        <td>AI魔改专项治理（2026.1）；原创度需超50%</td>
+        <td>AI生成内容强制标识（2025.9）；未标注限流</td>
+        <td>AI辅助创作必须标注（社区公约2.0）；鼓励AI科普</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="src">来源：<a href="https://www.douyin.com" target="_blank">抖音创作者大会2025</a> / B站创作中心 / <a href="https://www.xiaohongshu.com" target="_blank">小红书薯管家</a></div>
+</div>
+
+<!-- ========================================== -->
+<!-- SECTION 3: 定位分析 -->
+<!-- ========================================== -->
+<div class="section" id="s3">
+  <div class="section-label">03 / POSITIONING</div>
+  <div class="section-title">定位分析</div>
+  <div class="section-desc">综合专业经历、观看偏好、产能约束（每周1-2天、单人、本人原声）和起号速度需求，推荐"影视拆解 x 知识科普"双轨定位。</div>
+
+  <!-- 视觉对比：推荐定位 vs 不推荐定位 -->
+  <div class="compare-row">
+    <div class="compare-side" style="border-left:4px solid var(--accent-green)">
+      <span class="tag" style="background:rgba(46,125,50,0.12);color:var(--accent-green)">推荐</span>
+      <h4>影视拆解 x 知识科普 双轨</h4>
+      <p style="font-size:13px;color:var(--gray-2);margin-top:8px;">"一个用专业眼睛看电影的人，顺便把传媒知识讲给你听"</p>
+      <p style="font-size:13px;color:var(--gray-2);margin-top:8px;">
+        主赛道60%：影视拆解（专业视角深度拆解）<br>
+        副赛道40%：知识科普（从拆解中提炼传媒知识）
+      </p>
+      <p style="font-size:13px;color:var(--accent-green);margin-top:8px;font-weight:600;">独占素材 = CCTV6影评 + 播音原声 + 新传训练</p>
+    </div>
+    <div class="compare-vs">VS</div>
+    <div class="compare-side" style="border-left:4px solid var(--accent-red)">
+      <span class="tag" style="background:rgba(229,57,53,0.12);color:var(--accent-red)">不推荐</span>
+      <h4>人物访谈 / 动手创作 作为主赛道</h4>
+      <p style="font-size:13px;color:var(--gray-2);margin-top:8px;">访谈：起号周期半年以上、嘉宾资源匮乏、成功案例多为名人IP</p>
+      <p style="font-size:13px;color:var(--gray-2);margin-top:8px;">手工：市场大变现好，但新传+播音无直接加成，等于放弃专业优势</p>
+      <p style="font-size:13px;color:var(--accent-red);margin-top:8px;font-weight:600;">技能复用率低 / 起号周期长 / 风险高</p>
+    </div>
+  </div>
+
+  <!-- 适配度雷达图 -->
+  <div id="chart-radar" class="chart-box chart-box-lg"></div>
+
+  <!-- 三平台角色分工 -->
+  <h3 style="margin:32px 0 16px; font-size:18px;">三平台角色分工</h3>
+  <div class="card-grid card-grid-3">
+    <div class="card card-dark">
+      <h3 style="color:var(--electric)">B站 · 主阵地</h3>
+      <p>10分钟+ 深度影视拆解 / 知识科普长视频<br>星计划扶持 + 知识区红利<br>前3个月周更2条 → 6个月后周更1-2条<br><strong style="color:var(--milk)">花火商单 1万粉起</strong></p>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--accent-red)">抖音 · 引流阵地</h3>
+      <p>2-3分钟精华版影视解说 / 1分钟播音技巧<br>青创计划前3条定向流量激励<br>前2个月日更或隔日更 → 之后每周3条<br><strong>星图商单 1万粉起</strong></p>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--accent-amber)">小红书 · 沉淀阵地</h3>
+      <p>图文+短视频混合：幕后花絮 / 干货卡片<br>千粉以下50%流量倾斜<br>中长视频推荐时效90天<br><strong>蒲公英商单 1000粉起</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- SECTION 4: 对标账号 -->
+<!-- ========================================== -->
+<div class="section" id="s4">
+  <div class="section-label">04 / BENCHMARKS</div>
+  <div class="section-title">三个真实对标账号</div>
+  <div class="section-desc">从影视拆解、知识科普、远期访谈三个维度提供可学习路径。每个对标附具体作品、可学要素与你的差异化空间。</div>
+
+  <!-- 对标卡 -->
+  <div class="card-grid card-grid-3">
+
+    <div class="card" style="border-top:3px solid var(--electric)">
+      <span class="card-badge badge-film">影视拆解对标</span>
+      <h3>心中之城</h3>
+      <p style="font-size:24px;font-weight:800;color:var(--electric);margin:8px 0;">2336.5万</p>
+      <p>抖音粉丝 / 2025年4月起号 / 18条视频涨粉2000万+</p>
+      <p style="margin-top:12px;font-size:13px;"><strong>可学作品：</strong>《豺狼的日子》系列解说——6条视频从0到1300万粉，完播率82%。选题/写稿/录音/剪辑独立完成。</p>
+      <p style="margin-top:8px;font-size:13px;"><strong>可学什么：</strong><br>
+        1. 选有认知基础但未被充分解读的作品<br>
+        2. 前3秒核心悬念→中段反转→结尾开放式问题<br>
+        3. 单人标准化流程：选题→写稿→录音→剪辑
+      </p>
+      <p style="margin-top:8px;font-size:12px;color:var(--gray-3);"><strong>你的差异化：</strong>学术视角+年轻表达 vs 行业老炮的深度。前"毒舌电影"配音8年经验 vs 985新传系统训练。</p>
+      <div class="src">来源：百度百科 / 凤凰网</div>
+    </div>
+
+    <div class="card" style="border-top:3px solid var(--accent-green)">
+      <span class="card-badge badge-knowledge">知识科普对标</span>
+      <h3>比特新语</h3>
+      <p style="font-size:24px;font-weight:800;color:var(--accent-green);margin:8px 0;">78.4万</p>
+      <p>B站粉丝 / 2026年10月起号 / 半个月涨粉65万</p>
+      <p style="margin-top:12px;font-size:13px;"><strong>可学作品：</strong>AI辅助知识可视化系列。单人AI制作，全程无需真人出镜，熟练创作者一天可迭代一条完整作品。</p>
+      <p style="margin-top:8px;font-size:13px;"><strong>可学什么：</strong><br>
+        1. AI辅助制作流程：AI生成画面+自己叙事+配音<br>
+        2. "问题→背景→推理→结论"结构驱动叙事<br>
+        3. 前两周密集发布建立标签，后稳定周更2-3条
+      </p>
+      <p style="margin-top:8px;font-size:12px;color:var(--gray-3);"><strong>你的差异化：</strong>播音原声 vs AI配音=更强信任锚点。建议"本人原声+AI辅助画面"混合模式。</p>
+      <div class="src">来源：21经济网 / B站</div>
+    </div>
+
+    <div class="card" style="border-top:3px solid var(--accent-purple)">
+      <span class="card-badge badge-interview">远期访谈对标</span>
+      <h3>杨一面对面</h3>
+      <p style="font-size:24px;font-weight:800;color:var(--accent-purple);margin:8px 0;">159.9万</p>
+      <p>抖音粉丝 / 播音主持专业背景 / 聚焦新锐创业者</p>
+      <p style="margin-top:12px;font-size:13px;"><strong>可学作品：</strong>商业人物访谈系列，平均单集获赞26.3万。从"找十个人被九个拒绝"到被字节邀请。</p>
+      <p style="margin-top:8px;font-size:13px;"><strong>可学什么：</strong><br>
+        1. 8粉丝时即在小红书私信邀约嘉宾<br>
+        2. 手机+麦克风起步，独立完成全流程<br>
+        3. 聚焦垂直群体（新锐创业者），不泛人群
+      </p>
+      <p style="margin-top:8px;font-size:12px;color:var(--gray-3);"><strong>作为远期参考：</strong>起号周期约1年，不符合"起号快"需求。但路径证明播音背景+单人+垂直访谈可行。5万粉后探索。</p>
+      <div class="src">来源：百度百科</div>
+    </div>
+
+  </div>
+
+  <!-- 对标数据对比图表 -->
+  <div id="chart-benchmark" class="chart-box chart-box-lg"></div>
+</div>
+
+<!-- ========================================== -->
+<!-- SECTION 5: 选题策划 -->
+<!-- ========================================== -->
+<div class="section" id="s5">
+  <div class="section-label">05 / TOPIC PLANNING</div>
+  <div class="section-title">10个选题 · 3条首发推荐</div>
+  <div class="section-desc">每条选题标注赛道、平台、预估工时。首发三条用绿色标记，附观看理由、可用材料、内容结构与工时拆解。</div>
+
+  <!-- 首发推荐 1 -->
+  <div class="topic-card recommend">
+    <div class="topic-header">
+      <span class="topic-num">1</span>
+      <span class="topic-title-text">我在CCTV6写了一篇影评，现在拆给你看</span>
+      <span class="topic-rec-badge">首发推荐</span>
+    </div>
+    <div class="topic-meta">
+      <span>赛道：<strong>影视拆解</strong></span>
+      <span>平台：<strong>B站 / 抖音</strong></span>
+      <span>工时：<strong>5小时</strong></span>
+    </div>
+    <p style="font-size:13px;margin-bottom:12px;"><strong>观看理由：</strong>最具独占性的素材——CCTV6《佳片有约》栏目组实习成果。市面上影视解说数以百万计，但能拿出央视栏目组真实影评稿件来拆解的几乎没有。核心卖点不是"影评写得好"，而是"一个实习生在央视学到的东西，现在拆给你看"。</p>
+
+    <!-- 剪辑时间轴 -->
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-time">00:00 - 00:15</div>
+        <div class="tl-title">开头 · 信任锚点</div>
+        <div class="tl-desc">展示《佳片有约》栏目logo + 自己的实习工牌/稿件。15秒内建立"这个人在央视干过"的认知。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">00:15 - 01:15</div>
+        <div class="tl-title">段一 · "我的第一篇影评，被主编改了什么"</div>
+        <div class="tl-desc">悬念+真实感。展示原始稿件和修改后的版本，用红笔标注差异。观众天然对"央视幕后"好奇。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">01:15 - 03:15</div>
+        <div class="tl-title">段二 · 不剧透怎么写推荐语</div>
+        <div class="tl-desc">拆解影评结构：开头钩子→情绪铺垫→留悬念。专业干货段，给观众可抄走的方法。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">03:15 - 04:45</div>
+        <div class="tl-title">段三 · 同一部电影，两个版本影评对比</div>
+        <div class="tl-desc">视觉对比+教学。用同一部电影写"推介版"和"影评版"，展示差异和适用场景。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">04:45 - 05:15</div>
+        <div class="tl-title">结尾 · "写影评和做视频是一件事"</div>
+        <div class="tl-desc">建立IP人设：一个用专业眼睛看内容的人。预告下期选题。</div>
+      </div>
+    </div>
+
+    <details>
+      <summary>可用材料清单</summary>
+      <div class="detail-body">
+        <ul style="padding-left:20px;">
+          <li>《佳片有约》实习成果文档（9篇影评，最高阅读量3.4万、最低5576）</li>
+          <li>实习期间的工作笔记、审稿流程记录</li>
+          <li>本人播音原声朗读影评片段（需使用自己原创文字，避免版权问题）</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+
+  <!-- 首发推荐 2 -->
+  <div class="topic-card recommend">
+    <div class="topic-header">
+      <span class="topic-num">2</span>
+      <span class="topic-title-text">为什么你说话听起来不专业：播音生的三个日常习惯</span>
+      <span class="topic-rec-badge">首发推荐</span>
+    </div>
+    <div class="topic-meta">
+      <span>赛道：<strong>知识科普</strong></span>
+      <span>平台：<strong>B站 / 小红书 / 抖音</strong></span>
+      <span>工时：<strong>4小时</strong></span>
+    </div>
+    <p style="font-size:13px;margin-bottom:12px;"><strong>观看理由：</strong>播音基础是最独特的专业资产，"怎么说话更好听/更专业"是抖音和小红书的常青搜索话题。从"日常习惯"切入而非"播音教学"——把专业训练中的小技巧翻译成普通人能用上的东西。</p>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-time">00:00 - 00:10</div>
+        <div class="tl-title">开头 · 听觉对比钩子</div>
+        <div class="tl-desc">同一句话用"日常语感"和"播音语感"各说一遍。10秒内让观众听到差距。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">00:10 - 01:10</div>
+        <div class="tl-title">习惯一 · 气息控制：为什么你说话越说越小声</div>
+        <div class="tl-desc">实用干货段。演示腹式呼吸vs胸式呼吸，观众可跟着练。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">01:10 - 02:10</div>
+        <div class="tl-title">习惯二 · 语调起伏：新闻联播为什么不催眠</div>
+        <div class="tl-desc">趣味+专业。拆解新闻播报的语调曲线，示范"有起伏"vs"一条直线"。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">02:10 - 03:10</div>
+        <div class="tl-title">习惯三 · 停顿节奏：陈鲁豫的沉默为什么有力量</div>
+        <div class="tl-desc">跨界引用。用陈鲁豫慢谈的"十多秒沉默"案例，讲停顿的表达力。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">03:10 - 03:30</div>
+        <div class="tl-title">结尾 · 金句收尾</div>
+        <div class="tl-desc">"播音不是拿腔拿调，是让别人愿意听你说完。" 建立专业但不装的IP调性。</div>
+      </div>
+    </div>
+
+    <details>
+      <summary>可用材料清单</summary>
+      <div class="detail-body">
+        <ul style="padding-left:20px;">
+          <li>播音专业训练笔记、课堂录音</li>
+          <li>本人播音原声示范（对比"普通说话"和"专业发声"）</li>
+          <li>中国青年网实习期间的出镜素材</li>
+          <li>陈鲁豫慢谈公开片段（作为引用案例，非原片搬运）</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+
+  <!-- 首发推荐 3 -->
+  <div class="topic-card recommend">
+    <div class="topic-header">
+      <span class="topic-num">3</span>
+      <span class="topic-title-text">《沙丘3》预告里，汉斯·季默让提莫西·查拉梅亲自唱了</span>
+      <span class="topic-rec-badge">首发推荐</span>
+    </div>
+    <div class="topic-meta">
+      <span>赛道：<strong>影视拆解</strong></span>
+      <span>平台：<strong>三平台</strong></span>
+      <span>工时：<strong>6小时</strong></span>
+    </div>
+    <p style="font-size:13px;margin-bottom:12px;"><strong>观看理由：</strong>《沙丘3》是2026年关注度最高的电影之一，汉斯·季默确认主演亲自演唱弗雷曼吟唱，中文圈当时只在讨论光头造型与预售，无人从声音设计角度切入。播音基础使你能从"声音"维度做差异化解读——影视拆解赛道中罕见的专业视角。</p>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-time">00:00 - 00:15</div>
+        <div class="tl-title">开头 · 听觉钩子</div>
+        <div class="tl-desc">播放预告中吟唱片段 + 字幕提示"这不是配乐，是演员自己唱的"。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">00:15 - 01:45</div>
+        <div class="tl-title">段一 · 三支预告的台词语气变化</div>
+        <div class="tl-desc">从"求教"→"认罪"→"自我判决"。三句台词的语气滑变构成整期骨架。硬事实来自公开报道。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">01:45 - 03:45</div>
+        <div class="tl-title">段二 · 维伦纽瓦说"第三部是惊悚片"——声音怎么制造惊悚</div>
+        <div class="tl-desc">导演意图+声音分析。用导演公开采访引语支撑分析。标"拟分析"的判断不伪装成事实。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">03:45 - 05:15</div>
+        <div class="tl-title">段三 · 播音专业示范：同一句台词三种语气</div>
+        <div class="tl-desc">用同一句台词用三种语气读，对比效果。这是只有播音专业背景的人才能做的内容。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">05:15 - 05:45</div>
+        <div class="tl-title">结尾 · 结论金句</div>
+        <div class="tl-desc">"这个系列的声音一直从人的身体里出来。" 不总结知识点，留一个让人回味的判断。</div>
+      </div>
+    </div>
+
+    <details>
+      <summary>可用材料清单与版权说明</summary>
+      <div class="detail-body">
+        <ul style="padding-left:20px;">
+          <li>三支预告片公开报道与分析（3月首支、7月第二支、10月终极预告）</li>
+          <li>汉斯·季默、维伦纽瓦公开采访引语（来源 ComingSoon 2026-03-18）</li>
+          <li>本人朗读音频（用于声音示范——须使用自己原创文字，不可使用受版权保护的原文）</li>
+          <li>《奇迹·笨小孩》影评稿（含镜头调度分析，可作方法论示范）</li>
+        </ul>
+        <p style="margin-top:8px;color:var(--accent-red);font-weight:600;">版权注意：不使用原片画面和原片音频。此前已确认史铁生朗读音频有版权风险（作者2010年去世，保护期至2060年），声音示范须使用自己原创文字。</p>
+      </div>
+    </details>
+  </div>
+
+  <!-- 其余7个选题 -->
+  <h3 style="margin:32px 0 16px; font-size:18px;">其余7个候选选题</h3>
+
+  <div class="topic-card">
+    <div class="topic-header"><span class="topic-num">4</span><span class="topic-title-text">影视飓风的HKRR方法论，我用一个实习生视角拆一遍</span></div>
+    <div class="topic-meta"><span>赛道：<strong>知识科普</strong></span><span>平台：<strong>B站</strong></span><span>工时：<strong>5小时</strong></span></div>
+    <p style="font-size:13px;">用实习经历拆解HKRR（快乐/知识/共鸣/节奏），证明方法论可迁移到个人创作者。不复刻影视飓风的制作水准，只拆方法论。</p>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-header"><span class="topic-num">5</span><span class="topic-title-text">不善言辞的秃秃怎么做到一条视频十万字的</span></div>
+    <div class="topic-meta"><span>赛道：<strong>知识科普</strong></span><span>平台：<strong>B站 / 抖音</strong></span><span>工时：<strong>4小时</strong></span></div>
+    <p style="font-size:13px;">拆解秃秃的制作流程与文本密度，分析"万字细嗦"背后的内容结构方法。属于"知识科普"赛道的元内容（讲怎么做内容的内容）。</p>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-header"><span class="topic-num">6</span><span class="topic-title-text">你刷到的每条影视解说，背后都有一场版权博弈</span></div>
+    <div class="topic-meta"><span>赛道：<strong>知识科普</strong></span><span>平台：<strong>B站 / 小红书</strong></span><span>工时：<strong>5小时</strong></span></div>
+    <p style="font-size:13px;">从2026年版权新规切入，讲影视二创的法律边界。新传学术背景+法律知识整合，差异化明显。配合"剑网2026"时效性。</p>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-header"><span class="topic-num">7</span><span class="topic-title-text">从武汉台到B站：一个985新传毕业生的内容实验</span></div>
+    <div class="topic-meta"><span>赛道：<strong>影视拆解</strong></span><span>平台：<strong>B站</strong></span><span>工时：<strong>6小时</strong></span></div>
+    <p style="font-size:13px;">个人IP建设向内容。用自己在武汉台、中国青年网的实习素材，讲"传统媒体训练的人怎么做自媒体"。适合在积累一定粉丝后发布。</p>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-header"><span class="topic-num">8</span><span class="topic-title-text">无穷小亮说"科普是聊天不是讲课"，我拆他的三个技巧</span></div>
+    <div class="topic-meta"><span>赛道：<strong>知识科普</strong></span><span>平台：<strong>B站 / 抖音</strong></span><span>工时：<strong>4小时</strong></span></div>
+    <p style="font-size:13px;">拆解无穷小亮的"推心置腹聊天式"科普方法，从播音专业角度分析他的语速、停顿、重音设计。元内容+专业分析。</p>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-header"><span class="topic-num">9</span><span class="topic-title-text">陈鲁豫慢谈为什么不插话：一个播音生的拉片笔记</span></div>
+    <div class="topic-meta"><span>赛道：<strong>影视拆解</strong></span><span>平台：<strong>B站 / 小红书</strong></span><span>工时：<strong>5小时</strong></span></div>
+    <p style="font-size:13px;">用播音专业的"听话"能力拆解鲁豫的沉默技法。不搬运原片，用自己的声音示范+字卡重构。远期方向试水。</p>
+  </div>
+
+  <div class="topic-card">
+    <div class="topic-header"><span class="topic-num">10</span><span class="topic-title-text">用一天时间复刻手工耿的"无用发明"，顺便聊聊传播学</span></div>
+    <div class="topic-meta"><span>赛道：<strong>动手创作</strong></span><span>平台：<strong>小红书 / 抖音</strong></span><span>工时：<strong>8小时</strong></span></div>
+    <p style="font-size:13px;">跨赛道实验内容。手工+传播学知识的混搭，测试"动手创作"作为偶尔跨赛道的可行性。工时较高，不推荐为首发。</p>
+  </div>
+
+  <!-- 工时对比图表 -->
+  <div id="chart-hours" class="chart-box"></div>
+</div>
+
+<!-- ========================================== -->
+<!-- SECTION 6: 商业路径 -->
+<!-- ========================================== -->
+<div class="section" id="s6">
+  <div class="section-label">06 / MONETIZATION</div>
+  <div class="section-title">商业路径与阶段性目标</div>
+  <div class="section-desc">前6个月建立标签，6-12个月开启第一轮变现，12个月后进入稳定商单期。不卖系统课程。</div>
+
+  <!-- 变现时间轴 -->
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-time">1-3个月 · 冷启动期</div>
+      <div class="tl-title">0 → 3000粉 · 专注内容质量</div>
+      <div class="tl-desc">不追求变现。利用抖音青创计划前3条流量激励和B站星计划新手挑战。每周2-3条，测试内容方向。预估月收入：0元。</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-time">3-6个月 · 标签建立期</div>
+      <div class="tl-title">3000 → 1万粉 · 平台激励启动</div>
+      <div class="tl-desc">B站创作激励（月度上限2000元）、小红书付费笔记（100粉起可申请）。开始积累商单案例。预估月收入：200-500元。</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-time">6-12个月 · 商单准入期</div>
+      <div class="tl-title">1万 → 5万粉 · 花火/星图/蒲公英商单</div>
+      <div class="tl-desc">三平台商单门槛全部达标（花火1万粉、星图1万粉、蒲公英1000粉）。影视品牌、AI工具、知识付费类商单匹配度高。预估月收入：1000-5000元。</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-time">12个月+ · 稳定变现期</div>
+      <div class="tl-title">5万粉+ · 品牌定制+知识付费+充电</div>
+      <div class="tl-desc">B站充电合伙人（5万粉起，保底金S+级10万+）、品牌定制内容、知识付费（AI工具实操课/播音技巧课）。预估月收入：5000-20000元。</div>
+    </div>
+  </div>
+
+  <!-- ECharts: 收入预期 -->
+  <div id="chart-revenue" class="chart-box"></div>
+
+  <!-- 风险提示 -->
+  <details>
+    <summary>风险提示与待补素材</summary>
+    <div class="detail-body">
+      <p><strong>版权风险：</strong>影视拆解赛道版权管控持续收紧（2026年AI魔改专项治理、原创度需超50%、剑网2026）。必须走"深度原创解说"路线，不依赖原片画面和音频。</p>
+      <p style="margin-top:8px;"><strong>冷启动周期：</strong>知识科普前期冷启动需3-6个月，需有耐心，不要因前期数据差而放弃。</p>
+      <p style="margin-top:8px;"><strong>工时控制：</strong>每周1-2天的产能约束下，单条工时须控制在4-6小时以内。批产（一次录多条）可进一步提升效率。</p>
+      <p style="margin-top:8px;"><strong>AI标识：</strong>B站要求AI生成内容必须标注（2025年9月起），使用AI辅助画面时须主动勾选标识，未标注将限流。</p>
+      <p style="margin-top:12px;"><strong>待补素材标记：</strong></p>
+      <ul style="padding-left:20px;">
+        <li>⚠️ 三位对标账号的"单条工时"字段均未获取（创作者未公开自述），当前工时为设计推算非实测</li>
+        <li>⚠️ 不善言辞的秃秃在抖音/小红书未找到同名账号，推测仅在B站运营</li>
+        <li>⚠️ 小王Albert小红书粉丝仅1万+，远低于B站/抖音，跨平台差异显著</li>
+        <li>⚠️ 人物访谈赛道未找到2025年后素人单人起号成功的可靠案例（杨一面对面起号周期约1年）</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+</div><!-- end container -->
+
+<!-- ===== FOOTER ===== -->
+<div class="footer">
+  <p>数据来源：百度百科 / 飞瓜数据 / MCNDATA / B站UP主日报 / 小红书薯管家 / 抖音创作者大会 / 中国新闻周刊 / 36氪 / 澎湃新闻 / 人民日报 / 21经济网</p>
+  <p>所有粉丝数据附统计日期与来源，未获取数据标注 ⚠️暂未获取，分析判断标注为定性判断</p>
+  <p>报告日期：2026年11月10日 · 单人自媒体起号方向定位与选题策划</p>
+</div>
+
+<!-- ===== ECHARTS ===== -->
+<script>
+// 配色
+const ELECTRIC = '#0066FF';
+const MILK = '#F5F3EF';
+const INK = '#1A1A1A';
+const GREEN = '#2E7D32';
+const AMBER = '#F57F17';
+const PURPLE = '#7B1FA2';
+const RED = '#E53935';
+const GRAY3 = '#9E9E9E';
+
+// 滚动导航
+function scrollTo_(sel) {
+  document.querySelector(sel)?.scrollIntoView({ behavior: 'smooth' });
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// 平台起号速度对比
+const chartPlatform = echarts.init(document.getElementById('chart-platform'));
+chartPlatform.setOption({
+  title: { text: '四赛道 × 三平台起号速度对比', left: 'center', top: 8, textStyle: { fontSize: 15, fontWeight: 700, color: INK } },
+  tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+  legend: { bottom: 0, textStyle: { fontSize: 12 } },
+  grid: { left: 80, right: 20, top: 50, bottom: 40 },
+  xAxis: { type: 'category', data: ['影视拆解', '知识科普', '动手创作', '人物访谈'], axisLabel: { fontSize: 13, fontWeight: 600 } },
+  yAxis: { type: 'value', name: '起号速度评分', max: 100, axisLabel: { fontSize: 11 } },
+  series: [
+    { name: '抖音', type: 'bar', data: [90, 60, 70, 50], itemStyle: { color: '#FE2C55' }, barGap: '10%' },
+    { name: 'B站', type: 'bar', data: [65, 85, 45, 40], itemStyle: { color: '#00A1D6' } },
+    { name: '小红书', type: 'bar', data: [55, 65, 80, 35], itemStyle: { color: '#FF2442' } }
+  ]
+});
+
+// 适配度雷达图
+const chartRadar = echarts.init(document.getElementById('chart-radar'));
+chartRadar.setOption({
+  title: { text: '四赛道适配度雷达', left: 'center', top: 8, textStyle: { fontSize: 15, fontWeight: 700, color: INK } },
+  tooltip: {},
+  legend: { bottom: 0, data: ['影视拆解', '知识科普', '动手创作', '人物访谈'], textStyle: { fontSize: 12 } },
+  radar: {
+    indicator: [
+      { name: '专业技能匹配', max: 100 },
+      { name: '独占素材可用性', max: 100 },
+      { name: '产能可行性', max: 100 },
+      { name: '起号速度', max: 100 },
+      { name: '商业变现前景', max: 100 },
+      { name: '版权安全性', max: 100 }
+    ],
+    center: ['50%', '52%'],
+    radius: '60%'
+  },
+  series: [{
+    type: 'radar',
+    data: [
+      { value: [85, 90, 70, 85, 65, 50], name: '影视拆解', lineStyle: { color: ELECTRIC, width: 2 }, areaStyle: { color: 'rgba(0,102,255,0.15)' }, itemStyle: { color: ELECTRIC } },
+      { value: [80, 60, 85, 70, 75, 90], name: '知识科普', lineStyle: { color: GREEN, width: 2 }, areaStyle: { color: 'rgba(46,125,50,0.15)' }, itemStyle: { color: GREEN } },
+      { value: [30, 20, 60, 65, 80, 85], name: '动手创作', lineStyle: { color: AMBER, width: 2 }, areaStyle: { color: 'rgba(245,127,23,0.1)' }, itemStyle: { color: AMBER } },
+      { value: [60, 30, 40, 30, 45, 85], name: '人物访谈', lineStyle: { color: PURPLE, width: 2 }, areaStyle: { color: 'rgba(123,31,162,0.1)' }, itemStyle: { color: PURPLE } }
+    ]
+  }]
+});
+
+// 对标账号涨粉对比
+const chartBenchmark = echarts.init(document.getElementById('chart-benchmark'));
+chartBenchmark.setOption({
+  title: { text: '三个对标账号涨粉路径对比', left: 'center', top: 8, textStyle: { fontSize: 15, fontWeight: 700, color: INK } },
+  tooltip: { trigger: 'axis' },
+  legend: { bottom: 0, textStyle: { fontSize: 12 } },
+  grid: { left: 70, right: 30, top: 50, bottom: 40 },
+  xAxis: { type: 'category', data: ['起号第1月', '第3月', '第6月', '第12月'], axisLabel: { fontSize: 12 } },
+  yAxis: { type: 'value', name: '粉丝数（万）', axisLabel: { fontSize: 11, formatter: v => v >= 1000 ? (v/10000).toFixed(0)+'万' : v+'万' } },
+  series: [
+    {
+      name: '心中之城（影视拆解）', type: 'line', smooth: true,
+      data: [200, 1300, 1800, 2336],
+      lineStyle: { color: ELECTRIC, width: 3 }, itemStyle: { color: ELECTRIC },
+      areaStyle: { color: new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(0,102,255,0.2)'},{offset:1,color:'rgba(0,102,255,0)'}]) }
+    },
+    {
+      name: '比特新语（知识科普）', type: 'line', smooth: true,
+      data: [65, 78, null, null],
+      lineStyle: { color: GREEN, width: 3 }, itemStyle: { color: GREEN },
+      areaStyle: { color: new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(46,125,50,0.2)'},{offset:1,color:'rgba(46,125,50,0)'}]) }
+    },
+    {
+      name: '杨一面对面（人物访谈）', type: 'line', smooth: true,
+      data: [10, 30, 80, 160],
+      lineStyle: { color: PURPLE, width: 3 }, itemStyle: { color: PURPLE },
+      areaStyle: { color: new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(123,31,162,0.15)'},{offset:1,color:'rgba(123,31,162,0)'}]) }
+    }
+  ]
+});
+
+// 工时对比
+const chartHours = echarts.init(document.getElementById('chart-hours'));
+chartHours.setOption({
+  title: { text: '10个选题预估工时（小时）', left: 'center', top: 8, textStyle: { fontSize: 15, fontWeight: 700, color: INK } },
+  tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+  grid: { left: 240, right: 30, top: 40, bottom: 20 },
+  xAxis: { type: 'value', max: 10, axisLabel: { fontSize: 11 } },
+  yAxis: { type: 'category', data: [
+    '10. 复刻手工耿+传播学',
+    '7. 从武汉台到B站',
+    '3. 沙丘3声音拆解 ⭐',
+    '1. CCTV6影评拆解 ⭐',
+    '6. 版权博弈科普',
+    '4. HKRR方法论拆解',
+    '9. 鲁豫沉默拉片',
+    '2. 播音三个习惯 ⭐',
+    '5. 秃秃十万字拆解',
+    '8. 小亮三技巧拆解'
+  ], axisLabel: { fontSize: 12, fontWeight: 500 } },
+  series: [{
+    type: 'bar',
+    data: [
+      { value: 8, itemStyle: { color: GRAY3 } },
+      { value: 6, itemStyle: { color: GRAY3 } },
+      { value: 6, itemStyle: { color: GREEN } },
+      { value: 5, itemStyle: { color: GREEN } },
+      { value: 5, itemStyle: { color: GRAY3 } },
+      { value: 5, itemStyle: { color: GRAY3 } },
+      { value: 5, itemStyle: { color: GRAY3 } },
+      { value: 4, itemStyle: { color: GREEN } },
+      { value: 4, itemStyle: { color: GRAY3 } },
+      { value: 4, itemStyle: { color: GRAY3 } }
+    ],
+    label: { show: true, position: 'right', fontSize: 13, fontWeight: 700, formatter: '{c}h' },
+    barWidth: 18
+  }]
+});
+
+// 收入预期
+const chartRevenue = echarts.init(document.getElementById('chart-revenue'));
+chartRevenue.setOption({
+  title: { text: '预估月收入区间（元）', left: 'center', top: 8, textStyle: { fontSize: 15, fontWeight: 700, color: INK } },
+  tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+  legend: { bottom: 0, textStyle: { fontSize: 12 } },
+  grid: { left: 100, right: 30, top: 50, bottom: 40 },
+  xAxis: { type: 'category', data: ['1-3月', '3-6月', '6-12月', '12月+'], axisLabel: { fontSize: 13, fontWeight: 600 } },
+  yAxis: { type: 'value', name: '月收入（元）', axisLabel: { fontSize: 11 } },
+  series: [
+    { name: '最低', type: 'bar', stack: 'revenue', data: [0, 200, 1000, 5000], itemStyle: { color: 'rgba(0,102,255,0.3)' } },
+    { name: '最高', type: 'bar', stack: 'revenue', data: [0, 300, 4000, 15000], itemStyle: { color: ELECTRIC } }
+  ]
+});
+
+// 响应式
+window.addEventListener('resize', () => {
+  chartPlatform.resize();
+  chartRadar.resize();
+  chartBenchmark.resize();
+  chartHours.resize();
+  chartRevenue.resize();
+});
+
+// 导航高亮
+const sections = ['s1','s2','s3','s4','s5','s6'];
+const navBtns = document.querySelectorAll('.nav-btn');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top <= 120) current = id;
+  });
+  navBtns.forEach((btn, i) => {
+    btn.classList.toggle('active', sections[i] === current);
+  });
+});
+</script>
+
+</body>
+</html>

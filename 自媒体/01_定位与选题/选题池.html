@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小优 · 选题池</title>
+<script src="https://echarts.apache.org/en/js/vendors/echarts/dist/echarts.min.js"></script>
+<style>
+:root {
+  --milk: #F5F3EF;
+  --ink: #1A1A1A;
+  --electric: #0066FF;
+  --electric-light: #E8F0FE;
+  --electric-dark: #0047B3;
+  --gray-1: #2D2D2D;
+  --gray-2: #6B6B6B;
+  --gray-3: #9E9E9E;
+  --gray-4: #D4D4D4;
+  --gray-5: #EEEEEE;
+  --green: #2E7D32;
+  --amber: #F57F17;
+  --red: #E53935;
+  --purple: #7B1FA2;
+  --card-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--milk);
+  color: var(--ink);
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+.container { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
+
+/* Hero */
+.hero {
+  background: var(--ink);
+  color: var(--milk);
+  padding: 48px 0 36px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  margin: -24px -20px 32px;
+  padding-left: 20px; padding-right: 20px;
+}
+.hero::before {
+  content: '';
+  position: absolute; top:0; left:0; right:0; bottom:0;
+  background: repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(0,102,255,0.06) 59px, rgba(0,102,255,0.06) 60px);
+}
+.hero-inner { position: relative; z-index:1; }
+.hero h1 { font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-bottom: 8px; }
+.hero h1 .accent { color: var(--electric); }
+.hero .sub { font-size: 13px; color: var(--gray-3); }
+
+/* Stats */
+.stat-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 28px; }
+.stat {
+  background: #fff; border: 1px solid var(--gray-5); border-radius: 12px;
+  padding: 18px; text-align: center; box-shadow: var(--card-shadow); position: relative; overflow: hidden;
+}
+.stat::after { content:''; position:absolute; top:0; left:0; right:0; height: 3px; }
+.stat:nth-child(1)::after { background: var(--electric); }
+.stat:nth-child(2)::after { background: var(--green); }
+.stat:nth-child(3)::after { background: var(--amber); }
+.stat:nth-child(4)::after { background: var(--purple); }
+.stat .big { font-size: 28px; font-weight: 800; line-height: 1.2; }
+.stat:nth-child(1) .big { color: var(--electric); }
+.stat:nth-child(2) .big { color: var(--green); }
+.stat:nth-child(3) .big { color: var(--amber); }
+.stat:nth-child(4) .big { color: var(--purple); }
+.stat .lbl { font-size: 11px; color: var(--gray-2); margin-top: 4px; font-weight: 600; }
+
+/* Section */
+.sec { margin-bottom: 36px; }
+.sec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.sec-icon { width: 28px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; color: #fff; }
+.sec-title { font-size: 18px; font-weight: 700; }
+
+/* Chart */
+.chart-wrap { background: #fff; border: 1px solid var(--gray-5); border-radius: 12px; padding: 16px; margin-bottom: 24px; box-shadow: var(--card-shadow); }
+.chart-box { width: 100%; height: 240px; }
+
+/* Tabs */
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.tab {
+  padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 600;
+  cursor: pointer; border: 1px solid var(--gray-4); background: transparent;
+  color: var(--gray-2); transition: all .2s;
+}
+.tab:hover { border-color: var(--electric); color: var(--electric); }
+.tab.active { background: var(--electric); border-color: var(--electric); color: #fff; }
+
+/* Cards */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+.card {
+  background: #fff; border: 1px solid var(--gray-5); border-radius: 12px;
+  padding: 20px; position: relative; box-shadow: var(--card-shadow);
+  transition: transform .2s, box-shadow .2s;
+}
+.card:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.12); }
+.card.rec { border-color: var(--green); border-width: 2px; }
+.card.rec::before {
+  content:''; position:absolute; top:0; left:0; right:0; height: 3px;
+  background: linear-gradient(90deg, var(--green), #43A047); border-radius: 12px 12px 0 0;
+}
+.card .c-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.card .c-num {
+  font-size: 11px; font-weight: 700; color: var(--gray-3); min-width: 24px; height: 24px;
+  display: flex; align-items: center; justify-content: center; border-radius: 6px;
+  background: var(--gray-5); border: 1px solid var(--gray-4); flex-shrink: 0; margin-top: 1px;
+}
+.card.rec .c-num { background: rgba(46,125,50,0.1); border-color: rgba(46,125,50,0.3); color: var(--green); }
+.card .c-title { font-size: 14px; font-weight: 700; line-height: 1.5; }
+.card .c-pillar {
+  position: absolute; top: 16px; right: 16px; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px;
+}
+.c-pillar.A { background: rgba(0,102,255,0.1); color: var(--electric); }
+.c-pillar.B { background: rgba(46,125,50,0.1); color: var(--green); }
+.card .c-question { font-size: 12px; color: var(--electric-dark); margin-bottom: 6px; padding-left: 34px; font-weight: 500; }
+.card .c-gap { font-size: 12px; color: var(--gray-2); padding-left: 34px; line-height: 1.6; }
+
+/* Expandable */
+.card .c-detail { margin-top: 12px; padding-left: 34px; }
+.c-toggle { font-size: 11px; color: var(--electric); cursor: pointer; border: none; background: none; padding: 0; font-weight: 600; }
+.c-toggle:hover { text-decoration: underline; }
+.c-expand {
+  display: none; margin-top: 8px; padding: 14px;
+  background: var(--milk); border: 1px solid var(--gray-5); border-radius: 8px;
+}
+.c-expand.show { display: block; }
+.c-expand h5 { font-size: 11px; font-weight: 700; color: var(--green); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .5px; }
+.c-expand p { font-size: 12px; line-height: 1.7; color: var(--gray-1); margin-bottom: 8px; }
+
+/* Status */
+.status { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-left: 4px; vertical-align: middle; }
+.s-ready { background: rgba(46,125,50,0.1); color: var(--green); border: 1px solid rgba(46,125,50,0.2); }
+.s-check { background: rgba(245,127,23,0.1); color: var(--amber); border: 1px solid rgba(245,127,23,0.2); }
+.s-done { background: rgba(158,158,158,0.1); color: var(--gray-3); border: 1px solid rgba(158,158,158,0.2); }
+.rec-badge { display: inline-block; font-size: 9px; font-weight: 700; background: var(--green); color: #fff; padding: 1px 6px; border-radius: 3px; margin-left: 4px; vertical-align: middle; }
+
+/* Footer */
+.footer { text-align: center; padding: 28px 0; border-top: 1px solid var(--gray-4); margin-top: 32px; }
+.footer p { font-size: 11px; color: var(--gray-3); line-height: 2; }
+.footer a { color: var(--electric); text-decoration: none; }
+
+.hidden { display: none !important; }
+@media(max-width:700px) { .stat-row { grid-template-columns: 1fr 1fr; } .card-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body><nav class="pack-original-nav"><a href="../00_%E5%AF%BC%E8%88%AA/%E6%89%93%E5%BC%80%E6%9C%AC%E8%8A%82%E6%88%90%E6%9E%9C.html">← 本节成果目录</a><span>GenJi × 千问 · 课程生成案例</span></nav>
+<div class="container">
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-inner">
+    <h1>小优 · <span class="accent">选题池</span></h1>
+    <p class="sub">影视拆解 × 知识科普 双轨 | 每周1-2天 · 单人原声 · B站首发</p>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stat-row">
+  <div class="stat"><div class="big">10</div><div class="lbl">已入库选题</div></div>
+  <div class="stat"><div class="big">6</div><div class="lbl">待选池</div></div>
+  <div class="stat"><div class="big">3</div><div class="lbl">本周推荐</div></div>
+  <div class="stat"><div class="big">0</div><div class="lbl">已排期</div></div>
+</div>
+
+<!-- Chart -->
+<div class="chart-wrap">
+  <div id="chart-pillar" class="chart-box"></div>
+</div>
+
+<!-- 本周推荐 -->
+<div class="sec" id="sec-rec">
+  <div class="sec-head">
+    <div class="sec-icon" style="background:var(--green)">&#9733;</div>
+    <div class="sec-title">本周推荐（首发三条）</div>
+  </div>
+  <div class="card-grid" id="rec-cards">
+
+    <div class="card rec">
+      <span class="c-pillar A">A</span>
+      <div class="c-head"><div class="c-num">1</div><div class="c-title">我在CCTV6写了一篇影评，现在拆给你看 <span class="rec-badge">首发</span></div></div>
+      <div class="c-question">观众好奇：央视实习写什么影评？怎么写的？</div>
+      <div class="c-gap">缺口：市面影视解说百万计，但能拿出央视栏目组真实影评稿件来拆解的几乎没有。独占素材=央视影评文档+实习工牌。</div>
+      <div class="c-detail">
+        <button class="c-toggle" onclick="this.nextElementSibling.classList.toggle('show')">展开详情 ▾</button>
+        <div class="c-expand">
+          <h5>我的切口</h5>
+          <p>展示原始稿件和修改后版本，拆解"不剧透怎么写推荐语"的方法论。结尾建立IP人设："写影评和做视频是一件事"。</p>
+          <h5>材料</h5>
+          <p>《佳片有约》实习成果文档（9篇影评）+ 工作笔记 + 本人播音原声朗读（自创文字）</p>
+          <h5>合规提示</h5>
+          <p>身份用"曾在CCTV6实习"；不透露内部审片标准、前同事信息；声音示范用自己原创文字</p>
+          <h5>工时</h5>
+          <p>5小时（写稿2h + 录音1h + 剪辑1.5h + 封面0.5h）| B站5-7min / 抖音2-3min</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card rec">
+      <span class="c-pillar B">B</span>
+      <div class="c-head"><div class="c-num">2</div><div class="c-title">为什么你说话听起来不专业：播音生的三个日常习惯 <span class="rec-badge">首发</span></div></div>
+      <div class="c-question">观众好奇：怎么说话更好听更专业？</div>
+      <div class="c-gap">缺口：播音教学类竞争激烈，但从"日常习惯"切入、用专业vs日常的听觉对比做钩子的几乎没有。</div>
+      <div class="c-detail">
+        <button class="c-toggle" onclick="this.nextElementSibling.classList.toggle('show')">展开详情 ▾</button>
+        <div class="c-expand">
+          <h5>我的切口</h5>
+          <p>三个习惯：气息控制（腹式vs胸式）、语调起伏（新闻联播为什么不催眠）、停顿节奏（陈鲁豫的沉默为什么有力量）。结尾金句："播音不是拿腔拿调，是让别人愿意听你说完"。</p>
+          <h5>材料</h5>
+          <p>播音训练笔记 + 本人两种语感对比录音 + 中国青年网出镜素材 + 陈鲁豫慢谈公开引用</p>
+          <h5>合规提示</h5>
+          <p>不使用未授权原声做对比；陈鲁豫引用控制在合理引用范围</p>
+          <h5>工时</h5>
+          <p>4小时（写稿1.5h + 录音1h + 剪辑1h + 封面0.5h）| B站4-6min / 小红书图文+短视频</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card rec">
+      <span class="c-pillar A">A</span>
+      <div class="c-head"><div class="c-num">3</div><div class="c-title">《沙丘3》预告里，汉斯·季默让提莫西·查拉梅亲自唱了 <span class="rec-badge">首发</span></div></div>
+      <div class="c-question">观众好奇：预告片的声音藏着什么设计？</div>
+      <div class="c-gap">缺口：中文圈讨论集中在光头造型和预售，无人从声音设计角度切入。播音基础+影视拆解=独有视角。</div>
+      <div class="c-detail">
+        <button class="c-toggle" onclick="this.nextElementSibling.classList.toggle('show')">展开详情 ▾</button>
+        <div class="c-expand">
+          <h5>我的切口</h5>
+          <p>三支预告的台词语气变化（求教→认罪→自我判决）+ 维伦纽瓦"第三部是惊悚片"的声音解读 + 播音专业示范：同一句台词三种语气。</p>
+          <h5>材料</h5>
+          <p>三支预告片公开报道 + 导演/作曲家采访引语 + 本人原创文字朗读示范</p>
+          <h5>合规提示</h5>
+          <p>不使用原片画面和音频；声音示范用自创文字；史铁生朗读音频有版权风险（保护期至2060年），不使用</p>
+          <h5>工时</h5>
+          <p>6小时（资料1h + 写稿2h + 录音1h + 剪辑1.5h + 封面0.5h）| B站5-8min / 三平台分发</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 全部选题 -->
+<div class="sec" id="sec-pool">
+  <div class="sec-head">
+    <div class="sec-icon" style="background:var(--electric)">&#9776;</div>
+    <div class="sec-title">全部选题</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-filter="all" onclick="filterCards(this)">全部 <span id="cnt-all">10</span></div>
+    <div class="tab" data-filter="ready" onclick="filterCards(this)">可准备 <span id="cnt-ready">9</span></div>
+    <div class="tab" data-filter="check" onclick="filterCards(this)">待核实 <span id="cnt-check">1</span></div>
+    <div class="tab" data-filter="done" onclick="filterCards(this)">已做 <span id="cnt-done">0</span></div>
+  </div>
+
+  <div class="card-grid" id="pool-cards">
+
+    <div class="card" data-status="ready">
+      <span class="c-pillar A">A</span>
+      <div class="c-head"><div class="c-num">01</div><div class="c-title">我在CCTV6写了一篇影评，现在拆给你看 <span class="status s-ready">可准备</span></div></div>
+      <div class="c-question">央视实习写什么影评？怎么写的？</div>
+      <div class="c-gap">独占素材：央视栏目组真实影评稿件，市面无人做过</div>
+      <div class="c-detail"><button class="c-toggle" onclick="this.nextElementSibling.classList.toggle('show')">展开 ▾</button><div class="c-expand"><p>B站5-7min | 播音原声+实习稿件 | 工时5h</p><p>材料：9篇影评文档+工作笔记+原声朗读</p><p>合规：不透露内部标准、前同事信息</p></div></div>
+    </div>
+
+    <div class="card" data-status="ready">
+      <span class="c-pillar B">B</span>
+      <div class="c-head"><div class="c-num">02</div><div class="c-title">为什么你说话听起来不专业：播音生的三个日常习惯 <span class="status s-ready">可准备</span></div></div>
+      <div class="c-question">怎么说话更好听更专业？</div>
+      <div class="c-gap">常青搜索话题，"日常习惯"切入口差异化明显</div>
+      <div class="c-detail"><button class="c-toggle" onclick="this.nextElementSibling.classList.toggle('show')">展开 ▾</button><div class="c-expand"><p>B站4-6min | 三种语感对比+原声 | 工时4h</p><p>材料：播音笔记+两种语感录音+出镜素材</p><p>合规：不用未授权原声</p></div></div>
+    </div>
+
+    <div class="card" data-status="ready">
+      <span class="c-pillar A">A</span>
+      <div class="c-head"><div class="c-num">03</div><div class="c-title">《沙丘3》预告里，汉斯·季默让提莫西·查拉梅亲自唱了 <span class="status s-ready">可准备</span></div></div>
+      <div class="c-question">预告片的声音藏着什么设计？</div>
+      <div class="c-gap">中文圈无人从声音设计角度切入，播音基础=独有视角</div>
+      <div class="c-detail"><button class="c-toggle" onclick="this.nextElementSibling.classList.toggle('show')">展开 ▾</button><div class="c-expand"><p>B站5-8min | 预告分析+声音示范 | 工时6h</p><p>材料：三支预告公开报道+导演采访+原声示范</p><p>合规：不用原片画面音频，声音示范用自创文字</p></div></div>
+    </div>
+
+    <div class="card" data-status="ready">
+      <span class="c-pillar B">B</span>
+      <div class="c-head"><div class="c-num">04</div><div class="c-title">影视飓风的HKRR方法论，我用一个实习生视角拆一遍 <span class="status s-ready">可准备</span></div></div>
+      <div class="c-question">大UP的方法论普通人能用吗？</div>
+      <div class="c-gap">HKRR方法论讨论多但实操拆解少，实习生视角=差异化</div>
+      <div class="c-detail"><button class="c-toggle" onclick="this.nextElementSibling.classList.toggle('show')">展开 ▾</button><div class="c-expand"><p>B站8-10min | 方法论拆解+实践验证 | 工时5h</p><p>材料：影视飓风公开分享内容+个人实践案例</p><p>合规：不复刻制作水准，只拆方法论</p></div></div>
+    </div>
+
+    <div class="card" data-status="ready">
+      <span class="c-pillar B">B</span>
+      <div class="c-head"><div class="c-num">05</div><div class="c-title">不善言辞的秃秃怎么做到一条视频十万字的 <span class="status s-ready">可准备</span></div></div>
+      <div class="c-question">万字拉片背后的内容结构方法是什么？</div>
+      <div class="c-gap">元内容（讲怎么做内容的内容），市面几乎没有拆解拉片方法论的</div>
+      <div class="c-detail"><button class="c-toggle" onclick="this.nextElementSibling.classList.toggle('show')">展开 ▾</button><div class="c-expand"><p>B站/抖音6-8min | 方法论分析 | 工时4h</p><p>材料：秃秃公开视频+文本分析</p><p>合规：不复用未授权作品，只分析公开内容</p></div></div>
+    </div>
+
+    <div class="card" data-status="ready">
+      <span class="c-pillar B">B</span>
+      <div class="c-head"><div class="c-num">06</div><div class="c-title">你刷到的每条影视解说，背后都有一场版权博弈 <span class="status s-ready">可准备</span></div></div>
+      <div class="c-question">影视解说的法律边界在哪？</div>
+      <div class="c-gap">配合"剑网2026"时效性，新传学术背景+法律知识整合</div>
+      <div class="c-detail"><button class="c-toggle" onclick="this.nextElementSibling.classList.toggle('show')">展开 ▾</button><div class="c-expand"><p>B站/小红书8min | 法律科普+案例分析 | 工时5h</p><p>材料：2026版权新规+公开判例+平台公告</p><p>合规：只做科普不做法律建议</p></div></div>
+    </div>
+
+    <div class="card" data-status="check">
+      <span class="c-pillar A">A</span>
+      <div class="c-head"><div class="c-num">07</div><div class="c-title">从武汉台到B站：一个985新传毕业生的内容实验 <span class="status s-check">待核实</span></div></div>
+      <div class="c-question">传统媒体训练的人怎么做自媒体？</div>
+      <div class="c-gap">个人IP建设向内容，适合积累一定粉丝后发布</div>
+      <div class="c-detail"><button class="c-toggle" onclick="this.nextElementSibling.classList.toggle('show')">展开 ▾</button><div class="c-expand"><p>B站10min | 个人叙事+实习素材 | 工时6h</p><p>待核实：武汉台/中国青年网素材的公开使用权限</p><p>合规：不出现前同事信息、不透露内部内容</p></div></div>
+    </div>
+
+    <div class="card" data-status="ready">
+      <span class="c-pillar B">B</span>
+      <div class="c-head"><div class="c-num">08</div><div class="c-title">无穷小亮说"科普是聊天不是讲课"，我拆他的三个技巧 <span class="status s-ready">可准备</span></div></div>
+      <div class="c-question">专业人怎么做通俗科普？</div>
+      <div class="c-gap">无穷小亮粉丝5000万+但无人从播音角度拆他的表达方法</div>
+      <div class="c-detail"><button class="c-toggle" onclick="this.nextElementSibling.classList.toggle('show')">展开 ▾</button><div class="c-expand"><p>B站/抖音6-8min | 语速停顿重音分析 | 工时4h</p><p>材料：无穷小亮公开视频+播音专业分析框架</p><p>合规：只分析公开内容，不评价个人</p></div></div>
+    </div>
+
+    <div class="card" data-status="ready">
+      <span class="c-pillar A">A</span>
+      <div class="c-head"><div class="c-num">09</div><div class="c-title">陈鲁豫慢谈为什么不插话：一个播音生的拉片笔记 <span class="status s-ready">可准备</span></div></div>
+      <div class="c-question">访谈里的沉默为什么有力量？</div>
+      <div class="c-gap">播音专业的"听话"能力拆解访谈技法，市面无此类内容</div>
+      <div class="c-detail"><button class="c-toggle" onclick="this.nextElementSibling.classList.toggle('show')">展开 ▾</button><div class="c-expand"><p>B站/小红书8min | 沉默技法拆解+声音示范 | 工时5h</p><p>材料：陈鲁豫慢谈公开引用+字卡+原声示范</p><p>合规：不搬运原片，用自己声音示范+字卡重构</p></div></div>
+    </div>
+
+    <div class="card" data-status="ready">
+      <span class="c-pillar A">A</span>
+      <div class="c-head"><div class="c-num">10</div><div class="c-title">用一天时间复刻手工耿的"无用发明"，顺便聊聊传播学 <span class="status s-ready">可准备</span></div></div>
+      <div class="c-question">手工创作背后的传播逻辑是什么？</div>
+      <div class="c-gap">跨赛道实验内容，手工+传播学混搭，测试跨赛道可行性</div>
+      <div class="c-detail"><button class="c-toggle" onclick="this.nextElementSibling.classList.toggle('show')">展开 ▾</button><div class="c-expand"><p>小红书/抖音8-10min | 手工过程+传播学解读 | 工时8h</p><p>材料：手工材料+传播学知识框架</p><p>合规：不克隆手工耿具体作品设计，做自己的版本</p></div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 待选池线索 -->
+<div class="sec" id="sec-pending">
+  <div class="sec-head">
+    <div class="sec-icon" style="background:var(--amber)">&#9998;</div>
+    <div class="sec-title">待选池线索（每日收集）</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-filter="all" onclick="filterCards(this)">全部 <span id="pcnt-all">6</span></div>
+    <div class="tab" data-filter="check" onclick="filterCards(this)">待核实 <span id="pcnt-check">5</span></div>
+    <div class="tab" data-filter="ready" onclick="filterCards(this)">可准备 <span id="pcnt-ready">1</span></div>
+    <div class="tab" data-filter="done" onclick="filterCards(this)">已做 <span id="pcnt-done">0</span></div>
+  </div>
+
+  <div class="card-grid" id="pending-cards">
+
+    <div class="card" data-status="check">
+      <span class="c-pillar A">A</span>
+      <div class="c-head"><div class="c-num">P1</div><div class="c-title">"斯皮尔伯格镜头"为什么总能抓住你：一个播音生的镜头语言拆解 <span class="status s-check">待核实</span></div></div>
+      <div class="c-question">观众问题：短视频里频繁出现的"斯皮尔伯格镜头"到底是什么？为什么总能抓住注意力？</div>
+      <div class="c-gap">观看理由（定性判断）：热梗自带搜索量，观众想知道"为什么管用"。缺口：现有讨论停在模仿层面，没人拆场面调度原理。</div>
+      <div class="c-detail"><button class="c-toggle" onclick="this.nextElementSibling.classList.toggle('show')">展开 ▾</button><div class="c-expand">
+        <h5>我的切口</h5><p>从播音与影视科班训练出发，拆解移动摄影+遮挡突现+气口节奏，用影视截图对比短视频模仿，讲清"为什么管用"和"普通人怎么借鉴"。</p>
+        <h5>材料</h5><p>短视频平台刷屏案例截图、斯皮尔伯格电影公开镜头片段、百度百科词条、观众讨论截图。</p>
+        <h5>待核实</h5><p>短视频平台具体刷屏数据（播放量/话题量）、最早走红的具体视频。</p>
+        <h5>来源</h5><p>百度百科"斯皮尔伯格镜头"词条（2026年持续更新）、短视频平台公开讨论 | 收录 2026-11-13</p>
+      </div></div>
+    </div>
+
+    <div class="card" data-status="ready">
+      <span class="c-pillar A">A</span>
+      <div class="c-head"><div class="c-num">P2</div><div class="c-title">《小城良方》让你沉浸的不是剧情，是声音：热播剧声音设计拆解 <span class="status s-ready">可准备</span></div></div>
+      <div class="c-question">观众问题：《小城良方》的东北小城为什么看着特别真实？声音做了什么？</div>
+      <div class="c-gap">观看理由：热播剧在榜，观众有即时讨论需求。缺口：报道集中在剧情与表演，声音设计角度少有人拆（定性判断）。</div>
+      <div class="c-detail"><button class="c-toggle" onclick="this.nextElementSibling.classList.toggle('show')">展开 ▾</button><div class="c-expand">
+        <h5>我的切口</h5><p>以声音指导涂灏专访为切入，用剧中截图拆解"环境声如何建立一座城"，落到"我拉片时听到的三个你可能忽略的声音细节"。</p>
+        <h5>材料</h5><p>中新网涂灏专访（2026-11-02）、剧集公开播出画面截图、骨朵热度榜数据（TOP10在榜）。</p>
+        <h5>待核实</h5><p>剧集当前播出进度与热度数据、专访中具体技术细节准确性。</p>
+        <h5>来源</h5><p>中国新闻网专访（2026-11-02）、骨朵榜单（2026-11-06） | 收录 2026-11-13</p>
+      </div></div>
+    </div>
+
+    <div class="card" data-status="check">
+      <span class="c-pillar B">B</span>
+      <div class="c-head"><div class="c-num">P3</div><div class="c-title">AI克隆了你的声音，法律管不管：配音演员集体维权之后 <span class="status s-check">待核实</span></div></div>
+      <div class="c-question">观众问题：AI仿声到底触犯了哪些法律红线？普通人声音也会被克隆吗？</div>
+      <div class="c-gap">观看理由：维权事件有公开报道背书，与每个人相关。缺口：报道多讲事件经过，少有人从播音专业视角拆"声音权益"边界（定性判断）。</div>
+      <div class="c-detail"><button class="c-toggle" onclick="this.nextElementSibling.classList.toggle('show')">展开 ▾</button><div class="c-expand">
+        <h5>我的切口</h5><p>梳理2026年配音演员集体维权事件，与已入库#6（影视解说版权）形成"声音+画面"姊妹篇，落到"我的播音原声被AI克隆该怎么办"。</p>
+        <h5>材料</h5><p>配音演员维权声明（公开社交媒体）、央视《新闻1+1》公开报道、最高法涉AI纠纷意见（2026-09）、云南AI短剧侵权判例（赔偿2万元）。</p>
+        <h5>待核实</h5><p>维权事件各阶段时间线、各声明原文、最新司法进展。</p>
+        <h5>来源</h5><p>百度百科"2026年配音演员维权事件"词条、央视《新闻1+1》、云南司法行政网判例（2026-11-03） | 收录 2026-11-13</p>
+      </div></div>
+    </div>
+
+    <div class="card" data-status="check">
+      <span class="c-pillar A">A</span>
+      <div class="c-head"><div class="c-num">P4</div><div class="c-title">李沧东新片《可能的爱》：我拉片时发现的三个镜头细节 <span class="status s-check">待核实</span></div></div>
+      <div class="c-question">观众问题：豆瓣8.7分、威尼斯银狮奖，这部片的镜头语言到底好在哪？</div>
+      <div class="c-gap">观看理由：高分+获奖+刚上线，拉片需求集中。缺口：影评多谈主题与表演，镜头调度细节拆解少（定性判断）。</div>
+      <div class="c-detail"><button class="c-toggle" onclick="this.nextElementSibling.classList.toggle('show')">展开 ▾</button><div class="c-expand">
+        <h5>我的切口</h5><p>拆李沧东如何呈现"失去社会身份后的亲密关系崩塌"：海边偷拍镜头的窥视感、纪录片嵌套的媒介自反、声音中"沉默"的运用。</p>
+        <h5>材料</h5><p>Netflix公开播出画面（需确认可用性）、豆瓣影评与讨论（开分8.7）、威尼斯获奖报道、导演公开访谈（如有）。</p>
+        <h5>待核实</h5><p>完整片源是否可用于截图、导演访谈公开资料、影评提到的镜头细节是否准确。</p>
+        <h5>来源</h5><p>豆瓣电影（开分8.7）、Netflix上线（2026-11-06）、威尼斯银狮评审团大奖（2026-09） | 收录 2026-11-13</p>
+      </div></div>
+    </div>
+
+    <div class="card" data-status="check">
+      <span class="c-pillar A">A</span>
+      <div class="c-head"><div class="c-num">P5</div><div class="c-title">张艺谋说"谁还进电影院"——影院的声音为什么在手机上传不出来 <span class="status s-check">待核实</span></div></div>
+      <div class="c-question">观众问题：AI短剧免费看，为什么还要花钱进电影院？</div>
+      <div class="c-gap">观看理由：名导公开发言+全民议题，天然有讨论度。缺口：争论停在"值不值票价"，没人用声音技术差异给出可感知的答案（定性判断）。</div>
+      <div class="c-detail"><button class="c-toggle" onclick="this.nextElementSibling.classList.toggle('show')">展开 ▾</button><div class="c-expand">
+        <h5>我的切口</h5><p>手机播放同一片段对比影院声场，拆"沉浸感"靠什么声音技术实现，落到"我做过片子、调过声音，同一份素材在影院喇叭和手机外放上是两种东西"。</p>
+        <h5>材料</h5><p>张艺谋金鸡奖论坛发言公开报道（新浪财经2026-11-16）、影院vs手机对比演示素材（自制）、杜比全景声公开资料。</p>
+        <h5>待核实</h5><p>发言原文准确性、杜比全景声与手机扬声器技术差异是否有公开来源可引用。</p>
+        <h5>来源</h5><p>新浪财经（2026-11-16）、2026金鸡奖电影论坛、上观新闻（2026-11-16） | 收录 2026-11-17</p>
+      </div></div>
+    </div>
+
+    <div class="card" data-status="check">
+      <span class="c-pillar A">A</span>
+      <div class="c-head"><div class="c-num">P6</div><div class="c-title">新华社的AI主播"新语"，播音专业的人听出了什么 <span class="status s-check">待核实</span></div></div>
+      <div class="c-question">观众问题：全球首个仿生人形机器人新闻主播，说话到底像不像真人？差在哪？</div>
+      <div class="c-gap">观看理由：新鲜事物+官方发布，好奇心强。缺口：报道集中在技术亮相，缺播音专业视角的听感拆解（定性判断）。</div>
+      <div class="c-detail"><button class="c-toggle" onclick="this.nextElementSibling.classList.toggle('show')">展开 ▾</button><div class="c-expand">
+        <h5>我的切口</h5><p>拉片式对比"新语"与真人新闻主播：字正腔圆、气息控制、语调起伏、重音节奏四个维度，落到"我学了四年播音，听出五个真人不会犯的'完美错误'"。</p>
+        <h5>材料</h5><p>新华社公开视频（2026-11-05世界媒体峰会）、形象主创设计公开报道、真人主播公开播出片段。</p>
+        <h5>待核实</h5><p>"新语"播报原声视频是否可公开引用用于拉片对比、技术参数是否有公开信息。</p>
+        <h5>来源</h5><p>新华网（2026-11-05）、百度百科"新言"词条、微博话题 | 收录 2026-11-19</p>
+      </div></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="footer">
+  <p>
+    定位：影视拆解 × 知识科普 双轨 | 主平台：B站首发 → 小红书 → 抖音<br>
+    收进池 ≠ 已核实或必须发布 | 每日 8:00 自动收集 · 每周一 9:00 汇总<br>
+    最后更新：2026-11-20
+  </p>
+</div>
+
+</div>
+
+<script>
+// Filter（按所在区块独立筛选：全部选题 / 待选池线索）
+function filterCards(el) {
+  var sec = el.closest('.sec');
+  sec.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  var f = el.dataset.filter;
+  sec.querySelectorAll('.card-grid .card').forEach(c => {
+    c.style.display = (f === 'all' || c.dataset.status === f) ? '' : 'none';
+  });
+}
+
+// Pillar chart
+var c1 = echarts.init(document.getElementById('chart-pillar'));
+c1.setOption({
+  title: { text: '选题分布', textStyle: { color: '#1A1A1A', fontSize: 14, fontWeight: 600 }, left: 10, top: 4 },
+  tooltip: {
+    backgroundColor: 'rgba(26,26,26,.95)', borderColor: '#D4D4D4',
+    textStyle: { color: '#F5F3EF', fontSize: 12 }
+  },
+  legend: {
+    data: ['支柱A · 影视拆解', '支柱B · 知识科普'],
+    textStyle: { color: '#6B6B6B', fontSize: 11 }, top: 4, right: 10
+  },
+  grid: { left: 50, right: 30, top: 44, bottom: 24 },
+  xAxis: {
+    type: 'category', data: ['已入库', '本周推荐', '待选池'],
+    axisLabel: { color: '#6B6B6B', fontSize: 11 },
+    axisLine: { lineStyle: { color: '#D4D4D4' } }, axisTick: { show: false }
+  },
+  yAxis: {
+    type: 'value',
+    axisLabel: { color: '#6B6B6B', fontSize: 11 },
+    splitLine: { lineStyle: { color: '#EEEEEE' } }
+  },
+  series: [
+    {
+      name: '支柱A · 影视拆解', type: 'bar', stack: 'a',
+      data: [5, 2, 5],
+      itemStyle: { color: '#0066FF', borderRadius: [0, 0, 0, 0] },
+      barWidth: '40%',
+      label: { show: true, position: 'inside', color: '#fff', fontSize: 11, fontWeight: 700 }
+    },
+    {
+      name: '支柱B · 知识科普', type: 'bar', stack: 'a',
+      data: [5, 1, 1],
+      itemStyle: { color: '#2E7D32', borderRadius: [4, 4, 0, 0] },
+      label: { show: true, position: 'inside', color: '#fff', fontSize: 11, fontWeight: 700 }
+    }
+  ]
+});
+window.addEventListener('resize', function() { c1.resize(); });
+</script>
+</body>
+</html>

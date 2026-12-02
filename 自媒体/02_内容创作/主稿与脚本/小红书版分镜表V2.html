@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小红书版分镜表 V2 · AI数字人 + 3D原理</title>
+<style>
+:root {
+  --paper:#fafaf8; --ink:#0a0a0a; --blue:#002FA7; --gray:#6B6B6B; --line:#d9d9d6;
+  --amber:#F57F17; --amber-light:#FFF6E8; --blue-light:#EEF2FB; --green:#00897B;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--paper); color:var(--ink); font-family:-apple-system,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif; line-height:1.7; }
+.container { max-width:1120px; margin:0 auto; padding:24px 20px 48px; }
+.hero { background:var(--ink); color:var(--paper); margin:-24px -20px 28px; padding:40px 20px 30px; }
+.hero .inner { max-width:1120px; margin:0 auto; }
+.hero .kicker { color:var(--blue); background:var(--paper); display:inline-block; font-size:11px; font-weight:800; letter-spacing:2px; padding:2px 10px; margin-bottom:12px; }
+.hero h1 { font-size:26px; font-weight:800; letter-spacing:-0.5px; }
+.hero p { font-size:12px; color:#9E9E9E; margin-top:6px; }
+.hero .changelog { margin-top:14px; font-size:12px; color:#bbb; line-height:1.8; border-top:1px solid #333; padding-top:10px; }
+.hero .changelog strong { color:var(--paper); }
+.sec-label { font-size:11px; font-weight:800; letter-spacing:2px; color:var(--blue); margin:28px 0 4px; }
+.sec-title { font-size:19px; font-weight:800; margin-bottom:6px; }
+.sec-desc { font-size:13px; color:var(--gray); margin-bottom:14px; }
+table { width:100%; border-collapse:collapse; font-size:12.5px; background:#fff; }
+th { background:var(--ink); color:var(--paper); text-align:left; font-size:11.5px; padding:9px 10px; font-weight:700; white-space:nowrap; }
+td { border-bottom:1px solid var(--line); padding:10px; vertical-align:top; color:#2D2D2D; }
+td .no { font-size:16px; font-weight:800; color:var(--blue); display:block; }
+td .tc { font-size:11px; color:var(--gray); font-variant-numeric:tabular-nums; }
+td .dur { font-size:10px; color:var(--amber); font-weight:700; margin-left:4px; }
+.tag { display:inline-block; font-size:10px; font-weight:700; padding:1px 7px; border-radius:3px; margin:1px 2px 1px 0; }
+.tag.firstframe { background:var(--blue); color:#fff; }
+.tag.ref { background:var(--blue-light); color:var(--blue); }
+.tag.tts { background:#EFEFEF; color:#4a4a4a; }
+.tag.pending { background:var(--amber); color:#fff; }
+.tag.follow { background:#E8F5E9; color:var(--green); }
+.hl { color:var(--blue); font-weight:700; }
+.box { background:#fff; border:1px solid var(--line); border-left:4px solid var(--blue); padding:14px 18px; margin:14px 0; font-size:12.5px; }
+.box.warn { border-left-color:var(--amber); background:var(--amber-light); }
+.box h4 { font-size:13px; font-weight:800; margin-bottom:6px; }
+.box ul { padding-left:18px; }
+.box li { margin-bottom:4px; }
+code { background:#EFEFEF; padding:0 5px; border-radius:3px; font-size:11.5px; }
+.ref-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin:10px 0 24px; }
+.ref-grid .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px; font-size:12px; }
+.ref-grid .card h5 { font-size:12px; font-weight:800; color:var(--blue); margin-bottom:4px; }
+.ref-grid .card p { color:var(--gray); font-size:11.5px; line-height:1.6; }
+.footer { margin-top:32px; border-top:1px solid var(--line); padding-top:16px; font-size:11px; color:var(--gray); }
+</style>
+</head>
+<body><nav class="pack-original-nav"><a href="../../00_%E5%AF%BC%E8%88%AA/%E6%89%93%E5%BC%80%E6%9C%AC%E8%8A%82%E6%88%90%E6%9E%9C.html">← 本节成果目录</a><span>GenJi × 千问 · 课程生成案例</span></nav>
+<div class="container">
+
+<div class="hero"><div class="inner">
+  <span class="kicker">STORYBOARD V2 · 小红书</span>
+  <h1>为什么你说话越说越没力气？· AI数字人 + 3D原理 分镜表</h1>
+  <p>1080×1920 · 9:16 · 约 90 秒 · 瑞士国际主义 / 克莱因蓝 #002FA7 单一强调色 / 纸白＋墨黑 · 2026-11-24</p>
+  <div class="changelog">
+    <strong>V2 与 V1 的差异：</strong><br>
+    ① 视觉主轴由「字卡裁切拼接」改为「AI 数字人动作演示 ＋ 三维横膈膜动画」；字卡仅承担标题、关键提醒与结尾练习总结。<br>
+    ② 开头对比：同一数字人连续演示两种说话状态，叠加波形对照，不只切换两张文字卡。<br>
+    ③ 原理解释：三维透明躯干模型，镜头从人物自然过渡到内部结构（肺/横膈膜/腹腔），再回到人物。<br>
+    ④ 坐姿跟练：正面中景→侧面近景→手部特写，多机位展示，观众跟做时间充足（≥3 秒）。<br>
+    ⑤ 躺姿练习：侧面近景清晰呈现腹部书本随呼吸轻微升降，连续完整周期，不用步骤文字代替动作。<br>
+    ⑥ 自检与纠错：同机位对比耸肩/憋气/刻意顶腹等错误动作与自然示范，<span class="hl">不把「肩膀不动」作为唯一判断标准</span>，改为三维度观察（肩/腹/呼气流畅度）。<br>
+    ⑦ 删除「80%」「一到两周养成」等无依据比例与期限承诺。
+  </div>
+</div></div>
+
+<div class="sec-label">00 / 参考图锁定</div>
+<div class="sec-title">三张严格首帧 / 外观参考</div>
+<div class="sec-desc">所有含人物的镜头复用 <code>person.png</code> 作为严格首帧或外观参考，所有含 3D 模型的镜头复用 <code>anatomy.png</code>，所有书房场景复用 <code>room.png</code>。同一人物、同一服装、同一场景贯穿全片。</div>
+<div class="ref-grid">
+  <div class="card"><h5>person · 数字人</h5><p>25 岁亚洲女性，齐肩深色直发，米白高领毛衣，银色耳钉，平静专注表情。<br>用途：S01/S02/S04/S09/S10/S11 严格首帧或外观参考。</p></div>
+  <div class="card"><h5>anatomy · 3D 模型</h5><p>透明躯干，粉色肺＋红色横膈膜圆顶＋米色腹腔区域。<br>用途：S05/S06/S07 严格首帧或外观参考；画面不含文字标注，所有标注在成片叠加。</p></div>
+  <div class="card"><h5>room · 书房场景</h5><p>北欧风简约书房，奶白墙＋浅木书桌，一本深色封面书，窗光从左侧进入。<br>用途：S08 严格首帧；S01–S04/S09–S11 人物段的背景。</p></div>
+</div>
+
+<div class="sec-label">01 / 总则</div>
+<div class="sec-title">视觉与声音总则</div>
+<div class="box">
+  <ul>
+    <li><strong>画面构成比例：</strong>AI 数字人动作演示约 55%，三维原理动画约 25%，字卡仅 20%（标题/提醒/结尾练习总结）。字卡沿用瑞士国际主义风格：纸白底、克莱因蓝单一强调色、细线分隔。</li>
+    <li><strong>语义配色：</strong>克莱因蓝＝正确示范/改后状态；墨黑＝待改善/改前状态；琥珀色仅用于错误动作的「✗」标记。不使用红色/绿色，保持单一强调色克制。</li>
+    <li><strong>声音：</strong>全部语音为系统合成音（Tingting），仅预览节奏与语气，<span class="hl">不冒充本人实录</span>；成片须换录旁白与两段对照声音。右上角常驻「合成音预览 · 非本人实录」角标。</li>
+    <li><strong>动效节制：</strong>数字人段使用缓慢推近/滑入/硬切；3D 段使用镜头环绕与剖面切入；字卡段使用上滑入与轻微推近。练习段每段留 ≥3 秒静默观察时间。</li>
+    <li><strong>科学准确性：</strong>横膈膜下移→胸腔扩张→肺部充气→腹腔脏器被下推→腹部外观隆起；不表现「空气进入肚子」「声音从肚子发出」。自检维度改为：肩/腹/呼气流畅度三维度观察，不唯「肩膀不动」论。</li>
+  </ul>
+</div>
+
+<div class="sec-label">02 / 逐镜分镜（11 镜 · 约 90 秒）</div>
+<div class="sec-title">逐镜标注 · 景别/机位/动作起止/旁白/演示步骤/花字/动效/时长</div>
+<div class="sec-desc">「步骤演示」列区分数字人动作与 3D 动画；「素材」列标明严格首帧与外观参考。跟做镜头内嵌 ≥3 秒观察时间。</div>
+
+<table>
+<thead><tr>
+  <th style="width:72px">镜号/时长</th>
+  <th style="width:100px">景别 / 机位</th>
+  <th style="width:190px">旁白 / 声音</th>
+  <th>演示步骤 / 人物动作起止</th>
+  <th style="width:150px">花字</th>
+  <th style="width:120px">动效</th>
+  <th style="width:140px">素材</th>
+</tr></thead>
+<tbody>
+
+<!-- ========= S01 开头对比：日常版 ========= -->
+<tr>
+  <td><span class="no">S01</span><span class="tc">6s</span></td>
+  <td>中景 / 正面平视固定，胸口高度机位</td>
+  <td><span class="tag tts">S1-A 合成预览</span>日常语速一口气读完长句，尾音发虚、肩膀微耸<span class="tag pending">待录本人</span></td>
+  <td>数字人端坐书桌前开口说话；起：双手放膝、表情放松 → 中：肩膀不自觉耸起、身体前倾 → 止：尾音虚掉、微微皱眉</td>
+  <td>左上角「A · 日常语感」角标；右侧波形条，后半段振幅逐渐衰减（视觉化「越说越虚」）</td>
+  <td>人物参考图硬切入；缓慢推近 2%；波形条随语音实时衰减</td>
+  <td><span class="tag firstframe">person.png 严格首帧</span></td>
+</tr>
+
+<!-- ========= S02 开头对比：训练后版 ========= -->
+<tr>
+  <td><span class="no">S02</span><span class="tc">6s</span></td>
+  <td>中景 / 正面平视固定，与 S01 完全同机位</td>
+  <td><span class="tag tts">S1-B 合成预览</span>训练后语感，断句换气，尾音站稳<span class="tag pending">待录本人</span></td>
+  <td>同一数字人、同一坐姿，同一句话；起：双肩放松下沉 → 中：断句处可见自然吸气、腹部微隆 → 止：尾音稳定、身体不前倾</td>
+  <td>左上角「B · 训练后语感」角标（克莱因蓝）；右侧波形条振幅均匀、断句处有气口标记</td>
+  <td>硬切（黑→蓝语义切换）；缓慢推近 2%；波形条稳定</td>
+  <td><span class="tag firstframe">person.png 严格首帧</span></td>
+</tr>
+
+<!-- ========= S03 问题抛出 ========= -->
+<tr>
+  <td><span class="no">S03</span><span class="tc">5s</span></td>
+  <td>中近景 / 正面平视，胸口高度</td>
+  <td>旁白：「说话越说越没力气，大多数时候不是嗓子的问题，是气不够。」</td>
+  <td>数字人双手放膝，头部微微点头、肩膀略耸一下，配合语气强调「不是嗓子」「是气不够」</td>
+  <td>「不是嗓子的问题 / 是气不够」克莱因蓝加粗；A/B 对比结果小字保留在画面下方</td>
+  <td>从 S02 硬切入；轻推特写；文字逐行上滑入</td>
+  <td><span class="tag ref">person.png 外观参考</span></td>
+</tr>
+
+<!-- ========= S04 问题诊断：胸式呼吸 ========= -->
+<tr>
+  <td><span class="no">S04</span><span class="tc">8s</span></td>
+  <td>中景 → 侧面近景 / 机位缓绕 30°</td>
+  <td>旁白：「你吸气的时候，肩膀往上抬了，这叫胸式呼吸，气只在胸腔上半截。」<br><span class="tag follow">观众跟做：3s</span></td>
+  <td>数字人开口吸气 → 肩膀明显耸起 → 画面缓绕到侧面 30°，肩膀耸起动作在侧面更清晰 → 停顿 3 秒让观众跟做观察</td>
+  <td>「肩膀上抬＝胸式呼吸」提醒条（克莱因蓝）；「现在试一次，观察肩膀」跟做提示</td>
+  <td>推近＋缓绕；3 秒跟做静默观察段，波形条静止</td>
+  <td><span class="tag ref">person.png 外观参考</span></td>
+</tr>
+
+<!-- ========= S05 3D原理：吸气时内部结构 ========= -->
+<tr>
+  <td><span class="no">S05</span><span class="tc">10s</span></td>
+  <td>3D 特写 → 剖面切入 / 虚拟环绕机位</td>
+  <td>旁白：「吸气时，横膈膜向下收缩，胸腔扩张，空气进入肺部，腹腔被向下推，腹部外观就隆起来了。」</td>
+  <td>3D 透明躯干：起＝静止自然状态 → 中＝横膈膜圆顶缓慢下移（红色加深）、肺部逐渐膨胀（粉色变亮）、胸腔向外扩张 → 止＝腹部外观可见隆起（米色区域外凸）</td>
+  <td>「横膈膜下移」「肺部扩张」「腹部隆起」三处克莱因蓝高亮标注，依次浮现（无绿色）；底部小字「非解剖精确图 · 示意」</td>
+  <td>环绕推进 → 剖面切入动画（胸腔透明化露出内部）；横膈膜下移与肺部扩张同步动画，2 秒一循环</td>
+  <td><span class="tag firstframe">anatomy.png 严格首帧</span></td>
+</tr>
+
+<!-- ========= S06 3D原理：呼气时内部结构 ========= -->
+<tr>
+  <td><span class="no">S06</span><span class="tc">6s</span></td>
+  <td>3D 特写 / 与 S05 同机位</td>
+  <td>旁白：「呼气说话时，横膈膜回弹上升，肺部回缩，腹部慢慢收回。」</td>
+  <td>3D 模型从吸气状态反向运动：横膈膜回弹上升、肺部回缩、腹部收回，完成一个完整周期</td>
+  <td>「横膈膜回弹」「肺部回缩」「腹部收回」三处标注依次浮现</td>
+  <td>反向动画，节奏比吸气慢 20%</td>
+  <td><span class="tag ref">anatomy.png 外观参考</span></td>
+</tr>
+
+<!-- ========= S07 3D→人物回切 ========= -->
+<tr>
+  <td><span class="no">S07</span><span class="tc">4s</span></td>
+  <td>3D 全景 → 人物中景 / 匹配切</td>
+  <td>旁白：「所以腹式呼吸的'腹'，是腹部被横膈膜推出来，不是空气跑进肚子。」</td>
+  <td>3D 模型从透明躯干拉远至全景 → 匹配切回数字人正面中景，数字人双手轻放腹部，腹部微微隆起</td>
+  <td>「腹部被推出，不是空气进肚子」克莱因蓝加粗</td>
+  <td>3D 拉远 → 匹配切 → 人物正面中景</td>
+  <td><span class="tag ref">person.png 外观参考</span>（匹配切目标）</td>
+</tr>
+
+<!-- ========= S08 坐姿跟练 ========= -->
+<tr>
+  <td><span class="no">S08</span><span class="tc">14s</span></td>
+  <td>正面中景(4s) → 侧面近景(5s) → 手部特写(5s) / 固定机位三切</td>
+  <td>旁白：「跟着练一次：坐稳，一手轻放腹部，鼻子慢慢吸气……停顿观察……嘴慢慢呼气……说：我今天很开心。」<br><span class="tag follow">观众跟做：3s × 2</span></td>
+  <td>① 正面中景：数字人坐稳，双手放膝 → 一手轻放腹部 → 鼻子吸气，腹部可见隆起（4s）→ ② 侧面近景：腹部隆起幅度清晰（5s）→ ③ 手部特写：手掌随腹部起伏（5s）→ 开口说示范句</td>
+  <td>动作顺序标注：「坐稳→手放腹→吸气·观察→呼气·说」；「腹部隆起」高亮；「手随腹起」触感提示</td>
+  <td>三机位硬切；每机位留 3 秒静默观察；手部特写缓推 3%</td>
+  <td><span class="tag firstframe">room.png 严格首帧</span>（人物入画）</td>
+</tr>
+
+<!-- ========= S09 躺姿练习 ========= -->
+<tr>
+  <td><span class="no">S09</span><span class="tc">14s</span></td>
+  <td>侧面中景(5s) → 侧面近景腹部(6s) → 侧面近景书本特写(3s) / 固定机位三切</td>
+  <td>旁白：「躺着更容易找到感觉：屈膝，腹部放一本轻薄书，吸气把书顶起来……停顿……呼气让书慢慢落下去。」<br><span class="tag follow">观众跟做：完整周期</span></td>
+  <td>① 侧面中景：数字人躺下、屈膝、将一本深色薄书放在腹部（5s）→ ② 侧面近景：吸气 → 腹部隆起 → 书本微微升起；呼气 → 腹部收回 → 书本缓慢落下（6s）→ ③ 书本特写：完整升降周期连续演示（3s）</td>
+  <td>「吸气·书升起」「呼气·书落下」克莱因蓝标注；「连续完整周期」提醒</td>
+  <td>三机位硬切；书本升降段缓推 2%；完整周期演示期间画面静止</td>
+  <td><span class="tag ref">person.png 外观参考</span></td>
+</tr>
+
+<!-- ========= S10 自检与纠错 ========= -->
+<tr>
+  <td><span class="no">S10</span><span class="tc">12s</span></td>
+  <td>中景 / 正面平视固定，与 S01/S02 同机位</td>
+  <td>旁白：「自检不只看肩膀。三个维度：肩膀有没有耸、腹部有没有起伏、呼气说话流不流畅。耸肩、憋气、刻意顶腹都算错。」<br><span class="tag follow">观众跟做：3s × 3</span></td>
+  <td>同机位连续三次演示：<br>① 错误 1 · 耸肩（4s）：数字人吸气时肩膀明显耸起 → 停顿让观众观察 → ✗ 标记<br>② 错误 2 · 憋气（4s）：面部绷紧、呼吸停滞 → ✗ 标记<br>③ 错误 3 · 刻意顶腹（4s）：腹部刻意鼓起、身体僵硬 → ✗ 标记<br>最后正确示范（叠加）：自然吸气，三维度协调 → ✓ 标记</td>
+  <td>每次错误演示标「✗ 耸肩 / ✗ 憋气 / ✗ 刻意顶腹」（琥珀色）；正确示范标「✓ 三维度协调」（克莱因蓝）；「自检：肩 / 腹 / 呼气」三维度文字</td>
+  <td>同机位硬切三次；每段 3 秒观察留白；错误段加轻微抖动强调</td>
+  <td><span class="tag firstframe">person.png 严格首帧</span></td>
+</tr>
+
+<!-- ========= S11 结尾 ========= -->
+<tr>
+  <td><span class="no">S11</span><span class="tc">12s</span></td>
+  <td>中景 → 全景 / 正面平视，缓拉远</td>
+  <td>旁白：「我本科播音方向，这个习惯练了很久。不用学播音腔，只是让气沉下去，声音就撑得住了。」</td>
+  <td>数字人正面中景，表情平静自信 → 画面缓拉远至全景 → 字卡「练习总结」从底部上滑入，三行要点定格 4 秒</td>
+  <td>字卡三行：「吸气 · 腹部隆起」「呼气 · 腹部收回」「自检：肩 / 腹 / 呼气」；信任锚点「武汉大学播音与主持艺术 · CCTV6《佳片有约》实习」；结束花字「收藏跟练 · 每天 2 分钟」</td>
+  <td>缓拉远；字卡上滑入；定格 4 秒；结束花字弹入</td>
+  <td><span class="tag ref">person.png 外观参考</span></td>
+</tr>
+
+</tbody>
+</table>
+
+<div class="sec-label">03 / 生成与合成计划</div>
+<div class="sec-title">8 段视频生成 · 本地合成预览片</div>
+<div class="box">
+  <h4>生成批次（按服务单段 2–30 秒规划）</h4>
+  <ul>
+    <li><strong>Shot 1</strong>（12s）＝ S01＋S02：开头 A/B 对比，person.png 严格首帧</li>
+    <li><strong>Shot 2</strong>（13s）＝ S03＋S04：问题抛出＋胸式呼吸诊断，person.png 外观参考</li>
+    <li><strong>Shot 3</strong>（10s）＝ S05：3D 吸气原理，anatomy.png 严格首帧</li>
+    <li><strong>Shot 4</strong>（10s）＝ S06＋S07：3D 呼气原理＋匹配切回人物，anatomy.png 外观参考</li>
+    <li><strong>Shot 5</strong>（14s）＝ S08：坐姿跟练，room.png 严格首帧</li>
+    <li><strong>Shot 6</strong>（14s）＝ S09：躺姿练习，person.png 外观参考</li>
+    <li><strong>Shot 7</strong>（12s）＝ S10：自检纠错，person.png 严格首帧</li>
+    <li><strong>Shot 8</strong>（12s）＝ S11：结尾＋练习总结字卡，person.png 外观参考</li>
+  </ul>
+</div>
+<div class="box warn">
+  <h4>待补 / 待录（不冒充）</h4>
+  <ul>
+    <li><strong>S1-A / S1-B</strong> 同一句话两种语感本人实录 — 合成音仅预览节奏。</li>
+    <li><strong>旁白全段</strong>本人实录 — 合成音仅预览。</li>
+    <li><strong>示范句「我今天很开心」</strong>本人实录 — 合成音仅预览。</li>
+    <li><strong>3D 模型标注准确性</strong>由服务生成画面校验，成片如有科学偏差需人工修正。</li>
+    <li><strong>视频号版字卡 T5–T9 与停顿卡 T10/T11</strong>本片不用。</li>
+  </ul>
+</div>
+
+<div class="footer">
+  基于 V1 分镜表重做，主轴改为 AI 数字人动作演示＋三维原理动画 | 声音对比仅预览，不冒充本人实录 | 2026-11-24
+</div>
+
+</div>
+</body>
+</html>

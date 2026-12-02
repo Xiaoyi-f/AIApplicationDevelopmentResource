@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GenJi 三平台商业化合作规则指南</title>
+<style>
+:root {
+  --blue: #0066FF; --blue-bg: #EBF3FF; --blue-border: #B3D4FF;
+  --green: #00875A; --green-bg: #E3FCEF; --green-border: #ABF5D1;
+  --orange: #FF8B00; --orange-bg: #FFF7E6; --orange-border: #FFD699;
+  --red: #DE350B; --red-bg: #FFEBE6; --red-border: #FFBDAD;
+  --gray: #6B778C; --gray-bg: #F4F5F7; --gray-border: #DFE1E6;
+  --dark: #172B4D; --text: #344563; --light-bg: #FAFBFC;
+  --bilibili: #00A1D6; --xhs: #FE2C55; --wechat: #07C160;
+  --radius: 12px; --shadow: 0 2px 8px rgba(0,0,0,0.08);
+  --shadow-hover: 0 4px 16px rgba(0,0,0,0.12);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; background: var(--light-bg); color: var(--text); line-height: 1.7; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+/* Header */
+.header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); color: #fff; padding: 40px 0 30px; position: relative; overflow: hidden; }
+.header::before { content: ''; position: absolute; top: -50%; right: -20%; width: 400px; height: 400px; background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%); border-radius: 50%; }
+.header h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+.header .subtitle { font-size: 15px; opacity: 0.8; margin-bottom: 16px; }
+.header .meta { display: flex; gap: 20px; flex-wrap: wrap; font-size: 13px; opacity: 0.7; }
+.header .meta span::before { content: ''; display: inline-block; width: 6px; height: 6px; background: #4ecdc4; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+
+/* Alert Banner */
+.alert-banner { background: linear-gradient(90deg, #FF6B6B, #FF8E53); color: #fff; padding: 14px 20px; text-align: center; font-size: 14px; font-weight: 600; }
+.alert-banner a { color: #fff; text-decoration: underline; }
+
+/* Changes Summary */
+.changes-section { padding: 30px 0; }
+.changes-section h2 { font-size: 22px; color: var(--dark); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+.changes-section h2::before { content: ''; width: 4px; height: 24px; background: var(--red); border-radius: 2px; }
+.change-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.change-card { background: #fff; border-radius: var(--radius); padding: 20px; border-left: 4px solid var(--orange); box-shadow: var(--shadow); transition: transform 0.2s, box-shadow 0.2s; }
+.change-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+.change-card.high { border-left-color: var(--red); }
+.change-card.medium { border-left-color: var(--orange); }
+.change-card .platform-tag { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; color: #fff; margin-bottom: 8px; }
+.change-card .platform-tag.bilibili { background: var(--bilibili); }
+.change-card .platform-tag.xhs { background: var(--xhs); }
+.change-card .platform-tag.wechat { background: var(--wechat); }
+.change-card .platform-tag.all { background: var(--dark); }
+.change-card h4 { font-size: 15px; color: var(--dark); margin-bottom: 6px; }
+.change-card p { font-size: 13px; color: var(--gray); }
+.change-card .source { font-size: 12px; color: var(--gray); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--gray-border); }
+
+/* Todo List */
+.todo-section { background: var(--blue-bg); border: 1px solid var(--blue-border); border-radius: var(--radius); padding: 24px; margin: 20px 0; }
+.todo-section h3 { font-size: 18px; color: var(--blue); margin-bottom: 16px; }
+.todo-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(0,102,255,0.1); }
+.todo-item:last-child { border-bottom: none; }
+.todo-num { width: 28px; height: 28px; background: var(--blue); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+.todo-num.urgent { background: var(--red); }
+.todo-content { font-size: 14px; }
+.todo-content strong { color: var(--dark); }
+
+/* Platform Tabs */
+.platform-tabs { position: sticky; top: 0; z-index: 100; background: #fff; border-bottom: 2px solid var(--gray-border); padding: 0; margin: 0 -20px; padding: 0 20px; }
+.platform-tabs .tab-row { display: flex; gap: 0; overflow-x: auto; }
+.platform-tabs .tab-btn { padding: 14px 24px; font-size: 15px; font-weight: 600; border: none; background: none; cursor: pointer; color: var(--gray); border-bottom: 3px solid transparent; white-space: nowrap; transition: all 0.2s; }
+.platform-tabs .tab-btn:hover { color: var(--dark); }
+.platform-tabs .tab-btn.active { color: var(--dark); border-bottom-color: var(--blue); }
+.platform-tabs .tab-btn.bilibili.active { border-bottom-color: var(--bilibili); }
+.platform-tabs .tab-btn.xhs.active { border-bottom-color: var(--xhs); }
+.platform-tabs .tab-btn.wechat.active { border-bottom-color: var(--wechat); }
+
+/* Filter Bar */
+.filter-bar { padding: 16px 0; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.filter-bar label { font-size: 13px; font-weight: 600; color: var(--gray); }
+.filter-btn { padding: 6px 14px; border-radius: 20px; border: 1px solid var(--gray-border); background: #fff; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+.filter-btn:hover { border-color: var(--blue); color: var(--blue); }
+.filter-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+/* Platform Section */
+.platform-section { display: none; padding: 20px 0 40px; }
+.platform-section.active { display: block; }
+.platform-section h2 { font-size: 22px; color: var(--dark); margin: 24px 0 16px; display: flex; align-items: center; gap: 10px; }
+.platform-section h2 .icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; font-weight: 700; }
+.platform-section h2 .icon.bilibili { background: var(--bilibili); }
+.platform-section h2 .icon.xhs { background: var(--xhs); }
+.platform-section h2 .icon.wechat { background: var(--wechat); }
+.platform-section h3 { font-size: 17px; color: var(--dark); margin: 20px 0 12px; }
+
+/* Info Cards */
+.info-card { background: #fff; border-radius: var(--radius); padding: 24px; margin-bottom: 16px; box-shadow: var(--shadow); }
+.info-card h4 { font-size: 16px; color: var(--dark); margin-bottom: 12px; }
+.info-card .level-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-left: 8px; vertical-align: middle; }
+.level-official { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+.level-quasi { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border); }
+.level-media { background: var(--orange-bg); color: var(--orange); border: 1px solid var(--orange-border); }
+.level-unconfirmed { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+
+/* Comparison Table */
+.table-wrapper { overflow-x: auto; margin: 16px 0; border-radius: var(--radius); box-shadow: var(--shadow); }
+table { width: 100%; border-collapse: collapse; background: #fff; font-size: 14px; }
+thead th { background: var(--dark); color: #fff; padding: 12px 16px; text-align: left; font-weight: 600; white-space: nowrap; }
+tbody td { padding: 12px 16px; border-bottom: 1px solid var(--gray-border); vertical-align: top; }
+tbody tr:hover { background: var(--gray-bg); }
+tbody tr:last-child td { border-bottom: none; }
+.table-note { font-size: 12px; color: var(--gray); margin-top: 8px; }
+
+/* Flow Chart */
+.flow-chart { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 16px 0; }
+.flow-step { background: #fff; border: 2px solid var(--gray-border); border-radius: 10px; padding: 10px 16px; font-size: 13px; font-weight: 500; text-align: center; min-width: 100px; position: relative; }
+.flow-step.highlight { border-color: var(--blue); background: var(--blue-bg); }
+.flow-step.warn { border-color: var(--red); background: var(--red-bg); }
+.flow-arrow { color: var(--gray); font-size: 20px; flex-shrink: 0; }
+
+/* Penalty Ladder */
+.penalty-ladder { display: flex; flex-direction: column; gap: 0; margin: 16px 0; }
+.penalty-step { display: flex; align-items: stretch; gap: 0; }
+.penalty-level { width: 80px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #fff; }
+.penalty-level.l1 { background: var(--orange); }
+.penalty-level.l2 { background: #E65100; }
+.penalty-level.l3 { background: var(--red); }
+.penalty-level.l4 { background: #6A040F; }
+.penalty-desc { flex: 1; padding: 12px 16px; background: #fff; border: 1px solid var(--gray-border); font-size: 13px; }
+.penalty-arrow { text-align: center; color: var(--gray); padding: 4px 0; font-size: 18px; }
+
+/* Expandable Source */
+.source-toggle { cursor: pointer; color: var(--blue); font-size: 13px; text-decoration: underline; margin-top: 8px; display: inline-block; }
+.source-detail { display: none; margin-top: 8px; padding: 12px; background: var(--gray-bg); border-radius: 8px; font-size: 13px; line-height: 1.8; }
+.source-detail.show { display: block; }
+.source-detail a { color: var(--blue); word-break: break-all; }
+
+/* Risk Matrix */
+.risk-matrix { margin: 16px 0; }
+.risk-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--gray-border); }
+.risk-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.risk-dot.high { background: var(--red); }
+.risk-dot.medium { background: var(--orange); }
+.risk-dot.low { background: var(--green); }
+
+/* SOP Checklist */
+.sop-list { counter-reset: sop; }
+.sop-item { display: flex; gap: 12px; padding: 12px 16px; background: #fff; border-radius: 8px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.sop-item::before { counter-increment: sop; content: counter(sop); width: 24px; height: 24px; background: var(--green); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.sop-item .sop-text { font-size: 14px; }
+.sop-item .sop-platform { font-size: 12px; color: var(--gray); margin-top: 4px; }
+
+/* Change Log */
+.changelog { margin: 16px 0; }
+.changelog-entry { display: flex; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--gray-border); }
+.changelog-date { font-size: 13px; font-weight: 700; color: var(--dark); white-space: nowrap; min-width: 100px; }
+.changelog-text { font-size: 14px; }
+
+/* Footer */
+.footer { background: var(--dark); color: rgba(255,255,255,0.7); padding: 30px 0; font-size: 13px; text-align: center; margin-top: 40px; }
+.footer a { color: #4ecdc4; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .header h1 { font-size: 22px; }
+  .header .meta { flex-direction: column; gap: 6px; }
+  .change-grid { grid-template-columns: 1fr; }
+  .platform-tabs .tab-btn { padding: 12px 16px; font-size: 14px; }
+  .flow-chart { flex-direction: column; align-items: stretch; }
+  .flow-arrow { transform: rotate(90deg); text-align: center; }
+  table { font-size: 13px; }
+  thead th, tbody td { padding: 8px 10px; }
+  .filter-bar { flex-direction: column; align-items: flex-start; }
+}
+
+/* Print */
+@media print {
+  .platform-tabs { position: static; }
+  .platform-section { display: block !important; page-break-before: always; }
+  .filter-bar, .source-toggle { display: none; }
+}
+</style>
+</head>
+<body><nav class="pack-original-nav"><a href="../00_%E5%AF%BC%E8%88%AA/%E6%89%93%E5%BC%80%E6%9C%AC%E8%8A%82%E6%88%90%E6%9E%9C.html">← 本节成果目录</a><span>GenJi × 千问 · 课程生成案例</span></nav>
+
+<!-- Header -->
+<header class="header">
+<div class="container">
+  <h1>GenJi 三平台商业化合作规则指南</h1>
+  <div class="subtitle">B站 / 小红书 / 视频号 入驻、费用、广告披露、AI标注与素材使用全景规则</div>
+  <div class="meta">
+    <span>报告日期：2026年11月9日</span>
+    <span>上次全面核查：2026年10月26日</span>
+    <span>本次增量更新：2026年11月9日</span>
+    <span>规则底稿：59条 | 搜索来源：80条</span>
+  </div>
+</div>
+</header>
+
+<div class="alert-banner">
+  <div class="container">GenJi 最高风险项：AI内容标注 — 内容大量使用AI生成画面/配音/数字人，三平台均属强制标注范围。5项费率数据待后台核实，禁止直接对外报价。</div>
+</div>
+
+<div class="container">
+
+<!-- 本次变化与待办 -->
+<section class="changes-section">
+<h2>本次核查发现的变化</h2>
+<div class="change-grid">
+  <div class="change-card high">
+    <span class="platform-tag bilibili">B站</span>
+    <h4>短视频6类必选标签试点</h4>
+    <p>中央网信办部署，B站为试点平台。发布短视频须从6类标签必选其一：含虚构演绎/含AI生成/含营销信息/为转载/为个人观点/无需标注。</p>
+    <div class="source">🟢 官方 · 国家网信办 · 2026-05-12</div>
+  </div>
+  <div class="change-card high">
+    <span class="platform-tag wechat">视频号</span>
+    <h4>AI带货视频强制标注</h4>
+    <p>带货短视频含AI生成内容须主动添加"含AI生成内容"标注，覆盖AI商品展示/数字人口播/AI海报等4类情形。违规限制分发。</p>
+    <div class="source">🟢 官方 · 微信小店公告 · 2026-08-10起</div>
+  </div>
+  <div class="change-card medium">
+    <span class="platform-tag xhs">小红书</span>
+    <h4>社区公约2.0上线</h4>
+    <p>原《社区公约》与《商业公约》合并为三板块25条，商业合作透明化写入公约核心，反对虚假营销和虚假人设。</p>
+    <div class="source">🟠 权威二手 · 澎湃新闻 · 2026-01-19</div>
+  </div>
+  <div class="change-card high">
+    <span class="platform-tag xhs">小红书</span>
+    <h4>AI治理规则三次更新</h4>
+    <p>2026年4月/7月/8月连续三次更新AI治理规则。梯度处罚从限流7天到永久封号，AI托管账号直接封禁，累计处置超80万个账号。</p>
+    <div class="source">🟢 官方+🔴 二手交叉</div>
+  </div>
+  <div class="change-card high">
+    <span class="platform-tag all">全平台</span>
+    <h4>AI标识首批集中执法</h4>
+    <p>网信办集中查处一批违法违规App：未添加显式/隐式标识、导出文件未含标识、平台未核验隐式标识。处置为约谈、责令改正、下架下线。</p>
+    <div class="source">🟢 官方 · 国家网信办 · 2025-11-25</div>
+  </div>
+  <div class="change-card medium">
+    <span class="platform-tag xhs">小红书</span>
+    <h4>蒲公英服务费确认</h4>
+    <p>定制商单平台服务费为创作者报价的10%，协商改价亦按原价10%计费。星粉直达不收服务费。博主提现另扣10%综合服务费。</p>
+    <div class="source">🟡 准官方 · 版本2026.04</div>
+  </div>
+</div>
+
+<!-- 待办事项 -->
+<div class="todo-section">
+<h3>待办清单（按优先级排序）</h3>
+<div class="todo-item">
+  <div class="todo-num urgent">1</div>
+  <div class="todo-content"><strong>立即可做</strong>：B站投稿时勾选"AI合成技术"声明；视频号带货视频主动添加"含AI生成内容"标注；小红书发布时勾选"AI辅助创作"标签</div>
+</div>
+<div class="todo-item">
+  <div class="todo-num urgent">2</div>
+  <div class="todo-content"><strong>合作前必做</strong>：登录花火/蒲公英/互选广告后台，确认实际服务费率（三项均为🔴待后台核实，禁止直接引用第三方数据对外报价）</div>
+</div>
+<div class="todo-item">
+  <div class="todo-num">3</div>
+  <div class="todo-content"><strong>每次发布检查</strong>：商单视频标题加"广告"/"#品牌合作"标识，正片插入商业内容浮层，口播品牌名清晰可辨，保留广告档案至少3年</div>
+</div>
+<div class="todo-item">
+  <div class="todo-num">4</div>
+  <div class="todo-content"><strong>素材合规</strong>：视频号使用影视创作授权片单内的素材（零粉可开通）；B站/小红书商单素材须原创或获正式版权授权；商单视频一律使用可商用音乐</div>
+</div>
+</div>
+</section>
+
+<!-- 三平台速览对比表 -->
+<div class="table-wrapper">
+<table>
+<thead><tr><th>维度</th><th>B站（花火）</th><th>小红书（蒲公英）</th><th>视频号（互选广告）</th></tr></thead>
+<tbody>
+<tr><td><strong>粉丝门槛</strong></td><td>≥1万</td><td>≥1000（垂类可放宽至500）</td><td>≥5000有效关注</td></tr>
+<tr><td><strong>其他条件</strong></td><td>实名+≥18岁+信用分≥60</td><td>实名+≥18岁+近30天原创≥10篇且无违规</td><td>实名+持续原创+公开视频≥10条+近30天有更新</td></tr>
+<tr><td><strong>服务费（品牌方）</strong></td><td><span class="level-badge level-unconfirmed">🔴 待核实</span><br>第三方称5%~12%</td><td><span class="level-badge level-quasi">🟡 准官方</span><br>报价的10%</td><td><span class="level-badge level-unconfirmed">🔴 待核实</span><br>第三方称5%</td></tr>
+<tr><td><strong>服务费（创作者）</strong></td><td><span class="level-badge level-official">🟢 官方</span><br>0%，获全额刊例价</td><td><span class="level-badge level-quasi">🟡 准官方</span><br>提现扣10%+预扣税</td><td><span class="level-badge level-unconfirmed">🔴 待核实</span></td></tr>
+<tr><td><strong>强制报备</strong></td><td>10万粉以上全量报备</td><td>所有品牌合作（含置换寄样≥500元）</td><td>未明确全量强制，私单不受保护</td></tr>
+<tr><td><strong>AI标注力度</strong></td><td>补标→打回→下架（有缓冲）</td><td>限流→禁言→封号（最严厉）</td><td>带货强制/非带货倡导</td></tr>
+<tr><td><strong>影视素材授权</strong></td><td>无官方授权片单</td><td>无授权机制</td><td>✅ 影视创作授权（7大类片单）</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<!-- Platform Tabs -->
+<div class="platform-tabs" id="platformTabs">
+<div class="container">
+<div class="tab-row">
+  <button class="tab-btn bilibili active" onclick="switchPlatform('bilibili')">B站</button>
+  <button class="tab-btn xhs" onclick="switchPlatform('xhs')">小红书</button>
+  <button class="tab-btn wechat" onclick="switchPlatform('wechat')">视频号</button>
+  <button class="tab-btn" onclick="switchPlatform('compare')">跨平台对比</button>
+  <button class="tab-btn" onclick="switchPlatform('risk')">风险与待核实</button>
+  <button class="tab-btn" onclick="switchPlatform('monitor')">监测计划</button>
+</div>
+</div>
+</div>
+
+<div class="container">
+
+<!-- Filter Bar -->
+<div class="filter-bar" id="filterBar">
+  <label>筛选：</label>
+  <button class="filter-btn active" onclick="filterCards('all')">全部</button>
+  <button class="filter-btn" onclick="filterCards('entry')">入驻与合作</button>
+  <button class="filter-btn" onclick="filterCards('fee')">费用</button>
+  <button class="filter-btn" onclick="filterCards('ad')">广告披露</button>
+  <button class="filter-btn" onclick="filterCards('ai')">AI标注</button>
+  <button class="filter-btn" onclick="filterCards('material')">素材版权</button>
+</div>
+
+<!-- ============ B站 ============ -->
+<section class="platform-section active" id="sec-bilibili">
+<h2><span class="icon bilibili">B</span> B站合作规则详解</h2>
+
+<div class="info-card" data-cat="entry">
+<h4>花火入驻条件 <span class="level-badge level-official">🟢 官方</span></h4>
+<p>花火平台是B站唯一官方商业合作平台。GenJi（347.6万粉）完全满足入驻条件。官网并存新旧两版标准，新版仅需3条：实名认证≥18岁 + 粉丝≥1万 + 信用分≥60分。旧版额外要求近30天原创视频 + 电磁力/创作分达标。</p>
+<p style="margin-top:8px"><strong>强制报备</strong>：10万粉以上创作者全部内容合作均须经花火统一管理，无绕过花火的合规通道。</p>
+
+<div class="table-wrapper" style="margin-top:12px">
+<table>
+<thead><tr><th>条件项</th><th>新版标准</th><th>旧版标准</th><th>来源</th></tr></thead>
+<tbody>
+<tr><td>实名+≥18岁</td><td>必须</td><td>必须</td><td>🟢 官方</td></tr>
+<tr><td>粉丝≥1万</td><td>必须</td><td>必须</td><td>🟢 官方</td></tr>
+<tr><td>信用分</td><td>≥60分</td><td>≥90分</td><td>🟢 官方</td></tr>
+<tr><td>近30天原创视频</td><td>未提及</td><td>必须</td><td>🟢 官方</td></tr>
+<tr><td>电磁力/创作分/影响分</td><td>未提及</td><td>≥70分</td><td>🟢 官方</td></tr>
+</tbody>
+</table>
+</div>
+
+<span class="source-toggle" onclick="toggleSource(this)">展开原始来源</span>
+<div class="source-detail">
+  <strong>来源</strong>：B站官方专栏《UP主入驻指南》<br>
+  <a href="https://www.bilibili.com/blackboard/activity-C1aZCOqlAI.html" target="_blank">https://www.bilibili.com/blackboard/activity-C1aZCOqlAI.html</a><br>
+  <strong>入驻常见问题</strong>：<a href="https://www.bilibili.com/blackboard/activity-zWUGlzmXPK.html" target="_blank">https://www.bilibili.com/blackboard/activity-zWUGlzmXPK.html</a><br>
+  发布日期：入驻指南页2026-06-12 | 查询日期：2026-11-09
+</div>
+</div>
+
+<div class="info-card" data-cat="entry">
+<h4>合作全流程</h4>
+<div class="flow-chart">
+  <div class="flow-step">品牌在花火<br>选择UP主</div><div class="flow-arrow">→</div>
+  <div class="flow-step">UP主接单</div><div class="flow-arrow">→</div>
+  <div class="flow-step">双方确认<br>执行单</div><div class="flow-arrow">→</div>
+  <div class="flow-step highlight">UP主制作<br>并提交视频</div><div class="flow-arrow">→</div>
+  <div class="flow-step warn">花火审核<br>（自审+终审）</div><div class="flow-arrow">→</div>
+  <div class="flow-step">品牌确认</div><div class="flow-arrow">→</div>
+  <div class="flow-step highlight">约定时间<br>发布</div><div class="flow-arrow">→</div>
+  <div class="flow-step">花火结算</div>
+</div>
+<p style="font-size:13px;color:var(--gray)">花火平台不对UP主收取任何服务费，实际到手金额为UP主所填报的刊例价。</p>
+</div>
+
+<div class="info-card" data-cat="fee">
+<h4>费用结构 <span class="level-badge level-unconfirmed">🔴 品牌方费率待核实</span></h4>
+<div class="table-wrapper">
+<table>
+<thead><tr><th>费用项</th><th>数值</th><th>来源级别</th><th>状态</th></tr></thead>
+<tbody>
+<tr><td>UP主侧服务费</td><td>0%（获全额刊例价）</td><td>🟢 官方</td><td>✅ 已确认</td></tr>
+<tr><td>品牌方侧服务费</td><td>未公开</td><td>🔴 官网未披露</td><td>⚠️ 待后台核实</td></tr>
+<tr><td>品牌主预充值</td><td>≥1万元</td><td>🟢 官方</td><td>✅ 已确认</td></tr>
+<tr><td>第三方称品牌方费率</td><td>整体约5%~10%</td><td>🟠 权威二手</td><td>⚠️ 待后台核实</td></tr>
+<tr><td>第三方称按品类差异</td><td>食品饮料8%、3C数码10%、美妆个护12%</td><td>🔴 一般二手</td><td>⚠️ 待后台核实</td></tr>
+</tbody>
+</table>
+</div>
+<span class="source-toggle" onclick="toggleSource(this)">展开原始来源</span>
+<div class="source-detail">
+  <strong>UP主接单指南</strong>：〔非官方网站链接已移除〕<br>
+  <strong>花火服务协议</strong>：<a href="https://www.bilibili.com/blackboard/activity-GNuJ1jFxKU.html" target="_blank">https://www.bilibili.com/blackboard/activity-GNuJ1jFxKU.html</a><br>
+  已排查6份官方文档均无品牌方费率百分比。第三方数据互相矛盾，禁止直接引用。
+</div>
+</div>
+
+<div class="info-card" data-cat="ad">
+<h4>广告披露与内容审核 <span class="level-badge level-quasi">🟡 平台级"广告"标识条款待确认</span></h4>
+<p>B站商单视频须遵守《互联网广告管理办法》第9条"广告可识别性"义务。中央网信办2026年短视频标注规范要求6类必选标签，B站为试点平台。</p>
+<p style="margin-top:8px">花火审核规范侧重内容合规：三品一械须标明广告批准文号及警示标语；酒类须添加"未成年人不得饮酒"警示；金融贷款须标注年化费率（累计利率≤24%）。禁止22类情形（含绝对化用语、国家机关名义等）。</p>
+<p style="margin-top:8px"><strong>注意</strong>："标题加【广告】""正片3-5秒插入浮层""口播品牌名≥8秒"等细节来自第三方描述，官网未找到独立规则页，建议登录花火后台确认。</p>
+<span class="source-toggle" onclick="toggleSource(this)">展开原始来源</span>
+<div class="source-detail">
+  <strong>花火商单审核规范</strong>：<a href="https://www.bilibili.com/blackboard/activity-QLKVrsgdYA.html" target="_blank">https://www.bilibili.com/blackboard/activity-QLKVrsgdYA.html</a><br>
+  <strong>前置审核规范</strong>：<a href="https://www.bilibili.com/blackboard/activity-hp6i7WQHrx.html" target="_blank">https://www.bilibili.com/blackboard/activity-hp6i7WQHrx.html</a><br>
+  <strong>上位法</strong>：<a href="https://www.gov.cn/zhengce/202305/content_6858084.htm" target="_blank">《互联网广告管理办法》</a>
+</div>
+</div>
+
+<div class="info-card" data-cat="ai">
+<h4>AI标注执行细则 <span class="level-badge level-official">🟢 官方</span></h4>
+<p>B站已将"AI标识"功能提级至投稿一级页面。适用AI绘图/AI剪辑/AI配音/AI换脸/数字人/AI文案及虚拟场景。</p>
+<p style="margin-top:8px"><strong>操作路径</strong>：投稿页 → 创作声明 → 勾选"该视频使用人工智能合成技术"</p>
+
+<h4 style="margin-top:16px">违规处罚阶梯</h4>
+<div class="penalty-ladder">
+  <div class="penalty-step"><div class="penalty-level l1">第1次</div><div class="penalty-desc">平台自动补标（添加AI标识）</div></div>
+  <div class="penalty-arrow">↓</div>
+  <div class="penalty-step"><div class="penalty-level l2">第2次</div><div class="penalty-desc">打回补标（需创作者自行添加后重新提交）</div></div>
+  <div class="penalty-arrow">↓</div>
+  <div class="penalty-step"><div class="penalty-level l3">第3次</div><div class="penalty-desc">下架稿件</div></div>
+  <div class="penalty-arrow">↓</div>
+  <div class="penalty-step"><div class="penalty-level l4">严重</div><div class="penalty-desc">AI虚假配音/换脸误导/虚假新闻 → 从严处置</div></div>
+</div>
+<p style="font-size:13px;color:var(--gray)">B站阶梯处置给予创作者补标机会，相对温和。国家法规要求显式（画面标识）+隐式（元数据）双标注。</p>
+<span class="source-toggle" onclick="toggleSource(this)">展开原始来源</span>
+<div class="source-detail">
+  <strong>B站AI专项公告</strong>：清朗·整治AI应用乱象专项公告<br>
+  <strong>国家法规</strong>：<a href="https://www.gov.cn/zhengce/zhengceku/202503/content_7014286.htm" target="_blank">《人工智能生成合成内容标识办法》</a>（2025-09-01施行）
+</div>
+</div>
+
+<div class="info-card" data-cat="material">
+<h4>素材使用版权</h4>
+<p><strong>音乐素材</strong>：平台音乐库已与版权方签署批量授权，站内发布通常不侵权。花火商单须确保原创或获授权素材。跨平台使用可能超出授权范围。</p>
+<p style="margin-top:8px"><strong>影视素材</strong>：B站"视频二创计划"是UP主原创稿件的下游开放协议（UP主→B站及用户），非版权方对UP主的影视授权机制。无官方影视素材授权片单。</p>
+<p style="margin-top:8px"><strong>二创标准</strong>：自制须含独创性表达。搬运/纯片段截取/未授权翻译/录屏/倍速/镜像/调色均不属于自制。</p>
+</div>
+</section>
+
+<!-- ============ 小红书 ============ -->
+<section class="platform-section" id="sec-xhs">
+<h2><span class="icon xhs">R</span> 小红书合作规则详解</h2>
+
+<div class="info-card" data-cat="entry">
+<h4>蒲公英入驻条件 <span class="level-badge level-quasi">🟡 准官方</span></h4>
+<p><strong>品牌入驻</strong>：先在小红书专业号平台完成企业资质认证（600元审核费），再用专业号信息登录蒲公英。代理商在 partner.xiaohongshu.com 入驻。</p>
+<p style="margin-top:8px"><strong>博主准入</strong>：基础 → 粉丝≥1000（垂类可申请放宽至500）+ 近30天原创≥10篇且无违规。高阶 → 粉丝≥1万 + 近30天单篇平均曝光≥5万。</p>
+
+<h4 style="margin-top:16px">报备全流程</h4>
+<div class="flow-chart">
+  <div class="flow-step">品牌发起<br>选择博主</div><div class="flow-arrow">→</div>
+  <div class="flow-step">博主接单</div><div class="flow-arrow">→</div>
+  <div class="flow-step">品牌支付<br>全款含10%</div><div class="flow-arrow">→</div>
+  <div class="flow-step highlight">博主创作<br>提交笔记</div><div class="flow-arrow">→</div>
+  <div class="flow-step warn">安全审核</div><div class="flow-arrow">→</div>
+  <div class="flow-step warn">内容审核</div><div class="flow-arrow">→</div>
+  <div class="flow-step warn">客户审核<br>72h/3次</div><div class="flow-arrow">→</div>
+  <div class="flow-step highlight">正式发布</div>
+</div>
+<p style="font-size:13px;color:var(--gray)">所有品牌合作（含置换寄样≥500元）必须报备。标题/正文首段须标注"#品牌合作"，标识前置。报备笔记自带官方广告标识。</p>
+</div>
+
+<div class="info-card" data-cat="fee">
+<h4>费用结构 <span class="level-badge level-quasi">🟡 准官方</span></h4>
+<div class="table-wrapper">
+<table>
+<thead><tr><th>业务线</th><th>费率</th><th>状态</th></tr></thead>
+<tbody>
+<tr><td>定制商单（品牌方）</td><td>报价的10%</td><td>✅ 已确认（版本2026.04）</td></tr>
+<tr><td>协商改价订单</td><td>协商价的10%</td><td>✅ 已确认</td></tr>
+<tr><td>星粉直达</td><td>不收10%，费用归平台</td><td>✅ 已确认</td></tr>
+<tr><td>博主提现</td><td>10%综合服务费+预扣税</td><td>✅ 已确认</td></tr>
+<tr><td>带货佣金</td><td>平台20%+综合10%叠加 → 实得佣金率×72%</td><td>✅ 已确认</td></tr>
+<tr><td>直播带货技术服务费</td><td>2%-5%（因品类而异）</td><td>✅ 已确认</td></tr>
+<tr><td>个人薯店</td><td>0元入驻；月销1万以下0佣金、超出5%</td><td>✅ 已确认</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="info-card" data-cat="ad">
+<h4>广告披露与禁推品类 <span class="level-badge level-quasi">🟡 准官方</span></h4>
+<p>社区公约2.0（2026-01-19）将商业合作透明化写入核心。笔记标题或正文首段须标注"#品牌合作""#合作""赞助"或"广告"，标识前置，禁止藏文末小字。</p>
+
+<div class="table-wrapper" style="margin-top:12px">
+<table>
+<thead><tr><th>品类</th><th>状态</th><th>生效时间</th></tr></thead>
+<tbody>
+<tr><td>保健食品（蓝帽子）</td><td>全量禁推</td><td>2026-02-10</td></tr>
+<tr><td>OTC/处方药</td><td>全量禁推</td><td>2026-02-10</td></tr>
+<tr><td>医疗器械（含美容仪、隐形眼镜）</td><td>全量禁推</td><td>2026-02-10</td></tr>
+<tr><td>特医食品、注射针剂</td><td>全量禁推</td><td>2026-02-10</td></tr>
+<tr><td>医美手术服务</td><td>全量禁推</td><td>2026-02-10</td></tr>
+<tr><td>金融类</td><td>须持牌+平台资质认证</td><td>2026-09-15</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin-top:8px;font-size:13px;color:var(--gray)">2025年3-8月封禁虚假账号超1200万个、处置虚假营销笔记1376万篇。</p>
+</div>
+
+<div class="info-card" data-cat="ai">
+<h4>AI标注执行细则 <span class="level-badge level-unconfirmed">🔴 处罚数值待复核</span></h4>
+<p>2026年三次更新AI治理规则。发布时须勾选"AI辅助创作"标签；100%纯AI需正文开头文字标注；AI绘图占图70%以上需加#AI创作标签。</p>
+
+<h4 style="margin-top:16px">AI未标注处罚阶梯</h4>
+<div class="penalty-ladder">
+  <div class="penalty-step"><div class="penalty-level l1">首次</div><div class="penalty-desc">单篇限流7天 + 信用分扣2分</div></div>
+  <div class="penalty-arrow">↓</div>
+  <div class="penalty-step"><div class="penalty-level l2">二次</div><div class="penalty-desc">全账号禁言30天 + 历史AI笔记隐藏 + 蒲公英权限冻结</div></div>
+  <div class="penalty-arrow">↓</div>
+  <div class="penalty-step"><div class="penalty-level l3">三次+</div><div class="penalty-desc">永久封禁 + 主体实名拉黑 + 矩阵号连带处罚</div></div>
+  <div class="penalty-arrow">↓</div>
+  <div class="penalty-step"><div class="penalty-level l4">AI托管</div><div class="penalty-desc">直接封禁（2026年累计处置超80万个账号）</div></div>
+</div>
+<p style="font-size:13px;color:var(--red)">⚠️ 处罚阶梯具体数值来源为🔴一般二手（多篇运营指南交叉验证），方向在多源一致，具体天数需登录蒲公英后台确认。</p>
+</div>
+
+<div class="info-card" data-cat="material">
+<h4>素材使用版权</h4>
+<p><strong>音乐素材</strong>：平台音乐库限非商业使用。商业笔记（开蒲公英/接商单/挂商品链接）超出授权范围，须用有明确商用授权的音乐。即使截取十几秒也可能被投诉。</p>
+<p style="margin-top:8px"><strong>影视素材</strong>：无官方影视素材授权机制。未经授权剪切/改编影视片段属侵权，可能导致笔记下架甚至账号封禁。</p>
+<p style="margin-top:8px"><strong>二创标准</strong>：算法可检测文案抄袭/洗稿，直接下架+扣信用分。蒲公英健康等级将未经授权复制/传播版权内容列为"侵犯他人权益"违规行为。</p>
+</div>
+</section>
+
+<!-- ============ 视频号 ============ -->
+<section class="platform-section" id="sec-wechat">
+<h2><span class="icon wechat">V</span> 视频号合作规则详解</h2>
+
+<div class="info-card" data-cat="entry">
+<h4>互选广告入驻 <span class="level-badge level-official">🟢 官方</span></h4>
+<p>有效关注≥5000 + 实名认证 + 持续发表原创优质内容。创作者须自主设置报价，报价是广告主选择合作的前提。私单交易不受平台保护。</p>
+
+<h4 style="margin-top:16px">合作流程</h4>
+<div class="flow-chart">
+  <div class="flow-step">品牌方发布<br>互选需求</div><div class="flow-arrow">→</div>
+  <div class="flow-step">创作者<br>接单确认</div><div class="flow-arrow">→</div>
+  <div class="flow-step highlight">内容制作</div><div class="flow-arrow">→</div>
+  <div class="flow-step warn">平台审核</div><div class="flow-arrow">→</div>
+  <div class="flow-step highlight">约定时间<br>发布</div><div class="flow-arrow">→</div>
+  <div class="flow-step">结算</div>
+</div>
+</div>
+
+<div class="info-card" data-cat="fee">
+<h4>费用结构 <span class="level-badge level-unconfirmed">🔴 互选费率待核实</span></h4>
+<div class="table-wrapper">
+<table>
+<thead><tr><th>变现渠道</th><th>费率/分成</th><th>状态</th></tr></thead>
+<tbody>
+<tr><td>创作分成计划</td><td>创作者60% / 平台30% / 代理商10%</td><td>✅ 已确认</td></tr>
+<tr><td>互选广告（一对一）</td><td>结算金额5%</td><td>⚠️ 待后台核实（🔴 百度百科）</td></tr>
+<tr><td>互选广告（一对多）</td><td>2026年Q2起收10%</td><td>⚠️ 待后台核实（🔴 二手）</td></tr>
+<tr><td>短视频带货佣金</td><td>优选联盟10% + 支付通道0.6%</td><td>✅ 已确认</td></tr>
+<tr><td>微信小店商家</td><td>按类目1%-5%（大部分2%）</td><td>✅ 已确认</td></tr>
+<tr><td>直播打赏</td><td>个人主播50:50 + 额外8%服务费</td><td>⚠️ 待后台核实</td></tr>
+<tr><td>会员/付费直播</td><td>平台技术服务费20%（内测优惠10%）</td><td>✅ 已确认</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="info-card" data-cat="ad">
+<h4>广告披露与信用分 <span class="level-badge level-official">🟢 官方</span></h4>
+<p>《微信视频号视频/直播营销信息发布规范》第3.13条：体验分享+购物链接须显著标明"广告"字样。禁止品类覆盖全面（枪支弹药/烟草/处方药/虚拟货币/彩票/封建迷信全面禁止，医疗/金融/教育/保健食品需专项资质）。</p>
+
+<h4 style="margin-top:16px">信用分体系（满分100分，90天滚动）</h4>
+<div class="penalty-ladder">
+  <div class="penalty-step"><div class="penalty-level l1">80分</div><div class="penalty-desc">禁发1天</div></div>
+  <div class="penalty-arrow">↓</div>
+  <div class="penalty-step"><div class="penalty-level l2">60/40分</div><div class="penalty-desc">禁发 + 减少推荐7天</div></div>
+  <div class="penalty-arrow">↓</div>
+  <div class="penalty-step"><div class="penalty-level l3">≤20分</div><div class="penalty-desc">禁发 + 减少推荐30天</div></div>
+</div>
+<p style="font-size:13px;margin-top:8px">扣分标准：政治敏感-10分、色情违法-20分、对抗规则-40分、虚假夸大-10分、过度营销/违规诱导/无资质/滥用功能各-5分。</p>
+</div>
+
+<div class="info-card" data-cat="ai">
+<h4>AI标注执行细则 <span class="level-badge level-official">🟢 官方</span></h4>
+<p><strong>双标注机制</strong>：隐式（勾选"含AI生成内容"标签）+ 显式（视频开头前5秒画面显著位置文字标识）。</p>
+
+<div class="table-wrapper" style="margin-top:12px">
+<table>
+<thead><tr><th>场景</th><th>要求</th><th>违规后果</th><th>生效时间</th></tr></thead>
+<tbody>
+<tr><td><strong>带货短视频</strong></td><td>强制标注（4类情形：AI商品展示/数字人口播/AI海报/其他AI画面）</td><td>限制分发</td><td>2026-08-10起</td></tr>
+<tr><td><strong>非带货视频</strong></td><td>倡导主动标注</td><td>不影响正常发布与分发</td><td>持续</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin-top:8px">操作路径：发表页 → 添加标注 → 勾选"含AI生成内容"。2026年1月起累计清理AI违规内容2万余条、处置账号3千余个。</p>
+</div>
+
+<div class="info-card" data-cat="material">
+<h4>素材使用版权 <span class="level-badge level-official">🟢 影视授权✅</span></h4>
+<p><strong>影视素材</strong>：视频号提供"影视创作授权"功能（零粉权益），创作者可使用授权片单里的作品进行内容创作。片单覆盖7大类：电视剧/综艺/电影/短剧/动漫/纪录片/少儿。</p>
+<p style="margin-top:8px"><strong>时长限制</strong>：剧集/综艺≤4分钟；电影≤3分钟；微短剧≤2分钟；动漫/纪录片≤90秒。仅限介绍宣传目的，不得搬运/拆条。</p>
+<p style="margin-top:8px"><strong>音乐素材</strong>：视频号和秒剪内音乐有版权，但不能用于商业用途。商用需单独授权。</p>
+<p style="margin-top:8px"><strong>二创标准</strong>：须有"信息增量"。搬运/简易二创（添加遮挡物/转场/缩放/镜像/倍速/字幕/边框等不产生信息增量的操作）不得声明原创。</p>
+
+<span class="source-toggle" onclick="toggleSource(this)">展开原始来源</span>
+<div class="source-detail">
+  <strong>影视创作授权</strong>：创作者中心 → 我的权益 → 影视创作授权 → 阅读同意须知 → 在授权片单中查找<br>
+  <strong>运营规范</strong>：<a href="https://weixin.qq.com/cgi-bin/readtemplate?lang=zh_CN&t=weixin_agreement&s=video" target="_blank">微信视频号运营规范</a>
+</div>
+</div>
+</section>
+
+<!-- ============ 跨平台对比 ============ -->
+<section class="platform-section" id="sec-compare">
+<h2>跨平台对比</h2>
+
+<div class="info-card" data-cat="ai">
+<h4>AI标注三平台对比</h4>
+<div class="table-wrapper">
+<table>
+<thead><tr><th>维度</th><th>B站</th><th>小红书</th><th>视频号</th></tr></thead>
+<tbody>
+<tr><td><strong>操作路径</strong></td><td>投稿页→创作声明→勾选AI合成</td><td>发布→高级选项→AI辅助创作</td><td>发表→添加标注→含AI生成内容</td></tr>
+<tr><td><strong>显式标注</strong></td><td>视频起始画面提示</td><td>100%纯AI需文字标注</td><td>开头5秒内文字标识</td></tr>
+<tr><td><strong>隐式标注</strong></td><td>文件元数据</td><td>勾选标签</td><td>勾选标签</td></tr>
+<tr><td><strong>未标注处置</strong></td><td>补标→打回→下架</td><td>限流→禁言→封号</td><td>带货限制分发</td></tr>
+<tr><td><strong>处罚力度</strong></td><td>温和（有补标缓冲）</td><td>最严厉（首次限流7天）</td><td>区分带货/非带货</td></tr>
+<tr><td><strong>AI托管处置</strong></td><td>未明确</td><td>直接封禁</td><td>身份验证+限制</td></tr>
+<tr><td><strong>平台补标</strong></td><td>有</td><td>有</td><td>有</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="info-card" data-cat="ad">
+<h4>广告披露三平台对比</h4>
+<div class="table-wrapper">
+<table>
+<thead><tr><th>维度</th><th>B站</th><th>小红书</th><th>视频号</th></tr></thead>
+<tbody>
+<tr><td><strong>标注位置</strong></td><td>标题+视频浮层</td><td>标题或正文首段</td><td>显著标明"广告"</td></tr>
+<tr><td><strong>标注时机</strong></td><td>发布前审核+发布时</td><td>提交时（先审后发）</td><td>发布时</td></tr>
+<tr><td><strong>审核流程</strong></td><td>UP主自审+平台终审</td><td>安全→内容→客户三级</td><td>平台审核</td></tr>
+<tr><td><strong>短视频标签</strong></td><td>试点平台（6类必选）</td><td>非试点</td><td>非试点</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="info-card" data-cat="material">
+<h4>素材版权三平台对比</h4>
+<div class="table-wrapper">
+<table>
+<thead><tr><th>素材类型</th><th>B站</th><th>小红书</th><th>视频号</th></tr></thead>
+<tbody>
+<tr><td><strong>音乐（站内）</strong></td><td>平台授权可用</td><td>平台授权可用</td><td>平台授权可用</td></tr>
+<tr><td><strong>音乐（商用）</strong></td><td>需另行授权</td><td>需另行授权</td><td>需另行授权</td></tr>
+<tr><td><strong>影视授权</strong></td><td>无官方片单</td><td>无授权机制</td><td>✅ 7大类片单</td></tr>
+<tr><td><strong>二创标准</strong></td><td>须含独创性表达</td><td>算法检测抄袭洗稿</td><td>须有信息增量</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- ============ 风险与待核实 ============ -->
+<section class="platform-section" id="sec-risk">
+<h2>待核实事项与风险矩阵</h2>
+
+<div class="info-card">
+<h4>5项待后台核实数据 <span class="level-badge level-unconfirmed">🔴 禁止直接报价</span></h4>
+<div class="table-wrapper">
+<table>
+<thead><tr><th>待核实项</th><th>平台</th><th>当前估计</th><th>矛盾数据</th><th>核实路径</th></tr></thead>
+<tbody>
+<tr><td>花火品牌方服务费</td><td>B站</td><td>约5%~10%</td><td>5% / 签约5%个人7% / 品类8%-12%</td><td>登录花火后台→订单结算</td></tr>
+<tr><td>互选广告服务费</td><td>视频号</td><td>约5%</td><td>5% / 一对多10%</td><td>登录互选平台→接单页</td></tr>
+<tr><td>直播打赏分成</td><td>视频号</td><td>50:50+8%</td><td>50:50+8% / 公会30%-40%</td><td>视频号助手→直播收入</td></tr>
+<tr><td>AI处罚阶梯数值</td><td>小红书</td><td>限流7天/禁言30天/封号</td><td>多源一致但均为二手</td><td>蒲公英→规则中心</td></tr>
+<tr><td>强制报备条款</td><td>B站</td><td>10万粉全量</td><td>准官方摘要无直链</td><td>创作中心→花火</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="info-card">
+<h4>GenJi 风险矩阵</h4>
+<div class="risk-matrix">
+  <div class="risk-item"><div class="risk-dot high"></div><div><strong>最高风险：AI内容未标注</strong><br>内容大量使用AI生成画面/配音/数字人，三平台均属强制标注范围。国家法规已施行+首批执法已落地。小红书首次漏标即限流7天。</div></div>
+  <div class="risk-item"><div class="risk-dot high"></div><div><strong>高风险：商单广告披露不合规</strong><br>《互联网广告管理办法》第9条违者处10万元以下罚款。三平台落地细节不同，跨平台操作易漏标。</div></div>
+  <div class="risk-item"><div class="risk-dot medium"></div><div><strong>中等风险：素材版权纠纷</strong><br>电影声音线内容需影视素材。B站和小红书无官方授权机制，需自行获取版权方授权。</div></div>
+  <div class="risk-item"><div class="risk-dot low"></div><div><strong>低风险：费率信息误用</strong><br>5项费率数据来自第三方矛盾来源，若直接引用对外报价可能导致合同纠纷。</div></div>
+</div>
+</div>
+
+<div class="info-card">
+<h4>GenJi 合规操作 SOP</h4>
+<div class="sop-list">
+  <div class="sop-item"><div><div class="sop-text"><strong>制作阶段</strong>：使用可商用音乐库（Artlist / Epidemic Sound），影视素材走视频号授权片单或获取版权方书面授权</div><div class="sop-platform">全平台</div></div></div>
+  <div class="sop-item"><div><div class="sop-text"><strong>导出阶段</strong>：保留AI生成内容的隐式标识元数据</div><div class="sop-platform">全平台</div></div></div>
+  <div class="sop-item"><div><div class="sop-text"><strong>上传阶段</strong>：B站勾选"AI合成技术"；小红书勾选"AI辅助创作"；视频号勾选"含AI生成内容"</div><div class="sop-platform">全平台</div></div></div>
+  <div class="sop-item"><div><div class="sop-text"><strong>视频内容</strong>：开头5秒内添加"本视频含AI生成内容"显式文字标识</div><div class="sop-platform">全平台（视频号带货强制，其余建议统一执行）</div></div></div>
+  <div class="sop-item"><div><div class="sop-text"><strong>商单视频</strong>：标题加"广告"/"#品牌合作"；通过花火/蒲公英/互选平台报备</div><div class="sop-platform">全平台</div></div></div>
+  <div class="sop-item"><div><div class="sop-text"><strong>发布前</strong>：确认审核通过、标识位置正确、口播品牌名清晰</div><div class="sop-platform">全平台</div></div></div>
+  <div class="sop-item"><div><div class="sop-text"><strong>发布后</strong>：保留广告档案（合同+视频+审核记录）至少3年</div><div class="sop-platform">全平台（《互联网广告管理办法》第13条）</div></div></div>
+</div>
+</div>
+</section>
+
+<!-- ============ 监测计划 ============ -->
+<section class="platform-section" id="sec-monitor">
+<h2>月度监测与更新计划</h2>
+
+<div class="info-card">
+<h4>监测机制</h4>
+<p>沿用已有月度监测任务（任务ID: 873580aa），每月1号 14:00（Asia/Shanghai）自动执行。本HTML指南按同一节奏更新，保留变更历史。</p>
+
+<h4 style="margin-top:16px">监测范围</h4>
+<div class="table-wrapper">
+<table>
+<thead><tr><th>监测对象</th><th>重点方向</th><th>主要来源</th></tr></thead>
+<tbody>
+<tr><td>国家法规</td><td>AI标注、广告管理、内容治理</td><td>gov.cn / cac.gov.cn / samr.gov.cn</td></tr>
+<tr><td>B站</td><td>花火规则、创作激励、AI标注、信用分</td><td>bilibili.com 官方文档</td></tr>
+<tr><td>小红书</td><td>蒲公英费率、AI治理、社区公约、禁推品类</td><td>pgy.xiaohongshu.com / xiaohongshu.com</td></tr>
+<tr><td>视频号</td><td>互选广告费率、AI标注、信用分、带货规范</td><td>weixin.qq.com / support.weixin.qq.com</td></tr>
+</tbody>
+</table>
+</div>
+
+<h4 style="margin-top:16px">来源分级铁律</h4>
+<p>🟢 官方（政府/平台官网原文） → 🟡 准官方（知识库/帮助中心摘要） → 🟠 权威二手（澎湃/证券时报/新华网/36氪/央视） → 🔴 一般二手（行业文章/公众号，必须标"需后台复核"，不得因时间推移升为官方口径）</p>
+
+<h4 style="margin-top:16px">下次复查重点（2026年12月1日）</h4>
+<div class="risk-matrix">
+  <div class="risk-item"><div class="risk-dot high"></div><div>短视频6类必选标签试点是否有新平台加入</div></div>
+  <div class="risk-item"><div class="risk-dot high"></div><div>小红书AI处罚阶梯是否有官方正式条文发布</div></div>
+  <div class="risk-item"><div class="risk-dot medium"></div><div>花火/互选广告服务费是否有官方公示</div></div>
+  <div class="risk-item"><div class="risk-dot medium"></div><div>B站花火强制报备条款是否有更新</div></div>
+  <div class="risk-item"><div class="risk-dot low"></div><div>视频号影视创作授权片单是否有新增</div></div>
+</div>
+</div>
+
+<div class="info-card">
+<h4>变更历史</h4>
+<div class="changelog">
+  <div class="changelog-entry"><div class="changelog-date">2026-10-26</div><div class="changelog-text">首次基线：建立59条规则底稿（国家法规15 / B站13 / 小红书17 / 视频号14）</div></div>
+  <div class="changelog-entry"><div class="changelog-date">2026-11-09</div><div class="changelog-text">增量更新：补充合作流程、费率确认、广告披露原文、AI标注执行细则、素材版权矩阵；新增搜索来源80条；HTML指南首版生成</div></div>
+</div>
+</div>
+</section>
+
+</div><!-- container -->
+</div><!-- container -->
+
+<footer class="footer">
+<div class="container">
+  <p>GenJi 三平台商业化合作规则指南 · 基于59条规则底稿 + 80条搜索来源编制</p>
+  <p style="margin-top:6px">来源级别：🟢官方 🟡准官方 🟠权威二手 🔴一般二手/待后台核实</p>
+  <p style="margin-top:6px">最后更新：2026年11月9日 · 月度监测：每月1号14:00自动复查</p>
+</div>
+</footer>
+
+<script>
+// Platform tab switching
+function switchPlatform(id) {
+  document.querySelectorAll('.platform-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  const sec = document.getElementById('sec-' + id);
+  if (sec) sec.classList.add('active');
+  const btns = document.querySelectorAll('.tab-btn');
+  btns.forEach(b => { if (b.classList.contains(id) || (id === 'compare' && b.textContent === '跨平台对比') || (id === 'risk' && b.textContent === '风险与待核实') || (id === 'monitor' && b.textContent === '监测计划')) b.classList.add('active'); });
+  // Reset filter
+  filterCards('all');
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.filter-btn').classList.add('active');
+}
+
+// Category filter
+function filterCards(cat) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  const section = document.querySelector('.platform-section.active');
+  if (!section) return;
+  section.querySelectorAll('.info-card').forEach(card => {
+    if (cat === 'all' || card.dataset.cat === cat) {
+      card.style.display = '';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+}
+
+// Source toggle
+function toggleSource(el) {
+  const detail = el.nextElementSibling;
+  detail.classList.toggle('show');
+  el.textContent = detail.classList.contains('show') ? '收起原始来源' : '展开原始来源';
+}
+</script>
+</body>
+</html>
