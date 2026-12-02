@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="Frontend">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>ECharts 图表</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --bg:#f7f8fa;--fg:#1b2330;--fg2:#4a5566;--dim:#8b96a8;--line:#e6e9f0;--card:#fff;--acc:#2563eb;
+ --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+html[data-lang=Java]{--acc:#E36B1B}
+html[data-lang=Python]{--acc:#2F6FBF}
+html[data-lang=Frontend]{--acc:#7C4DFF}
+html[data-lang=DataBase]{--acc:#0E9A6E}
+html[data-lang=Linux]{--acc:#5A6880}
+html[data-lang=CICD]{--acc:#D93B3B}
+html[data-theme=dark][data-lang=Java]{--acc:#F0913F}
+html[data-theme=dark][data-lang=Python]{--acc:#71A9EC}
+html[data-theme=dark][data-lang=Frontend]{--acc:#A98BFF}
+html[data-theme=dark][data-lang=DataBase]{--acc:#3FC79B}
+html[data-theme=dark][data-lang=Linux]{--acc:#93A3BB}
+html[data-theme=dark][data-lang=CICD]{--acc:#F07A7A}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+ font-size:16px;line-height:1.9;letter-spacing:.1px;overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;
+ background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.5);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bar a.back{display:grid;place-items:center;width:34px;height:34px;margin-left:-6px;border-radius:10px;
+ color:var(--fg2);font-size:18px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bar a.back:active{background:var(--line)}
+.bar .tt{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.bar .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tg{border:0;background:none;color:var(--fg2);font-size:17px;width:34px;height:34px;border-radius:10px;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg:active{background:var(--line)}
+.doc{max-width:820px;margin:0 auto;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:26px 26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 10px 30px rgba(16,24,40,.05)}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;
+ margin:0;color:var(--fg2);font-size:.98em}
+.l.e{height:.72em}
+.l.code{font-family:var(--mono);font-size:.92em;line-height:1.8;color:var(--fg);
+ letter-spacing:0;font-feature-settings:"liga" 0}
+.l.h1{margin:30px 0 10px;padding:2px 0 2px 13px;font-size:1.16em;font-weight:800;color:var(--fg);
+ line-height:1.5;position:relative;letter-spacing:-.1px}
+.l.h1::before{content:"";position:absolute;left:0;top:.28em;bottom:.28em;width:4px;
+ border-radius:3px;background:var(--acc)}
+.l.h1:first-child{margin-top:2px}
+.l.h2{margin:24px 0 8px;font-size:1.05em;font-weight:800;color:var(--fg);line-height:1.5}
+.l.h3{margin:20px 0 6px;font-weight:700;color:var(--fg)}
+.l.h1+.l,.l.h2+.l,.l.h3+.l{margin-top:0}
+i{font-style:normal}
+.k{color:#8B3FD9;font-weight:600}
+.s{color:#0B7F63}
+.n{color:#B4651B}
+.c{color:var(--dim);font-style:italic}
+.b{color:color-mix(in srgb,var(--dim) 88%,transparent)}
+.a{color:var(--acc);font-weight:700}
+html[data-theme=dark] .k{color:#C89BFF}
+html[data-theme=dark] .s{color:#6FD3B0}
+html[data-theme=dark] .n{color:#E0A45F}
+html[data-theme=dark] .c{color:#5C6A7C}
+@media (max-width:640px){
+ .doc{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 44px)}
+ .sheet{border-radius:14px;padding:18px 16px 22px;border-color:transparent;
+  box-shadow:0 1px 0 rgba(16,24,40,.04)}
+ .l{font-size:1em;line-height:1.95}
+ .l.code{font-size:.9em}
+ .l.h1{font-size:1.12em;margin:26px 0 8px}
+}
+@media (min-width:641px){.l.code{font-size:.94em}}
+@media print{
+ .bar{display:none}.doc{max-width:none;padding:0}
+ .sheet{border:0;box-shadow:none;padding:0}
+ body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="tt">ECharts 图表</div>
+  <div class="dot" title="Frontend"></div>
+  <button class="tg" aria-label="切换日夜">☾</button>
+</div>
+<main class="doc">
+  <article class="sheet">
+<div class="l">概念	一句话理解</div>
+<div class="l">option	配置对象，所有图表的「说明书」</div>
+<div class="l">xAxis / yAxis	坐标轴（X 轴 / Y 轴）</div>
+<div class="l">series	数据系列，真正的「数据 + 图表类型」</div>
+<div class="l">grid	直角坐标系的容器（位置、大小）</div>
+<div class="l">tooltip	悬浮提示框</div>
+<div class="l">legend	图例</div>
+<div class="l">echarts.init(dom)	初始化，绑定到一个 DOM 元素</div>
+<div class="l">setOption()	设置 / 更新配置</div>
+<div class="l">resize()	容器尺寸变化时调用</div>
+<div class="l">dispose()	销毁实例，释放内存  </div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">import</i> * as echarts <i class="k">from</i> <i class="s">'echarts/core'</i></div>
+<div class="l code"><i class="k">import</i> { BarChart, LineChart, PieChart } <i class="k">from</i> <i class="s">'echarts/charts'</i></div>
+<div class="l code"><i class="k">import</i> { CanvasRenderer } <i class="k">from</i> <i class="s">'echarts/renderers'</i></div>
+<div class="l code"><i class="k">import</i> {</div>
+<div class="l code">    GridComponent,</div>
+<div class="l code">    TooltipComponent,</div>
+<div class="l code">    LegendComponent,</div>
+<div class="l code">    TitleComponent</div>
+<div class="l code">} <i class="k">from</i> <i class="s">'echarts/components'</i></div>
+<div class="l code">  ​</div>
+<div class="l code">echarts.use([</div>
+<div class="l">    BarChart, LineChart, PieChart,      // 图表</div>
+<div class="l">    GridComponent, TooltipComponent,    // 组件</div>
+<div class="l code">    LegendComponent, TitleComponent,</div>
+<div class="l">    CanvasRenderer                      // 渲染器</div>
+<div class="l code">])</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 最小示例</div>
+<div class="l code">&lt;!DOCTYPE html&gt;</div>
+<div class="l code">&lt;html&gt;</div>
+<div class="l code">&lt;head&gt;</div>
+<div class="l code">    &lt;meta charset=<i class="s">"UTF-8"</i>&gt;</div>
+<div class="l code">&lt;/head&gt;</div>
+<div class="l code">&lt;body&gt;</div>
+<div class="l">    &lt;!-- 容器必须有明确的宽高 -<i class="a">-&gt;</i></div>
+<div class="l code">    &lt;div id=<i class="s">"chart"</i> style=<i class="s">"width: 600px; height: 400px;"</i>&gt;&lt;/div&gt;</div>
+<div class="l code">  ​</div>
+<div class="l code">    &lt;script src=<i class="s">"https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"</i> /&gt;       </div>
+<div class="l code">    &lt;script&gt;</div>
+<div class="l">        // <i class="n">1</i>. 初始化：绑定到 DOM</div>
+<div class="l code">        <i class="k">const</i> chart = echarts.init(<i class="k">document</i>.getElementById(<i class="s">'chart'</i>));</div>
+<div class="l code">  ​</div>
+<div class="l">        // <i class="n">2</i>. 配置</div>
+<div class="l code">        <i class="k">const</i> option = {</div>
+<div class="l">            xAxis: { type: 'category', data: ['周一', '周二', '周三'] },</div>
+<div class="l code">            yAxis: { <i class="k">type</i>: <i class="s">'value'</i> },</div>
+<div class="l code">            series: [{ <i class="k">type</i>: <i class="s">'bar'</i>, data: [<i class="n">120</i>, <i class="n">200</i>, <i class="n">150</i>] }]</div>
+<div class="l code">        };</div>
+<div class="l code">  ​</div>
+<div class="l">        // <i class="n">3</i>. 渲染</div>
+<div class="l code">        chart.setOption(option);</div>
+<div class="l code">  ​</div>
+<div class="l">        // <i class="n">4</i>. 容器变化时自适应</div>
+<div class="l code">        <i class="k">window</i>.<i class="k">addEventListener</i>(<i class="s">'resize'</i>, () <i class="a">=&gt;</i> chart.resize());</div>
+<div class="l code">    &lt;/script&gt;</div>
+<div class="l code">&lt;/body&gt;</div>
+<div class="l code">&lt;/html&gt;</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 柱状图</div>
+<div class="l code">series: [{</div>
+<div class="l code">    <i class="k">type</i>: <i class="s">'bar'</i>,</div>
+<div class="l code">    data: [<i class="n">120</i>, <i class="n">200</i>, <i class="n">150</i>, <i class="n">80</i>, <i class="n">70</i>]</div>
+<div class="l code">}]</div>
+<div class="l e"></div>
+<div class="l code">series: [</div>
+<div class="l">    { type: 'bar', stack: 'x', data: [<i class="n">120</i>, <i class="n">200</i>, <i class="n">150</i>], name: '基础' },</div>
+<div class="l">    { type: 'bar', stack: 'x', data: [<i class="n">80</i>, <i class="n">70</i>, <i class="n">60</i>],  name: '堆叠' }</div>
+<div class="l code">]</div>
+<div class="l e"></div>
+<div class="l">// 横向柱状图：yAxis 是类别，xAxis 是数值</div>
+<div class="l code">yAxis: {</div>
+<div class="l code">    <i class="k">type</i>: <i class="s">'category'</i>,</div>
+<div class="l">    data: ['苹果', '香蕉', '橙子']</div>
+<div class="l code">},</div>
+<div class="l code">xAxis: {</div>
+<div class="l code">    <i class="k">type</i>: <i class="s">'value'</i></div>
+<div class="l code">},</div>
+<div class="l code">series: [{</div>
+<div class="l code">    <i class="k">type</i>: <i class="s">'bar'</i>,</div>
+<div class="l code">    data: [<i class="n">120</i>, <i class="n">200</i>, <i class="n">150</i>],</div>
+<div class="l">    barWidth: <i class="n">20</i>          // 柱宽（可选）</div>
+<div class="l code">}]</div>
+<div class="l e"></div>
+<div class="l code">series: [{</div>
+<div class="l code">    <i class="k">type</i>: <i class="s">'bar'</i>,</div>
+<div class="l code">    data: [<i class="n">120</i>, <i class="n">200</i>, <i class="n">150</i>],</div>
+<div class="l code">    barWidth: <i class="n">20</i>,</div>
+<div class="l code">    itemStyle: {</div>
+<div class="l">        color: 'red',          // 柱体颜色</div>
+<div class="l">        borderRadius: <i class="n">5</i>        // 圆角</div>
+<div class="l code">    },</div>
+<div class="l code">    label: {</div>
+<div class="l">        show: true,            // 显示数值标签</div>
+<div class="l">        position: 'top',       // 标签在柱顶</div>
+<div class="l code">        color: <i class="s">'green'</i>,</div>
+<div class="l code">        fontSize: <i class="n">12</i></div>
+<div class="l code">    }</div>
+<div class="l code">}]</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 折线图</div>
+<div class="l code">series: [{</div>
+<div class="l code">    <i class="k">type</i>: <i class="s">'line'</i>,</div>
+<div class="l code">    data: [<i class="n">120</i>, <i class="n">200</i>, <i class="n">150</i>, <i class="n">80</i>, <i class="n">70</i>],</div>
+<div class="l">    smooth: true,              // 平滑曲线（false 就是直线折线）</div>
+<div class="l code">    lineStyle: {</div>
+<div class="l">        width: <i class="n">2</i>,              // 线宽</div>
+<div class="l">        color: 'red'           // 线颜色</div>
+<div class="l code">    }</div>
+<div class="l code">}]</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 饼图</div>
+<div class="l code">series: [{</div>
+<div class="l code">    <i class="k">type</i>: <i class="s">'pie'</i>,</div>
+<div class="l">    center: ['<i class="n">50</i>%', '<i class="n">50</i>%'],    // 圆心位置（默认居中）</div>
+<div class="l code">    data: [</div>
+<div class="l code">        { value: <i class="n">1</i>, name: <i class="s">'A'</i> },</div>
+<div class="l code">        { value: <i class="n">2</i>, name: <i class="s">'B'</i> },</div>
+<div class="l code">        { value: <i class="n">3</i>, name: <i class="s">'C'</i> }</div>
+<div class="l code">    ],</div>
+<div class="l code">    label: {</div>
+<div class="l code">        show: <i class="k">true</i></div>
+<div class="l code">    }</div>
+<div class="l code">}]</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 坐标轴配置</div>
+<div class="l code">xAxis: {</div>
+<div class="l">    type: 'category',          // 类目轴（离散，如月份、名称）</div>
+<div class="l">    data: ['1月', '2月', '3月'],</div>
+<div class="l">    name: 'X轴',               // 轴名称</div>
+<div class="l">    axisLine: { show: true },  // 轴线</div>
+<div class="l">    axisTick: { show: true },  // 刻度线</div>
+<div class="l">    axisLabel: { rotate: <i class="n">45</i> }, // 标签旋转 <i class="n">45</i>°（标签太长时用）</div>
+<div class="l">    boundaryGap: true          // 类目轴两端留白（柱状图要 true，折线图常 false）</div>
+<div class="l code">},</div>
+<div class="l code">yAxis: {</div>
+<div class="l">    type: 'value',             // 数值轴（连续）</div>
+<div class="l">    name: 'Y轴',</div>
+<div class="l">    min: <i class="n">0</i>,                    // 最小值</div>
+<div class="l">    max: <i class="n">100</i>,                  // 最大值</div>
+<div class="l">    splitLine: { show: true }, // 网格线（背景横线）</div>
+<div class="l code">    axisLine: { show: <i class="k">true</i> },</div>
+<div class="l code">    axisTick: { show: <i class="k">true</i> }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="c">// tooltip + legend + grid</i></div>
+<div class="l code">tooltip: {</div>
+<div class="l">    trigger: 'item',           // 'item' 数据项触发 / 'axis' 坐标轴触发</div>
+<div class="l">    axisPointer: { type: 'shadow' },  // 柱状图用 shadow，折线图用 line</div>
+<div class="l code">    formatter: (params) <i class="a">=&gt;</i> {</div>
+<div class="l">        // trigger: 'axis' 时 params 是数组；'item' 时 params 是单个对象</div>
+<div class="l">        const name = params.name        // x 轴类目名</div>
+<div class="l code">        <i class="k">const</i> value = params.value</div>
+<div class="l code">        <i class="k">const</i> seriesName = params.seriesName</div>
+<div class="l">        return `系列: ${seriesName}&lt;br&gt;类型: ${name}&lt;br&gt;值: ${value}`</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l code">legend: {</div>
+<div class="l">    data: ['基础', '堆叠'],   // 对应 series 里的 name</div>
+<div class="l code">    top: <i class="n">10</i>,</div>
+<div class="l code">    left: <i class="s">'center'</i>,</div>
+<div class="l">    orient: 'horizontal',    // horizontal 水平 / vertical 垂直</div>
+<div class="l">    icon: 'circle'           // 图例图标形状</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l code">grid: {</div>
+<div class="l code">    top: <i class="n">10</i>,</div>
+<div class="l code">    left: <i class="n">10</i>,</div>
+<div class="l code">    right: <i class="n">10</i>,</div>
+<div class="l code">    bottom: <i class="n">10</i>,</div>
+<div class="l">    containLabel: true        // 包含坐标轴标签，避免被裁剪</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 生命周期</div>
+<div class="l">const chart = echarts.init(domElement)   // <i class="n">1</i>. 初始化（DOM 必须有宽高）</div>
+<div class="l">chart.setOption(option)                  // <i class="n">2</i>. 渲染 / 更新</div>
+<div class="l">chart.resize()                           // <i class="n">3</i>. 容器尺寸变了，手动调</div>
+<div class="l">chart.dispose()                          // <i class="n">4</i>. 销毁实例，释放内存</div>
+<div class="l e"></div>
+  </article>
+</main>
+<script>
+(function(){
+ var r=document.documentElement,b=document.querySelector('.tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.addEventListener('click',function(){
+   r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+   try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>

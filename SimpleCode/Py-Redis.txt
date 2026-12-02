@@ -1,0 +1,77 @@
+语言: DataBase
+
+# uv pip install redis 
+import redis 
+
+# 字符串 哈希 列表 集合 有序集合(分数集)
+
+r = redis.Redis(
+    host="localhost",
+    port=6379,
+    db=0,
+    decode_responses=True 
+)
+
+# db - 0业务 1缓存 2登录态 3消息队列 4排行榜 5+其他隔离业务或备用
+
+# r.ping()
+
+r.set("key", "value")
+
+key = r.get("key")
+
+r.delete("key")
+
+r.incrby("view_count", -1) # 正负均可 
+
+r.setex("hot_data", 30, "hot_value") # 30s
+
+r.expire("key", 30)
+
+r.ttl("key")
+
+
+r.hset("user:1", mapping={
+    "name": "XiaoYi",
+    "city": "深圳",
+    "age": "19"
+})
+
+r.hget("user:1", "name")
+r.hgetall("user:1")
+r.hdel("user:1", "age")
+
+
+r.lpush("queue", "任务1", "任务2")
+r.rpush("queue", "任务3")
+r.lrange("queue", 0, -1)
+r.lpop("queue")
+
+
+r.sadd("tags", "python", "redis")
+r.smembers("tags")
+r.sismember("tags", "python") 
+r.sinter("set1", "set2")
+r.sunion("set1", "set2")
+r.sdiff("set1", "set2")
+
+
+r.zadd("rank", {
+    "小翊": 100,
+    "小明": 80,
+    "小红": 95
+})
+
+# 分数从低到高取
+r.zrange("rank", 0, -1, withscores=True)
+# [ ("小明": 80.0), ("小红": 95.0), ("小翊", 100.0)]
+
+# 分数从高到低取 
+r.zrevrange("rank", 0, -1, withscores=True)
+# [("小翊", 100.0), ("小红": 95.0), ("小明": 80.0)]
+
+# 给某人加分 
+r.zincrby("rank", 10, "小明")
+
+# 查某人分数 
+r.zscore("rank", "小翊")

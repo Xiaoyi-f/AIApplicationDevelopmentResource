@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="Linux">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>Docker</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --bg:#f7f8fa;--fg:#1b2330;--fg2:#4a5566;--dim:#8b96a8;--line:#e6e9f0;--card:#fff;--acc:#2563eb;
+ --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+html[data-lang=Java]{--acc:#E36B1B}
+html[data-lang=Python]{--acc:#2F6FBF}
+html[data-lang=Frontend]{--acc:#7C4DFF}
+html[data-lang=DataBase]{--acc:#0E9A6E}
+html[data-lang=Linux]{--acc:#5A6880}
+html[data-lang=CICD]{--acc:#D93B3B}
+html[data-theme=dark][data-lang=Java]{--acc:#F0913F}
+html[data-theme=dark][data-lang=Python]{--acc:#71A9EC}
+html[data-theme=dark][data-lang=Frontend]{--acc:#A98BFF}
+html[data-theme=dark][data-lang=DataBase]{--acc:#3FC79B}
+html[data-theme=dark][data-lang=Linux]{--acc:#93A3BB}
+html[data-theme=dark][data-lang=CICD]{--acc:#F07A7A}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+ font-size:16px;line-height:1.9;letter-spacing:.1px;overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;
+ background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.5);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bar a.back{display:grid;place-items:center;width:34px;height:34px;margin-left:-6px;border-radius:10px;
+ color:var(--fg2);font-size:18px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bar a.back:active{background:var(--line)}
+.bar .tt{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.bar .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tg{border:0;background:none;color:var(--fg2);font-size:17px;width:34px;height:34px;border-radius:10px;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg:active{background:var(--line)}
+.doc{max-width:820px;margin:0 auto;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:26px 26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 10px 30px rgba(16,24,40,.05)}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;
+ margin:0;color:var(--fg2);font-size:.98em}
+.l.e{height:.72em}
+.l.code{font-family:var(--mono);font-size:.92em;line-height:1.8;color:var(--fg);
+ letter-spacing:0;font-feature-settings:"liga" 0}
+.l.h1{margin:30px 0 10px;padding:2px 0 2px 13px;font-size:1.16em;font-weight:800;color:var(--fg);
+ line-height:1.5;position:relative;letter-spacing:-.1px}
+.l.h1::before{content:"";position:absolute;left:0;top:.28em;bottom:.28em;width:4px;
+ border-radius:3px;background:var(--acc)}
+.l.h1:first-child{margin-top:2px}
+.l.h2{margin:24px 0 8px;font-size:1.05em;font-weight:800;color:var(--fg);line-height:1.5}
+.l.h3{margin:20px 0 6px;font-weight:700;color:var(--fg)}
+.l.h1+.l,.l.h2+.l,.l.h3+.l{margin-top:0}
+i{font-style:normal}
+.k{color:#8B3FD9;font-weight:600}
+.s{color:#0B7F63}
+.n{color:#B4651B}
+.c{color:var(--dim);font-style:italic}
+.b{color:color-mix(in srgb,var(--dim) 88%,transparent)}
+.a{color:var(--acc);font-weight:700}
+html[data-theme=dark] .k{color:#C89BFF}
+html[data-theme=dark] .s{color:#6FD3B0}
+html[data-theme=dark] .n{color:#E0A45F}
+html[data-theme=dark] .c{color:#5C6A7C}
+@media (max-width:640px){
+ .doc{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 44px)}
+ .sheet{border-radius:14px;padding:18px 16px 22px;border-color:transparent;
+  box-shadow:0 1px 0 rgba(16,24,40,.04)}
+ .l{font-size:1em;line-height:1.95}
+ .l.code{font-size:.9em}
+ .l.h1{font-size:1.12em;margin:26px 0 8px}
+}
+@media (min-width:641px){.l.code{font-size:.94em}}
+@media print{
+ .bar{display:none}.doc{max-width:none;padding:0}
+ .sheet{border:0;box-shadow:none;padding:0}
+ body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="tt">Docker</div>
+  <div class="dot" title="Linux"></div>
+  <button class="tg" aria-label="切换日夜">☾</button>
+</div>
+<main class="doc">
+  <article class="sheet">
+<div class="l h1"># ubuntu 安装 </div>
+<div class="l code">curl -fsSL https://get.<i class="k">docker</i>.com | sh</div>
+<div class="l e"></div>
+<div class="l h1"># docker compose 安装 </div>
+<div class="l code"><i class="k">sudo</i> <i class="k">apt</i> install <i class="k">docker</i>-compose-plugin</div>
+<div class="l e"></div>
+<div class="l h1"># 验证 </div>
+<div class="l code"><i class="k">docker</i> --version</div>
+<div class="l code"><i class="k">docker</i> compose version </div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">docker</i> run -d -p <i class="n">80</i>:<i class="n">80</i> <i class="k">nginx</i> </div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">docker</i> pull &lt;image&gt;</div>
+<div class="l code"><i class="k">docker</i> images </div>
+<div class="l code"><i class="k">docker</i> <i class="k">ps</i> -a </div>
+<div class="l code"><i class="k">docker</i> stop &lt;container_id&gt;</div>
+<div class="l code"><i class="k">docker</i> <i class="k">rm</i> &lt;container_id&gt;</div>
+<div class="l code"><i class="k">docker</i> exec -it &lt;container_id&gt; bash </div>
+<div class="l code"><i class="k">docker</i> logs &lt;container_id&gt;</div>
+<div class="l code"><i class="k">docker</i> rmi &lt;image_id&gt;</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l h1 code"><i class="c"># Dockerfile </i></div>
+<div class="l code">FROM openjdk:<i class="n">17</i>-jdk-slim</div>
+<div class="l code">WORKDIR /app </div>
+<div class="l code">COPY target/my-app.jar app.jar</div>
+<div class="l code">EXPOSE <i class="n">8080</i></div>
+<div class="l code">CMD [<i class="s">"java"</i>, <i class="s">"-jar"</i>, <i class="s">"app.jar"</i>]</div>
+<div class="l h1 code"><i class="c"># docker build -t my-app:latest . </i></div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l h1 code"><i class="c"># docker-compose.yml</i></div>
+<div class="l h3 code">services:</div>
+<div class="l h3 code">  background:</div>
+<div class="l">    build: . # 使用当前目录下 Dockerfile 现场构建</div>
+<div class="l code">    container_name: project_src</div>
+<div class="l h3 code">    networks:</div>
+<div class="l code">      - sync_net</div>
+<div class="l h3 code">    ports:</div>
+<div class="l code">      - <i class="s">"8080:8080"</i></div>
+<div class="l">    depends_on: # 启动顺序</div>
+<div class="l code">      - db</div>
+<div class="l code">      - redis</div>
+<div class="l code">    restart: always</div>
+<div class="l e"></div>
+<div class="l h3 code">  db:</div>
+<div class="l code">    image: mysql:<i class="n">8.0</i></div>
+<div class="l code">    container_name: mysql</div>
+<div class="l h3 code">    networks:</div>
+<div class="l code">      - sync_net</div>
+<div class="l h3 code">    environment:</div>
+<div class="l code">      MYSQL_ROOT_PASSWORD: passwd</div>
+<div class="l h3 code">    volumes:</div>
+<div class="l code">      - mysql_data:/var/lib/mysql</div>
+<div class="l h3 code">    ports:</div>
+<div class="l code">      - <i class="s">"3306:3306"</i></div>
+<div class="l code">    restart: always</div>
+<div class="l e"></div>
+<div class="l h3 code">  redis:</div>
+<div class="l code">    image: redis:<i class="n">7</i>-alpine</div>
+<div class="l code">    container_name: redis</div>
+<div class="l h3 code">    networks:</div>
+<div class="l code">      - sync_net</div>
+<div class="l code">    command: [<i class="s">"redis-server"</i>, <i class="s">"--requirepass"</i>, <i class="s">"passwd"</i>, <i class="s">"--appendonly"</i>, <i class="s">"yes"</i>]</div>
+<div class="l h3 code">    volumes:</div>
+<div class="l code">      - redis_data:/data</div>
+<div class="l h3 code">    ports:</div>
+<div class="l code">      - <i class="s">"6379:6379"</i></div>
+<div class="l code">    restart: always</div>
+<div class="l e"></div>
+<div class="l h3 code">volumes:</div>
+<div class="l h3 code">  mysql_data:</div>
+<div class="l code">    driver: local</div>
+<div class="l h3 code">  redis_data:</div>
+<div class="l code">    driver: local</div>
+<div class="l e"></div>
+<div class="l h3 code">networks:</div>
+<div class="l h3 code">  sync_net:</div>
+<div class="l code">    driver: bridge</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">docker</i> compose pull </div>
+<div class="l code"><i class="k">docker</i> compose -f compose.yml up -d </div>
+<div class="l code"><i class="k">docker</i> compose <i class="k">ps</i> </div>
+<div class="l code"><i class="k">docker</i> compose down </div>
+<div class="l code"><i class="k">docker</i> compose stop </div>
+<div class="l code"><i class="k">docker</i> compose restart</div>
+<div class="l">docker compose logs -f 服务名 </div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l h1"># 环境变量</div>
+<div class="l code">-<i class="a">-&gt;</i> MySQL</div>
+<div class="l code">MYSQL_ROOT_PASSWORD</div>
+<div class="l code">MYSQL_DATABASE</div>
+<div class="l e"></div>
+<div class="l code">-<i class="a">-&gt;</i> Redis</div>
+<div class="l code">REDIS_ARGS=<i class="s">"--requirepass mainredis --appendonly yes"</i></div>
+<div class="l e"></div>
+<div class="l code">-<i class="a">-&gt;</i> Elasticsearch</div>
+<div class="l code">ELASTIC_PASSWORD</div>
+<div class="l e"></div>
+<div class="l code">-<i class="a">-&gt;</i> Postgre</div>
+<div class="l code">POSTGRES_USER</div>
+<div class="l code">POSTGRES_PASSWORD</div>
+<div class="l code">POSTGRES_DB</div>
+<div class="l e"></div>
+<div class="l code">-<i class="a">-&gt;</i> Mongo</div>
+<div class="l code">MONGO_INITDB_ROOT_USERNAME</div>
+<div class="l code">MONGO_INITDB_ROOT_PASSWORD</div>
+<div class="l e"></div>
+<div class="l code">-<i class="a">-&gt;</i> RabbitMQ</div>
+<div class="l code">RABBITMQ_DEFAULT_USER</div>
+<div class="l code">RABBITMQ_DEFAULT_PASS</div>
+<div class="l e"></div>
+<div class="l code">-<i class="a">-&gt;</i> Neo4j</div>
+<div class="l code">NEO4J_AUTH=neo4j/password</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l h1"># Docker 看门狗</div>
+<div class="l">docker update --restart=on-failure 容器名/容器ID</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">systemctl</i> edit <i class="k">docker</i> </div>
+<div class="l e"></div>
+<div class="l code">[Service]</div>
+<div class="l h1"># 看门狗超时30s，程序内部15s喂一次</div>
+<div class="l code">Type=notify</div>
+<div class="l code">WatchdogSec=30s</div>
+<div class="l code">Restart=on-failure</div>
+<div class="l code">RestartSec=<i class="n">5</i></div>
+<div class="l e"></div>
+<div class="l code">// Ctrl+O Ctrl+X</div>
+<div class="l e"></div>
+<div class="l">// 生效配置</div>
+<div class="l code"><i class="k">systemctl</i> daemon-reload</div>
+<div class="l code"><i class="k">systemctl</i> restart <i class="k">docker</i></div>
+<div class="l e"></div>
+<div class="l">// 验证</div>
+<div class="l code"><i class="k">systemctl</i> show <i class="k">docker</i> | <i class="k">grep</i> -E <i class="s">"WatchdogSec|Restart"</i></div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 开启 live-restore dockerd重启时候容器继续跑而不中断</div>
+<div class="l code"><i class="k">cat</i> &gt; /etc/<i class="k">docker</i>/daemon.json &lt;&lt;EOF</div>
+<div class="l code">{</div>
+<div class="l code">  <i class="s">"live-restore"</i>: true</div>
+<div class="l code">}</div>
+<div class="l code">EOF</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">systemctl</i> restart <i class="k">docker</i></div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 配置系统兜底看门狗 </div>
+<div class="l code"><i class="k">vim</i> /etc/systemd/system.conf</div>
+<div class="l">找到 #RuntimeWatchdogSec=<i class="n">0</i> <i class="a">-&gt;</i> 改为 <i class="n">60</i> </div>
+<div class="l e"></div>
+<div class="l code"><i class="k">echo</i> <i class="s">"softdog"</i> &gt; /etc/modules-load.d/softdog.conf</div>
+<div class="l code"><i class="k">systemctl</i> restart systemd-modules-load</div>
+<div class="l e"></div>
+<div class="l code">lsmod | <i class="k">grep</i> softdog</div>
+<div class="l code"><i class="k">ls</i> /dev/watchdog</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">systemctl</i> daemon-reexec</div>
+<div class="l e"></div>
+<div class="l e"></div>
+  </article>
+</main>
+<script>
+(function(){
+ var r=document.documentElement,b=document.querySelector('.tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.addEventListener('click',function(){
+   r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+   try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>

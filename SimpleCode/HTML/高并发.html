@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="Java">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>高并发</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --bg:#f7f8fa;--fg:#1b2330;--fg2:#4a5566;--dim:#8b96a8;--line:#e6e9f0;--card:#fff;--acc:#2563eb;
+ --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+html[data-lang=Java]{--acc:#E36B1B}
+html[data-lang=Python]{--acc:#2F6FBF}
+html[data-lang=Frontend]{--acc:#7C4DFF}
+html[data-lang=DataBase]{--acc:#0E9A6E}
+html[data-lang=Linux]{--acc:#5A6880}
+html[data-lang=CICD]{--acc:#D93B3B}
+html[data-theme=dark][data-lang=Java]{--acc:#F0913F}
+html[data-theme=dark][data-lang=Python]{--acc:#71A9EC}
+html[data-theme=dark][data-lang=Frontend]{--acc:#A98BFF}
+html[data-theme=dark][data-lang=DataBase]{--acc:#3FC79B}
+html[data-theme=dark][data-lang=Linux]{--acc:#93A3BB}
+html[data-theme=dark][data-lang=CICD]{--acc:#F07A7A}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+ font-size:16px;line-height:1.9;letter-spacing:.1px;overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;
+ background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.5);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bar a.back{display:grid;place-items:center;width:34px;height:34px;margin-left:-6px;border-radius:10px;
+ color:var(--fg2);font-size:18px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bar a.back:active{background:var(--line)}
+.bar .tt{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.bar .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tg{border:0;background:none;color:var(--fg2);font-size:17px;width:34px;height:34px;border-radius:10px;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg:active{background:var(--line)}
+.doc{max-width:820px;margin:0 auto;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:26px 26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 10px 30px rgba(16,24,40,.05)}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;
+ margin:0;color:var(--fg2);font-size:.98em}
+.l.e{height:.72em}
+.l.code{font-family:var(--mono);font-size:.92em;line-height:1.8;color:var(--fg);
+ letter-spacing:0;font-feature-settings:"liga" 0}
+.l.h1{margin:30px 0 10px;padding:2px 0 2px 13px;font-size:1.16em;font-weight:800;color:var(--fg);
+ line-height:1.5;position:relative;letter-spacing:-.1px}
+.l.h1::before{content:"";position:absolute;left:0;top:.28em;bottom:.28em;width:4px;
+ border-radius:3px;background:var(--acc)}
+.l.h1:first-child{margin-top:2px}
+.l.h2{margin:24px 0 8px;font-size:1.05em;font-weight:800;color:var(--fg);line-height:1.5}
+.l.h3{margin:20px 0 6px;font-weight:700;color:var(--fg)}
+.l.h1+.l,.l.h2+.l,.l.h3+.l{margin-top:0}
+i{font-style:normal}
+.k{color:#8B3FD9;font-weight:600}
+.s{color:#0B7F63}
+.n{color:#B4651B}
+.c{color:var(--dim);font-style:italic}
+.b{color:color-mix(in srgb,var(--dim) 88%,transparent)}
+.a{color:var(--acc);font-weight:700}
+html[data-theme=dark] .k{color:#C89BFF}
+html[data-theme=dark] .s{color:#6FD3B0}
+html[data-theme=dark] .n{color:#E0A45F}
+html[data-theme=dark] .c{color:#5C6A7C}
+@media (max-width:640px){
+ .doc{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 44px)}
+ .sheet{border-radius:14px;padding:18px 16px 22px;border-color:transparent;
+  box-shadow:0 1px 0 rgba(16,24,40,.04)}
+ .l{font-size:1em;line-height:1.95}
+ .l.code{font-size:.9em}
+ .l.h1{font-size:1.12em;margin:26px 0 8px}
+}
+@media (min-width:641px){.l.code{font-size:.94em}}
+@media print{
+ .bar{display:none}.doc{max-width:none;padding:0}
+ .sheet{border:0;box-shadow:none;padding:0}
+ body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="tt">高并发</div>
+  <div class="dot" title="Java"></div>
+  <button class="tg" aria-label="切换日夜">☾</button>
+</div>
+<main class="doc">
+  <article class="sheet">
+<div class="l">// 三种线程开启方式 </div>
+<div class="l code"><i class="k">class</i> MyThread <i class="k">extends</i> Thread {</div>
+<div class="l code">    @Override</div>
+<div class="l code">    <i class="k">public</i> <i class="k">void</i> run() {</div>
+<div class="l code">        <i class="k">for</i> (<i class="k">int</i> i = <i class="n">0</i>; i &lt; <i class="n">100</i>; i++) {</div>
+<div class="l">            System.out.println("线程任务执行" + i);</div>
+<div class="l code">        }</div>
+<div class="l code">    }</div>
+<div class="l code">}</div>
+<div class="l">// 启动</div>
+<div class="l code">MyThread mt = <i class="k">new</i> MyThread();</div>
+<div class="l code">mt.start();</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">class</i> MyRunnable <i class="k">implements</i> Runnable {</div>
+<div class="l code">    @Override</div>
+<div class="l code">    <i class="k">public</i> <i class="k">void</i> run() {</div>
+<div class="l code">        <i class="k">for</i> (<i class="k">int</i> i = <i class="n">0</i>; i &lt; <i class="n">100</i>; i++) {</div>
+<div class="l">            System.out.println("自己的线程任务" + i);</div>
+<div class="l code">        }</div>
+<div class="l code">    }</div>
+<div class="l code">}</div>
+<div class="l">// 启动（共用同一个 Runnable 实例，容易发生线程安全竞争）</div>
+<div class="l code">MyRunnable mr = <i class="k">new</i> MyRunnable();</div>
+<div class="l code"><i class="k">new</i> Thread(mr, <i class="s">"threadName"</i>).start();</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">class</i> MyCallable <i class="k">implements</i> Callable&lt;Integer&gt; {</div>
+<div class="l code">    @Override</div>
+<div class="l code">    <i class="k">public</i> Integer call() <i class="k">throws</i> Exception {</div>
+<div class="l code">        <i class="k">int</i> sum = <i class="n">0</i>;</div>
+<div class="l code">        <i class="k">for</i> (<i class="k">int</i> i = <i class="n">0</i>; i &lt;= <i class="n">99</i>; i++) sum += i;</div>
+<div class="l code">        <i class="k">return</i> sum;</div>
+<div class="l code">    }</div>
+<div class="l code">}</div>
+<div class="l">// 启动</div>
+<div class="l code">FutureTask&lt;Integer&gt; task = <i class="k">new</i> FutureTask&lt;&gt;(<i class="k">new</i> MyCallable());</div>
+<div class="l code"><i class="k">new</i> Thread(task, <i class="s">"threadName"</i>).start();</div>
+<div class="l">Integer result = task.get();   // 阻塞方法，拿到返回值前会卡住</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 线程常用API</div>
+<div class="l">thread.getName();                 // 获取线程名</div>
+<div class="l">thread.setName("threadName");     // 设置线程名</div>
+<div class="l">Thread.currentThread();           // 获取当前线程（静态方法）</div>
+<div class="l">Thread.sleep(1000);               // 休眠 1000ms（静态方法）</div>
+<div class="l">thread.setPriority(<i class="n">10</i>);           // 设置优先级 <i class="n">1</i>~<i class="n">10</i>（默认 <i class="n">5</i>，越大抢到 CPU 概率越大）</div>
+<div class="l">thread.setDaemon(true);           // 设为守护线程</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 中断机制</div>
+<div class="l">thread.interrupt();                        // 打中断标记（协作式，不是强杀）</div>
+<div class="l">boolean wasInterrupted = Thread.interrupted(); // 静态：返回并清除当前线程的中断标记</div>
+<div class="l">Thread.currentThread().isInterrupted();    // 实例：查询当前线程是否被中断</div>
+<div class="l">thread.isInterrupted();                    // 查询指定线程的中断标记</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// ThreadLocal: 线程局部变量，每个线程一份，互不干扰</div>
+<div class="l code">ThreadLocal&lt;String&gt; threadLocal = <i class="k">new</i> ThreadLocal&lt;&gt;();</div>
+<div class="l code">threadLocal.set(<i class="s">"value"</i>);</div>
+<div class="l code">String value = threadLocal.get();</div>
+<div class="l">threadLocal.remove();                      // 用完记得 remove，防内存泄漏</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 同步代码块</div>
+<div class="l code"><i class="k">class</i> TicketTask1 <i class="k">implements</i> Runnable {</div>
+<div class="l code">    <i class="k">int</i> tickets = <i class="n">100</i>;</div>
+<div class="l e"></div>
+<div class="l code">    @Override</div>
+<div class="l code">    <i class="k">public</i> <i class="k">void</i> run() {</div>
+<div class="l code">        <i class="k">while</i> (<i class="k">true</i>) {</div>
+<div class="l">            synchronized (TicketTask1.class) {   // 同步代码块，锁 = 类字节码对象</div>
+<div class="l code">                <i class="k">if</i> (tickets == <i class="n">0</i>) <i class="k">break</i>;</div>
+<div class="l">                System.out.println(Thread.currentThread().getName() + "卖出第" + tickets + "张票");</div>
+<div class="l code">                tickets--;</div>
+<div class="l code">            }</div>
+<div class="l code">        }</div>
+<div class="l code">    }</div>
+<div class="l code">}</div>
+<div class="l">// 同步方法：static 锁类对象，非 static 锁 this</div>
+<div class="l code"><i class="c">// static synchronized void method() {}</i></div>
+<div class="l code"><i class="c">// private synchronized void method() {}</i></div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// ReentrantLock 可重入锁</div>
+<div class="l code"><i class="k">class</i> TicketTask2 <i class="k">implements</i> Runnable {</div>
+<div class="l code">    <i class="k">int</i> tickets = <i class="n">100</i>;</div>
+<div class="l code">    ReentrantLock lock = <i class="k">new</i> ReentrantLock();</div>
+<div class="l e"></div>
+<div class="l code">    @Override</div>
+<div class="l code">    <i class="k">public</i> <i class="k">void</i> run() {</div>
+<div class="l code">        <i class="k">while</i> (<i class="k">true</i>) {</div>
+<div class="l code">            <i class="k">try</i> {</div>
+<div class="l">                lock.lock();                 // 上锁</div>
+<div class="l code">                <i class="k">if</i> (tickets == <i class="n">0</i>) <i class="k">break</i>;</div>
+<div class="l">                System.out.println(Thread.currentThread().getName() + "卖出第" + tickets + "张票");</div>
+<div class="l code">                tickets--;</div>
+<div class="l code">            } <i class="k">finally</i> {</div>
+<div class="l">                lock.unlock();               // 必须在 finally 里解锁</div>
+<div class="l code">            }</div>
+<div class="l code">        }</div>
+<div class="l code">    }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 线程池 </div>
+<div class="l code">ThreadPoolExecutor pool = <i class="k">new</i> ThreadPoolExecutor(</div>
+<div class="l">        <i class="n">2</i>,                                    // 核心线程数（正式员工）</div>
+<div class="l">        <i class="n">5</i>,                                    // 最大线程数（正式 + 临时工）</div>
+<div class="l">        <i class="n">60</i>, TimeUnit.SECONDS,                 // 空闲时间 + 单位</div>
+<div class="l">        new ArrayBlockingQueue&lt;&gt;(<i class="n">10</i>),         // 任务队列（有界，指定排队人数）</div>
+<div class="l">        Executors.defaultThreadFactory(),     // 线程工厂</div>
+<div class="l">        new ThreadPoolExecutor.CallerRunsPolicy() // 拒绝策略</div>
+<div class="l code">);</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">for</i> (<i class="k">int</i> i = <i class="n">1</i>; i &lt;= <i class="n">16</i>; i++) {</div>
+<div class="l">    pool.submit(() <i class="a">-&gt;</i> System.out.println(Thread.currentThread().getName() + " 提交了任务"));</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l">// 拒绝策略</div>
+<div class="l">策略	            行为</div>
+<div class="l">AbortPolicy（默认）	丢弃任务并抛 RejectedExecutionException</div>
+<div class="l">DiscardPolicy	    丢弃任务，不抛异常（不推荐）</div>
+<div class="l">DiscardOldestPolicy	抛弃队列里等最久的任务，再收当前任务</div>
+<div class="l">CallerRunsPolicy	由调用线程自己执行，绕过线程池，到主线程里面执行</div>
+<div class="l e"></div>
+<div class="l">// 自定义拒绝策略示例</div>
+<div class="l code"><i class="k">new</i> ThreadPoolExecutor.AbortPolicy() {</div>
+<div class="l code">    @Override</div>
+<div class="l code">    <i class="k">public</i> <i class="k">void</i> rejectedExecution(Runnable r, ThreadPoolExecutor e) {</div>
+<div class="l">        log.error("线程池饱和, 任务被拒绝");</div>
+<div class="l code">        <i class="k">super</i>.rejectedExecution(r, e);</div>
+<div class="l code">    }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// volatile 保证全局可见性</div>
+<div class="l code"><i class="k">static</i> <i class="k">volatile</i> <i class="k">boolean</i> running = <i class="k">true</i>;</div>
+  </article>
+</main>
+<script>
+(function(){
+ var r=document.documentElement,b=document.querySelector('.tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.addEventListener('click',function(){
+   r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+   try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>

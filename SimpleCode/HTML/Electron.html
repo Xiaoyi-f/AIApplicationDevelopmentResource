@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="Frontend">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>Electron</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --bg:#f7f8fa;--fg:#1b2330;--fg2:#4a5566;--dim:#8b96a8;--line:#e6e9f0;--card:#fff;--acc:#2563eb;
+ --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+html[data-lang=Java]{--acc:#E36B1B}
+html[data-lang=Python]{--acc:#2F6FBF}
+html[data-lang=Frontend]{--acc:#7C4DFF}
+html[data-lang=DataBase]{--acc:#0E9A6E}
+html[data-lang=Linux]{--acc:#5A6880}
+html[data-lang=CICD]{--acc:#D93B3B}
+html[data-theme=dark][data-lang=Java]{--acc:#F0913F}
+html[data-theme=dark][data-lang=Python]{--acc:#71A9EC}
+html[data-theme=dark][data-lang=Frontend]{--acc:#A98BFF}
+html[data-theme=dark][data-lang=DataBase]{--acc:#3FC79B}
+html[data-theme=dark][data-lang=Linux]{--acc:#93A3BB}
+html[data-theme=dark][data-lang=CICD]{--acc:#F07A7A}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+ font-size:16px;line-height:1.9;letter-spacing:.1px;overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;
+ background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.5);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bar a.back{display:grid;place-items:center;width:34px;height:34px;margin-left:-6px;border-radius:10px;
+ color:var(--fg2);font-size:18px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bar a.back:active{background:var(--line)}
+.bar .tt{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.bar .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tg{border:0;background:none;color:var(--fg2);font-size:17px;width:34px;height:34px;border-radius:10px;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg:active{background:var(--line)}
+.doc{max-width:820px;margin:0 auto;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:26px 26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 10px 30px rgba(16,24,40,.05)}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;
+ margin:0;color:var(--fg2);font-size:.98em}
+.l.e{height:.72em}
+.l.code{font-family:var(--mono);font-size:.92em;line-height:1.8;color:var(--fg);
+ letter-spacing:0;font-feature-settings:"liga" 0}
+.l.h1{margin:30px 0 10px;padding:2px 0 2px 13px;font-size:1.16em;font-weight:800;color:var(--fg);
+ line-height:1.5;position:relative;letter-spacing:-.1px}
+.l.h1::before{content:"";position:absolute;left:0;top:.28em;bottom:.28em;width:4px;
+ border-radius:3px;background:var(--acc)}
+.l.h1:first-child{margin-top:2px}
+.l.h2{margin:24px 0 8px;font-size:1.05em;font-weight:800;color:var(--fg);line-height:1.5}
+.l.h3{margin:20px 0 6px;font-weight:700;color:var(--fg)}
+.l.h1+.l,.l.h2+.l,.l.h3+.l{margin-top:0}
+i{font-style:normal}
+.k{color:#8B3FD9;font-weight:600}
+.s{color:#0B7F63}
+.n{color:#B4651B}
+.c{color:var(--dim);font-style:italic}
+.b{color:color-mix(in srgb,var(--dim) 88%,transparent)}
+.a{color:var(--acc);font-weight:700}
+html[data-theme=dark] .k{color:#C89BFF}
+html[data-theme=dark] .s{color:#6FD3B0}
+html[data-theme=dark] .n{color:#E0A45F}
+html[data-theme=dark] .c{color:#5C6A7C}
+@media (max-width:640px){
+ .doc{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 44px)}
+ .sheet{border-radius:14px;padding:18px 16px 22px;border-color:transparent;
+  box-shadow:0 1px 0 rgba(16,24,40,.04)}
+ .l{font-size:1em;line-height:1.95}
+ .l.code{font-size:.9em}
+ .l.h1{font-size:1.12em;margin:26px 0 8px}
+}
+@media (min-width:641px){.l.code{font-size:.94em}}
+@media print{
+ .bar{display:none}.doc{max-width:none;padding:0}
+ .sheet{border:0;box-shadow:none;padding:0}
+ body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="tt">Electron</div>
+  <div class="dot" title="Frontend"></div>
+  <button class="tg" aria-label="切换日夜">☾</button>
+</div>
+<main class="doc">
+  <article class="sheet">
+<div class="l">三大进程架构</div>
+<div class="l"><i class="n">1</i>.主进程 Main -- Node.js 环境 </div>
+<div class="l"><i class="n">2</i>.渲染进程 Renderer -- Chromium 环境</div>
+<div class="l"><i class="n">3</i>.Preload 预加载 -- 安全地暴漏API给渲染进程</div>
+<div class="l e"></div>
+<div class="l">渲染进程（网页） --invoke-<i class="a">-&gt;</i> preload（暴露 API） --ipcRenderer.invoke-<i class="a">-&gt;</i> 主进程（有 Node 权限）</div>
+<div class="l code">      <i class="a">↑</i>                                                                      <i class="a">↓</i></div>
+<div class="l">      <i class="b">└──────────────────────</i> 返回结果（Promise）<i class="b">────────────────────────────┘</i></div>
+<div class="l e"></div>
+<div class="l h1"># 安装 Electron（开发依赖）</div>
+<div class="l code">pnpm add -D electron </div>
+<div class="l e"></div>
+<div class="l h1"># 同时安装 electron-vite（构建工具）和 vue 插件</div>
+<div class="l code">pnpm add -D electron-vite @vitejs/plugin-vue</div>
+<div class="l code">pnpm add vue</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l h1 code"># package.json</div>
+<div class="l code">{</div>
+<div class="l code">  <i class="s">"scripts"</i>: {</div>
+<div class="l code">    <i class="s">"dev"</i>: <i class="s">"electron-vite dev"</i>,</div>
+<div class="l code">    <i class="s">"build"</i>: <i class="s">"electron-vite build"</i>,</div>
+<div class="l code">    <i class="s">"build:win"</i>: <i class="s">"electron-vite build &amp;&amp; electron-builder --win"</i></div>
+<div class="l code">  }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 目录结构</div>
+<div class="l code">electron-vue-demo/</div>
+<div class="l"><i class="b">├─</i> package.json                 # 依赖 + 脚本</div>
+<div class="l"><i class="b">├─</i> electron.vite.config.js      # electron-vite 配置</div>
+<div class="l"><i class="b">├─</i> index.html                   # 渲染进程入口 HTML</div>
+<div class="l code"><i class="b">├─</i> src/</div>
+<div class="l"><i class="b">│</i>  <i class="b">├─</i> main/index.js             # 主进程（管窗口/系统）</div>
+<div class="l"><i class="b">│</i>  <i class="b">├─</i> preload/index.js          # 预加载脚本（安全桥）</div>
+<div class="l"><i class="b">│</i>  <i class="b">└─</i> renderer/                 # 渲染进程（Vue 前端）</div>
+<div class="l"><i class="b">│</i>     <i class="b">├─</i> main.js                # Vue 入口</div>
+<div class="l code"><i class="b">│</i>     <i class="b">└─</i> App.vue</div>
+<div class="l code"><i class="b">└─</i> build/</div>
+<div class="l">   <i class="b">└─</i> icon.ico                  # 应用图标</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="c">// electron.vite.config.js </i></div>
+<div class="l code"><i class="k">import</i> { defineConfig, externalizeDepsPlugin } <i class="k">from</i> <i class="s">'electron-vite'</i></div>
+<div class="l code"><i class="k">import</i> vue <i class="k">from</i> <i class="s">'@vitejs/plugin-vue'</i></div>
+<div class="l code"><i class="k">import</i> { resolve } <i class="k">from</i> <i class="s">'path'</i></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">export</i> <i class="k">default</i> defineConfig({</div>
+<div class="l code">    main: {</div>
+<div class="l code">        plugins: [externalizeDepsPlugin()]</div>
+<div class="l code">    },</div>
+<div class="l code">    preload: {</div>
+<div class="l code">        plugins: [externalizeDepsPlugin()]</div>
+<div class="l code">    },</div>
+<div class="l code">    renderer: {</div>
+<div class="l code">        plugins: [vue()],</div>
+<div class="l">        base: './'          // ★ 关键：相对路径，防止打包后白屏</div>
+<div class="l code">    }</div>
+<div class="l code">})</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="c">// main/index.js</i></div>
+<div class="l code"><i class="k">const</i> { app, BrowserWindow, ipcMain } = require(<i class="s">'electron'</i>)</div>
+<div class="l code"><i class="k">const</i> path = require(<i class="s">'path'</i>)</div>
+<div class="l code"><i class="k">const</i> { autoUpdater } = require(<i class="s">'electron-updater'</i>)</div>
+<div class="l code"><i class="k">const</i> log = require(<i class="s">'electron-log'</i>)</div>
+<div class="l e"></div>
+<div class="l code">log.initialize()</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">function</i> createWindow() {</div>
+<div class="l code">    <i class="k">const</i> win = <i class="k">new</i> BrowserWindow({</div>
+<div class="l code">        width: <i class="n">1200</i>,</div>
+<div class="l code">        height: <i class="n">800</i>,</div>
+<div class="l code">        webPreferences: {</div>
+<div class="l code">            preload: path.join(__dirname, <i class="s">'../preload/index.js'</i>),</div>
+<div class="l">            contextIsolation: true,   // 隔离上下文（安全）</div>
+<div class="l">            nodeIntegration: false,    // 禁用渲染进程的 Node（安全）</div>
+<div class="l">            sandbox: true              // 沙箱（安全）</div>
+<div class="l code">        }</div>
+<div class="l code">    })</div>
+<div class="l e"></div>
+<div class="l code">    <i class="k">if</i> (!app.isPackaged) {</div>
+<div class="l">        // 开发模式：加载 Vite 开发服务器</div>
+<div class="l code">        win.loadURL(<i class="s">'http://localhost:5173'</i>)</div>
+<div class="l code">    } <i class="k">else</i> {</div>
+<div class="l">        // 生产模式：加载打包后的 HTML</div>
+<div class="l code">        win.loadFile(path.join(__dirname, <i class="s">'../renderer/index.html'</i>))</div>
+<div class="l code">    }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l code">app.whenReady().then(() <i class="a">=&gt;</i> {</div>
+<div class="l code">    createWindow()</div>
+<div class="l">    autoUpdater.checkForUpdatesAndNotify()   // 启动时检查更新</div>
+<div class="l e"></div>
+<div class="l code">    app.on(<i class="s">'activate'</i>, () <i class="a">=&gt;</i> {</div>
+<div class="l">        // Mac 上点击 Dock 图标且没有窗口时，重新创建</div>
+<div class="l code">        <i class="k">if</i> (BrowserWindow.getAllWindows().length === <i class="n">0</i>) createWindow()</div>
+<div class="l code">    })</div>
+<div class="l code">})</div>
+<div class="l e"></div>
+<div class="l code">app.on(<i class="s">'window-all-closed'</i>, () <i class="a">=&gt;</i> {</div>
+<div class="l">    // 非 Mac 平台，关闭所有窗口就退出</div>
+<div class="l code">    <i class="k">if</i> (process.platform !== <i class="s">'darwin'</i>) app.quit()</div>
+<div class="l code">})</div>
+<div class="l e"></div>
+<div class="l">// IPC 示例：invoke/handle 双向异步通信</div>
+<div class="l code">ipcMain.handle(<i class="s">'save-file'</i>, <i class="k">async</i> (_, content) <i class="a">=&gt;</i> {</div>
+<div class="l">    log.info('收到内容：', content)</div>
+<div class="l code">    <i class="k">return</i> <i class="s">'ok'</i></div>
+<div class="l code">})</div>
+<div class="l e"></div>
+<div class="l">// 自动更新事件</div>
+<div class="l code">autoUpdater.on(<i class="s">'update-available'</i>, () <i class="a">=&gt;</i> {</div>
+<div class="l">    log.info('发现新版本')</div>
+<div class="l code">})</div>
+<div class="l code">autoUpdater.on(<i class="s">'download-progress'</i>, (progress) <i class="a">=&gt;</i> {</div>
+<div class="l">    log.info('下载进度', progress.percent)</div>
+<div class="l code">})</div>
+<div class="l code">autoUpdater.on(<i class="s">'update-downloaded'</i>, () <i class="a">=&gt;</i> {</div>
+<div class="l">    autoUpdater.quitAndInstall()   // 下载完，重启安装</div>
+<div class="l code">})</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="c">// preload/index.js</i></div>
+<div class="l code"><i class="k">const</i> { contextBridge, ipcRenderer } = require(<i class="s">'electron'</i>)</div>
+<div class="l e"></div>
+<div class="l code">contextBridge.exposeInMainWorld(<i class="s">'appAPI'</i>, {</div>
+<div class="l code">    saveFile: (content) <i class="a">=&gt;</i> ipcRenderer.invoke(<i class="s">'save-file'</i>, content)</div>
+<div class="l code">})</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 在 Vue 组件里</div>
+<div class="l">const result = await window.appAPI.saveFile('要保存的内容')</div>
+<div class="l">console.log(result)   // 'ok'（主进程返回的）</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">渲染进程:  window.appAPI.saveFile(content)</div>
+<div class="l code">   <i class="a">↓</i></div>
+<div class="l">preload:   contextBridge 暴露的 saveFile <i class="a">→</i> ipcRenderer.invoke('save-file', content)</div>
+<div class="l code">   <i class="a">↓</i></div>
+<div class="l">主进程:    ipcMain.handle('save-file', async (_, content) <i class="a">=&gt;</i> { ... return 'ok' })</div>
+<div class="l code">   <i class="a">↓</i></div>
+<div class="l">返回 'ok' <i class="a">→</i> preload <i class="a">→</i> 渲染进程拿到 result</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">invoke / handle	✅ 双向，能拿到返回值	查数据、存文件（要结果）</div>
+<div class="l">send / on	    ❌ 单向，只发不收	    通知、触发（不要结果）</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="c">// src/renderer/main.js</i></div>
+<div class="l code"><i class="k">import</i> { createApp } <i class="k">from</i> <i class="s">'vue'</i></div>
+<div class="l code"><i class="k">import</i> App <i class="k">from</i> <i class="s">'./App.vue'</i></div>
+<div class="l e"></div>
+<div class="l code">createApp(App).mount(<i class="s">'#app'</i>)</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">pnpm build:win   # 打包 Windows 安装包</div>
+<div class="l e"></div>
+<div class="l code">autoUpdater.on(<i class="s">'update-downloaded'</i>, () <i class="a">=&gt;</i> {</div>
+<div class="l">    autoUpdater.quitAndInstall()   // 下载完自动重启安装</div>
+<div class="l code">})</div>
+<div class="l e"></div>
+<div class="l">事件	            触发时机	  动作</div>
+<div class="l">update-available	发现新版本	记日志（可提示用户）</div>
+<div class="l">download-progress	下载中	    更新进度条</div>
+<div class="l">update-downloaded	下载完成	quitAndInstall() 重启安装</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 注意</div>
+<div class="l e"></div>
+<div class="l"><i class="n">1</i>.路由刷新 <i class="n">404</i>	history 模式在file协议下刷新找不到文件	路由用 createWebHashHistory</div>
+<div class="l e"></div>
+<div class="l"><i class="n">2</i>.原生 .node 模块失效	打包进 asar 后路径变了	配置 asarUnpack: ["**/*.node"]</div>
+<div class="l e"></div>
+<div class="l"><i class="n">3</i>.Mac 自动更新被拦	没签名+公证	Mac 更新必须签名 + 公证</div>
+  </article>
+</main>
+<script>
+(function(){
+ var r=document.documentElement,b=document.querySelector('.tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.addEventListener('click',function(){
+   r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+   try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>

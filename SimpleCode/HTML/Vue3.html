@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="Frontend">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>Vue3</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --bg:#f7f8fa;--fg:#1b2330;--fg2:#4a5566;--dim:#8b96a8;--line:#e6e9f0;--card:#fff;--acc:#2563eb;
+ --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+html[data-lang=Java]{--acc:#E36B1B}
+html[data-lang=Python]{--acc:#2F6FBF}
+html[data-lang=Frontend]{--acc:#7C4DFF}
+html[data-lang=DataBase]{--acc:#0E9A6E}
+html[data-lang=Linux]{--acc:#5A6880}
+html[data-lang=CICD]{--acc:#D93B3B}
+html[data-theme=dark][data-lang=Java]{--acc:#F0913F}
+html[data-theme=dark][data-lang=Python]{--acc:#71A9EC}
+html[data-theme=dark][data-lang=Frontend]{--acc:#A98BFF}
+html[data-theme=dark][data-lang=DataBase]{--acc:#3FC79B}
+html[data-theme=dark][data-lang=Linux]{--acc:#93A3BB}
+html[data-theme=dark][data-lang=CICD]{--acc:#F07A7A}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+ font-size:16px;line-height:1.9;letter-spacing:.1px;overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;
+ background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.5);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bar a.back{display:grid;place-items:center;width:34px;height:34px;margin-left:-6px;border-radius:10px;
+ color:var(--fg2);font-size:18px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bar a.back:active{background:var(--line)}
+.bar .tt{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.bar .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tg{border:0;background:none;color:var(--fg2);font-size:17px;width:34px;height:34px;border-radius:10px;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg:active{background:var(--line)}
+.doc{max-width:820px;margin:0 auto;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:26px 26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 10px 30px rgba(16,24,40,.05)}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;
+ margin:0;color:var(--fg2);font-size:.98em}
+.l.e{height:.72em}
+.l.code{font-family:var(--mono);font-size:.92em;line-height:1.8;color:var(--fg);
+ letter-spacing:0;font-feature-settings:"liga" 0}
+.l.h1{margin:30px 0 10px;padding:2px 0 2px 13px;font-size:1.16em;font-weight:800;color:var(--fg);
+ line-height:1.5;position:relative;letter-spacing:-.1px}
+.l.h1::before{content:"";position:absolute;left:0;top:.28em;bottom:.28em;width:4px;
+ border-radius:3px;background:var(--acc)}
+.l.h1:first-child{margin-top:2px}
+.l.h2{margin:24px 0 8px;font-size:1.05em;font-weight:800;color:var(--fg);line-height:1.5}
+.l.h3{margin:20px 0 6px;font-weight:700;color:var(--fg)}
+.l.h1+.l,.l.h2+.l,.l.h3+.l{margin-top:0}
+i{font-style:normal}
+.k{color:#8B3FD9;font-weight:600}
+.s{color:#0B7F63}
+.n{color:#B4651B}
+.c{color:var(--dim);font-style:italic}
+.b{color:color-mix(in srgb,var(--dim) 88%,transparent)}
+.a{color:var(--acc);font-weight:700}
+html[data-theme=dark] .k{color:#C89BFF}
+html[data-theme=dark] .s{color:#6FD3B0}
+html[data-theme=dark] .n{color:#E0A45F}
+html[data-theme=dark] .c{color:#5C6A7C}
+@media (max-width:640px){
+ .doc{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 44px)}
+ .sheet{border-radius:14px;padding:18px 16px 22px;border-color:transparent;
+  box-shadow:0 1px 0 rgba(16,24,40,.04)}
+ .l{font-size:1em;line-height:1.95}
+ .l.code{font-size:.9em}
+ .l.h1{font-size:1.12em;margin:26px 0 8px}
+}
+@media (min-width:641px){.l.code{font-size:.94em}}
+@media print{
+ .bar{display:none}.doc{max-width:none;padding:0}
+ .sheet{border:0;box-shadow:none;padding:0}
+ body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="tt">Vue3</div>
+  <div class="dot" title="Frontend"></div>
+  <button class="tg" aria-label="切换日夜">☾</button>
+</div>
+<main class="doc">
+  <article class="sheet">
+<div class="l code">@ v-bind:attr v-model v-html v-<i class="k">if</i> v-show v-<i class="k">for</i>=<i class="s">"(item, index) in obj"</i> :key=<i class="s">"item.id"</i> -- @keyup.enter </div>
+<div class="l e"></div>
+<div class="l">ref.value 改动   <i class="a">→</i> 触发 $state 更新 <i class="a">→</i> 页面刷新</div>
+<div class="l">reactive 局部改动 <i class="a">→</i> 触发 $state 更新</div>
+<div class="l">reactive 整体改动 <i class="a">→</i> 不会触发，要改就改具体属性</div>
+<div class="l e"></div>
+<div class="l">// 改响应式数据后马上要操作DOM </div>
+<div class="l code"><i class="k">await</i> nextTick()</div>
+<div class="l e"></div>
+<div class="l">// 非public目录下静态资源</div>
+<div class="l code"><i class="k">const</i> imgUrl = <i class="k">new</i> URL(<i class="s">"./logo.png"</i>, <i class="k">import</i>.meta.url).href </div>
+<div class="l e"></div>
+<div class="l">// public目录下静态资源</div>
+<div class="l code"><i class="k">const</i> publicImg = <i class="s">"/logo.png"</i></div>
+<div class="l e"></div>
+<div class="l code"><i class="c">// .env VITE_XXX</i></div>
+<div class="l code"><i class="k">const</i> apiBase = <i class="k">import</i>.meta.env.VITE_API_BASE </div>
+<div class="l e"></div>
+<div class="l code">onMounted(() <i class="a">=&gt;</i> {})</div>
+<div class="l code">onUnmounted(() <i class="a">=&gt;</i> {})</div>
+<div class="l e"></div>
+<div class="l code"><i class="c">// () =&gt; obj.attr / deep: true</i></div>
+<div class="l code">watch(count, (newVal, oldVal) <i class="a">=&gt;</i> {</div>
+<div class="l code">    console.log(newVal, oldVal)</div>
+<div class="l code">})</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">const</i> double = computed(() <i class="a">=&gt;</i> count.value * <i class="n">2</i>)</div>
+<div class="l code"><i class="k">const</i> fullName = computed({</div>
+<div class="l code">    get() {</div>
+<div class="l code">        <i class="k">return</i> first.value + last.value</div>
+<div class="l code">    },</div>
+<div class="l code">    set() {</div>
+<div class="l">        console.log("更新了fullName")</div>
+<div class="l code">    }</div>
+<div class="l code">})</div>
+<div class="l e"></div>
+<div class="l">// 插槽</div>
+<div class="l code">&lt;template&gt;</div>
+<div class="l">    &lt;slot name="header"&gt;默认内容&lt;/slot&gt;</div>
+<div class="l code">&lt;/template&gt;</div>
+<div class="l code">&lt;Child&gt;</div>
+<div class="l">    &lt;template #header&gt;插槽内容&lt;/template&gt;</div>
+<div class="l code">&lt;/Child&gt;</div>
+<div class="l e"></div>
+<div class="l">// 父子通信 - props</div>
+<div class="l code">&lt;script setup&gt;</div>
+<div class="l code"><i class="k">import</i> { toRefs } <i class="k">from</i> <i class="s">"vue"</i></div>
+<div class="l code"><i class="k">const</i> props = defineProps({</div>
+<div class="l code">    message: String,</div>
+<div class="l code">    count: Number</div>
+<div class="l code">})</div>
+<div class="l">// 解构会切断响应 toRefs 保持</div>
+<div class="l code"><i class="k">const</i> { message, count } = toRefs(props)</div>
+<div class="l code">&lt;/script&gt;</div>
+<div class="l">&lt;Child message="你好" :count="<i class="n">123</i>" /&gt;</div>
+<div class="l e"></div>
+<div class="l">// 子父通信 - emit </div>
+<div class="l code">&lt;script setup&gt;</div>
+<div class="l code"><i class="k">const</i> emit = defineEmits([<i class="s">"event"</i>])</div>
+<div class="l code">emit(<i class="s">"event"</i>, data)</div>
+<div class="l code">&lt;/script&gt;</div>
+<div class="l code">&lt;Child @event=<i class="s">"backFunc"</i> /&gt;</div>
+<div class="l code">&lt;script setup&gt;</div>
+<div class="l code">    <i class="k">function</i> backFunc(data) {</div>
+<div class="l">        // data 子组件自动传递过来</div>
+<div class="l code">    }</div>
+<div class="l code">&lt;/script&gt;</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">import</i> { debounce, throttle } <i class="k">from</i> <i class="s">"lodash-es"</i></div>
+<div class="l e"></div>
+<div class="l">// 防抖</div>
+<div class="l code"><i class="k">const</i> debounceFunc = debounce(() <i class="a">=&gt;</i> {</div>
+<div class="l">    // 业务逻辑</div>
+<div class="l code">}, <i class="n">500</i>)</div>
+<div class="l e"></div>
+<div class="l">// 节流</div>
+<div class="l code"><i class="k">const</i> throttleFunc = throttle(() <i class="a">=&gt;</i> {</div>
+<div class="l">    // 业务逻辑</div>
+<div class="l code">}, <i class="n">500</i>)</div>
+<div class="l e"></div>
+<div class="l">// 取消</div>
+<div class="l code">debounceFunc.cancel()</div>
+<div class="l code">throttleFunc.cancel()</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">&lt;router-link to="/path"&gt;跳转&lt;/router-link&gt;</div>
+<div class="l code">&lt;router-view&gt;&lt;/router-view&gt;</div>
+<div class="l code"><i class="k">import</i> { useRouter, useRoute } <i class="k">from</i> <i class="s">"vue-router"</i></div>
+<div class="l code"><i class="k">const</i> router = useRouter()</div>
+<div class="l code"><i class="k">const</i> route = useRoute()</div>
+<div class="l code">route.meta</div>
+<div class="l code">route.path</div>
+<div class="l code">route.params</div>
+<div class="l code">route.query</div>
+<div class="l">// 跳转</div>
+<div class="l code">router.push(<i class="s">"/path?q=xx"</i>)</div>
+<div class="l code">router.replace(<i class="s">"/path?q=xx"</i>)</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">const</i> routes = [</div>
+<div class="l code">    {</div>
+<div class="l code">        path: <i class="s">"path/:id?"</i>,</div>
+<div class="l code">        name: <i class="s">"name"</i>,</div>
+<div class="l">        component: () <i class="a">=&gt;</i> import("组件路径"), // 懒加载</div>
+<div class="l code">        children: [</div>
+<div class="l code">            {</div>
+<div class="l">                path: "child", // 不用写/ 相对父path</div>
+<div class="l code">                name: <i class="s">"child"</i>,</div>
+<div class="l code">                component: () <i class="a">=&gt;</i> <i class="k">import</i>(<i class="s">"@/views/Child.vue"</i>)</div>
+<div class="l code">            }</div>
+<div class="l">        ], // 嵌套子路由</div>
+<div class="l">        meta: { key: "value" } // 元信息</div>
+<div class="l code">    }</div>
+<div class="l code">]</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code">router.beforeEach(<i class="k">async</i> (to, <i class="k">from</i>) <i class="a">=&gt;</i> {</div>
+<div class="l">    // 跳转前触发, return false 可取消跳转</div>
+<div class="l">    // 常用来做登录校验、权限控制</div>
+<div class="l code">})</div>
+<div class="l e"></div>
+<div class="l code">router.afterEach(<i class="k">async</i> (to, <i class="k">from</i>) <i class="a">=&gt;</i> {</div>
+<div class="l">    // 跳转成功后触发</div>
+<div class="l code">})</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">import</i> { defineStore, storeToRefs } <i class="k">from</i> <i class="s">"pinia"</i></div>
+<div class="l e"></div>
+<div class="l">// 放 main.ts</div>
+<div class="l code"><i class="k">import</i> piniaPluginPersistedstate <i class="k">from</i> <i class="s">"pinia-plugin-persistedstate"</i></div>
+<div class="l code">pinia.use(piniaPluginPersistedstate)</div>
+<div class="l e"></div>
+<div class="l">// 准备store</div>
+<div class="l code"><i class="k">export</i> <i class="k">const</i> useXxxStore = defineStore(<i class="s">"xxx"</i>, () <i class="a">=&gt;</i> {</div>
+<div class="l code">    <i class="k">const</i> object = <i class="s">"xxx"</i></div>
+<div class="l">    const temp = "临时不持久化"</div>
+<div class="l e"></div>
+<div class="l code">    <i class="k">function</i> func(args) {</div>
+<div class="l">        // 行为</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l code">    <i class="k">return</i> { object }</div>
+<div class="l code">}, {</div>
+<div class="l code">    persist: {</div>
+<div class="l code">        key: <i class="s">"my-custom-key"</i>,</div>
+<div class="l">        storage: localStorage, // 可选 sessionStorage 注意 ref reactive 问题</div>
+<div class="l">        paths: ["object"] // 不写该配置默认持久化所有变常量</div>
+<div class="l code">    }</div>
+<div class="l code">})</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">import</i> { useXxxStore, storeToRefs } <i class="k">from</i> <i class="s">"./store"</i></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">const</i> xxxStore = useXxxStore()</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">const</i> { object } = storeToRefs(xxxStore)</div>
+<div class="l e"></div>
+<div class="l">// 或者直接访问 保持响应态</div>
+<div class="l code">xxxStore.object</div>
+  </article>
+</main>
+<script>
+(function(){
+ var r=document.documentElement,b=document.querySelector('.tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.addEventListener('click',function(){
+   r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+   try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>

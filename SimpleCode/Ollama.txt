@@ -1,0 +1,41 @@
+语言: Linux
+
+# 常用命令如下
+ollama pull 模型
+ollama run 模型
+ollama list
+ollama stop 模型
+ollama rm 模型
+ollama show 模型
+ollama ps
+
+# 配置
+1.模型存放位置
+2.服务监听地址
+3.模型常驻显存
+4.并发请求数
+5.同时加载模型数量
+
+# 接入规范
+服务商: ollama
+接口通用地址: http://localhost:11434/v1
+APIKey: ollama
+
+# Python SDK
+# pip install ollama
+
+client = ollama.Client(host="http://localhost:11434")
+
+# 单轮生成
+res = client.generate(model=model, prompt="prompt")
+print(res["response"])
+
+# 多轮对话 role -> user / system / assistant
+res = client.chat(model=model, messages=[{"role": "user", "content": "prompt"}])
+print(res["message"]["content"])
+
+reply = res["message"]["content"]
+
+messages = []
+messages.append({"role": "assistant", "content": reply})
+# 把AI回答的内容自动追加进入历史

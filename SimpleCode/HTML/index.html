@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>CodeVault 笔记</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;--bg:#f7f8fa;--fg:#1b2330;--fg2:#5a667a;--dim:#8b96a8;
+--line:#e6e9f0;--card:#fff;--acc:#2563eb}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+body{margin:0;background:var(--bg);color:var(--fg);overflow-x:hidden;
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC",system-ui,sans-serif}
+a{text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent}
+.head{padding:calc(env(safe-area-inset-top,0px) + 26px) 20px 4px;max-width:960px;margin:0 auto;
+display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:23px;letter-spacing:-.4px;line-height:1.35}
+.sub{color:var(--dim);font-size:12.5px;margin-top:6px}
+.tg{border:0;background:none;color:var(--fg2);font-size:18px;width:36px;height:36px;border-radius:10px;cursor:pointer}
+.q{padding:14px 20px 0;max-width:960px;margin:0 auto}
+.q input{width:100%;padding:11px 15px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+color:var(--fg);font-size:15px;outline:none;-webkit-appearance:none}
+.q input:focus{border-color:var(--acc)}
+.fs{display:flex;gap:8px;overflow-x:auto;padding:12px 20px 6px;max-width:960px;margin:0 auto;
+scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fs::-webkit-scrollbar{display:none}
+.f{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--fg2);border-radius:999px;
+padding:7px 14px;font-size:13px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.f.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.grid{max-width:960px;margin:0 auto;padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 50px);
+display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px 16px;
+display:flex;flex-direction:column;gap:7px;position:relative;overflow:hidden;min-height:104px}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
+.card:active{transform:scale(.99)}
+.card .t{font-weight:700;font-size:15.5px;line-height:1.45;color:var(--fg)}
+.card .x{font-size:13px;color:var(--fg2);line-height:1.65;display:-webkit-box;
+-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.card .g{margin-top:auto;font-size:11.5px;color:var(--dim);letter-spacing:.3px}
+@media (max-width:640px){.grid{grid-template-columns:1fr;padding:8px 12px 46px}.head{padding:22px 16px 2px}h1{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="head">
+  <div>
+    <h1>CodeVault 笔记</h1>
+    <div class="sub" id="cnt">共 46 篇</div>
+  </div>
+  <button class="tg" id="tg" aria-label="切换日夜">☾</button>
+</div>
+<div class="q"><input id="q" type="search" placeholder="搜索标题或关键词…" autocomplete="off"></div>
+<div class="fs">
+  <button class="f on" data-lang="all">全部</button>
+<button class="f" data-lang="Java">Java</button>
+<button class="f" data-lang="Python">Python</button>
+<button class="f" data-lang="Frontend">Frontend</button>
+<button class="f" data-lang="DataBase">DataBase</button>
+<button class="f" data-lang="Linux">Linux</button>
+<button class="f" data-lang="CICD">CICD</button>
+</div>
+<div class="grid">
+<a class="card" href="Agent%E5%B8%B8%E8%AF%86.html" data-lang="Python" data-key="agent常识 python # 0.ai编程和ai工具上手 - 模型 / agentide / 个人智能体" style="--c:#2F6FBF"><div class="t">Agent常识</div><div class="x"># 0.AI编程和AI工具上手 - 模型 / AgentIDE / 个人智能体</div><div class="g">Python</div></a>
+<a class="card" href="Docker.html" data-lang="Linux" data-key="docker linux # ubuntu 安装" style="--c:#5A6880"><div class="t">Docker</div><div class="x"># ubuntu 安装</div><div class="g">Linux</div></a>
+<a class="card" href="ECharts%20%E5%9B%BE%E8%A1%A8.html" data-lang="Frontend" data-key="echarts 图表 frontend 概念	一句话理解" style="--c:#7C4DFF"><div class="t">ECharts 图表</div><div class="x">概念	一句话理解</div><div class="g">Frontend</div></a>
+<a class="card" href="ElasticSearch%E6%90%9C%E7%B4%A2%E5%8A%9F%E8%83%BD%E5%AE%9E%E7%8E%B0.html" data-lang="Java" data-key="elasticsearch搜索功能实现 java // 倒排索引" style="--c:#E36B1B"><div class="t">ElasticSearch搜索功能实现</div><div class="x">// 倒排索引</div><div class="g">Java</div></a>
+<a class="card" href="Electron.html" data-lang="Frontend" data-key="electron frontend 三大进程架构" style="--c:#7C4DFF"><div class="t">Electron</div><div class="x">三大进程架构</div><div class="g">Frontend</div></a>
+<a class="card" href="Es%E5%85%B3%E8%81%94Mysql.html" data-lang="DataBase" data-key="es关联mysql database // canal 伪装成 mysql 的「从库」, 骗主库把 binlog 推给它" style="--c:#0E9A6E"><div class="t">Es关联Mysql</div><div class="x">// Canal 伪装成 MySQL 的「从库」, 骗主库把 binlog 推给它</div><div class="g">DataBase</div></a>
+<a class="card" href="FastAPI%E6%A1%86%E6%9E%B6.html" data-lang="Python" data-key="fastapi框架 python # uv pip install fastapi[standard] uvicorn" style="--c:#2F6FBF"><div class="t">FastAPI框架</div><div class="x"># uv pip install "fastapi[standard]" uvicorn</div><div class="g">Python</div></a>
+<a class="card" href="Figma%E8%AE%BE%E8%AE%A1.html" data-lang="CICD" data-key="figma设计 cicd team（团队）" style="--c:#D93B3B"><div class="t">Figma设计</div><div class="x">Team（团队）</div><div class="g">CICD</div></a>
+<a class="card" href="HTML%2BSass%2BTailwindCSS.html" data-lang="Frontend" data-key="html+sass+tailwindcss frontend # html" style="--c:#7C4DFF"><div class="t">HTML+Sass+TailwindCSS</div><div class="x"># HTML</div><div class="g">Frontend</div></a>
+<a class="card" href="Java%E5%9F%BA%E7%A1%80.html" data-lang="Java" data-key="java基础 java // javac java -jar" style="--c:#E36B1B"><div class="t">Java基础</div><div class="x">// javac java -jar</div><div class="g">Java</div></a>
+<a class="card" href="Js%2BTs.html" data-lang="Frontend" data-key="js+ts frontend // nvm list -&gt; nvm use &lt;version&gt; -&gt; node -v -&gt; npm install -g pnpm" style="--c:#7C4DFF"><div class="t">Js+Ts</div><div class="x">// nvm list -&gt; nvm use &lt;version&gt; -&gt; node -v -&gt; npm install -g pnpm</div><div class="g">Frontend</div></a>
+<a class="card" href="Knife4j.html" data-lang="Java" data-key="knife4j java // springboot3.x	knife4j4.0+	knife4j-openapi3-jakarta-spring-boot-starter" style="--c:#E36B1B"><div class="t">Knife4j</div><div class="x">// Springboot3.x	Knife4j4.0+	knife4j-openapi3-jakarta-spring-boot-starter</div><div class="g">Java</div></a>
+<a class="card" href="Langchain%26Langgraph.html" data-lang="Python" data-key="langchain&amp;langgraph python " style="--c:#2F6FBF"><div class="t">Langchain&amp;Langgraph</div><div class="x">"""</div><div class="g">Python</div></a>
+<a class="card" href="MySQL.html" data-lang="DataBase" data-key="mysql database alter user 'root'@'localhost' identified by 'new_password';" style="--c:#0E9A6E"><div class="t">MySQL</div><div class="x">ALTER USER 'root'@'localhost' IDENTIFIED BY 'new_password';</div><div class="g">DataBase</div></a>
+<a class="card" href="Neo4j.html" data-lang="DataBase" data-key="neo4j database // cypher-shell -u neo4j -p password -d db_name -f xxx.cypher" style="--c:#0E9A6E"><div class="t">Neo4j</div><div class="x">// cypher-shell -u neo4j -p password -d db_name -f xxx.cypher</div><div class="g">DataBase</div></a>
+<a class="card" href="Netty-SocketIO.html" data-lang="Java" data-key="netty-socketio java // 用 netty 实现 socket.io 协议的服务端，专门对接前端的 socket.io-client" style="--c:#E36B1B"><div class="t">Netty-SocketIO</div><div class="x">// 用 Netty 实现 Socket.IO 协议的服务端，专门对接前端的 socket.io-client</div><div class="g">Java</div></a>
+<a class="card" href="Nginx.html" data-lang="Linux" data-key="nginx linux # ubuntu 安装 -- 建议使用docker" style="--c:#5A6880"><div class="t">Nginx</div><div class="x"># ubuntu 安装 -- 建议使用docker</div><div class="g">Linux</div></a>
+<a class="card" href="Ollama.html" data-lang="Linux" data-key="ollama linux # 常用命令如下" style="--c:#5A6880"><div class="t">Ollama</div><div class="x"># 常用命令如下</div><div class="g">Linux</div></a>
+<a class="card" href="Py-Redis.html" data-lang="DataBase" data-key="py-redis database # uv pip install redis" style="--c:#0E9A6E"><div class="t">Py-Redis</div><div class="x"># uv pip install redis</div><div class="g">DataBase</div></a>
+<a class="card" href="RabbitMQ%282%29.html" data-lang="Python" data-key="rabbitmq(2) python # uv pip install aio-pika" style="--c:#2F6FBF"><div class="t">RabbitMQ(2)</div><div class="x"># uv pip install aio-pika</div><div class="g">Python</div></a>
+<a class="card" href="RabbitMQ.html" data-lang="Java" data-key="rabbitmq java 消息发送者  →  发布消息  →  消息 broker  →  转发消息  →  消息接收者" style="--c:#E36B1B"><div class="t">RabbitMQ</div><div class="x">消息发送者  →  发布消息  →  消息 Broker  →  转发消息  →  消息接收者</div><div class="g">Java</div></a>
+<a class="card" href="Rag.html" data-lang="Python" data-key="rag python # rag 搭建流程" style="--c:#2F6FBF"><div class="t">Rag</div><div class="x"># RAG 搭建流程</div><div class="g">Python</div></a>
+<a class="card" href="Redis%E9%AB%98%E7%BA%A7.html" data-lang="Java" data-key="redis高级 java @configuration" style="--c:#E36B1B"><div class="t">Redis高级</div><div class="x">@Configuration</div><div class="g">Java</div></a>
+<a class="card" href="SEO%E4%BC%98%E5%8C%96.html" data-lang="CICD" data-key="seo优化 cicd # seo 流程: 抓取 -&gt; 收录 -&gt; 索引 -&gt; 排名" style="--c:#D93B3B"><div class="t">SEO优化</div><div class="x"># SEO 流程: 抓取 -&gt; 收录 -&gt; 索引 -&gt; 排名</div><div class="g">CICD</div></a>
+<a class="card" href="Springboot%E5%9F%BA%E7%A1%80MySQL%E6%93%8D%E4%BD%9C.html" data-lang="Java" data-key="springboot基础mysql操作 java // %java_home% %maven_home%[conf/settings.xml  repository]  mvn spring-boot:run" style="--c:#E36B1B"><div class="t">Springboot基础MySQL操作</div><div class="x">// %JAVA_HOME% %MAVEN_HOME%[conf/settings.xml  repository]  mvn spring-boot:run</div><div class="g">Java</div></a>
+<a class="card" href="Springboot%E9%AB%98%E7%BA%A7.html" data-lang="Java" data-key="springboot高级 java @getmapping(/set-cookie)" style="--c:#E36B1B"><div class="t">Springboot高级</div><div class="x">@GetMapping("/set-cookie")</div><div class="g">Java</div></a>
+<a class="card" href="Uniapp.html" data-lang="Frontend" data-key="uniapp frontend app.vue	        页面路由文件（应用的「根」，全局生命周期写这里）" style="--c:#7C4DFF"><div class="t">Uniapp</div><div class="x">App.vue	        页面路由文件（应用的「根」，全局生命周期写这里）</div><div class="g">Frontend</div></a>
+<a class="card" href="Vue3.html" data-lang="Frontend" data-key="vue3 frontend @ v-bind:attr v-model v-html v-if v-show v-for=(item, index) in obj :key=item" style="--c:#7C4DFF"><div class="t">Vue3</div><div class="x">@ v-bind:attr v-model v-html v-if v-show v-for="(item, index) in obj" :key="item</div><div class="g">Frontend</div></a>
+<a class="card" href="pymongo.html" data-lang="DataBase" data-key="pymongo database # uv pip install pymongo" style="--c:#0E9A6E"><div class="t">pymongo</div><div class="x"># uv pip install pymongo</div><div class="g">DataBase</div></a>
+<a class="card" href="sa-token%E6%A1%86%E6%9E%B6.html" data-lang="Java" data-key="sa-token框架 java sa-token:" style="--c:#E36B1B"><div class="t">sa-token框架</div><div class="x">sa-token:</div><div class="g">Java</div></a>
+<a class="card" href="%E5%85%A5%E9%97%A8%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95.html" data-lang="Python" data-key="入门基础语法 python # pip install ipython" style="--c:#2F6FBF"><div class="t">入门基础语法</div><div class="x"># pip install ipython</div><div class="g">Python</div></a>
+<a class="card" href="%E5%8A%A0%E5%AF%86%E4%B8%8EJWT.html" data-lang="Python" data-key="加密与jwt python from pwdlib import passwordhash" style="--c:#2F6FBF"><div class="t">加密与JWT</div><div class="x">from pwdlib import PasswordHash</div><div class="g">Python</div></a>
+<a class="card" href="%E5%8E%8B%E5%8A%9B%E6%B5%8B%E8%AF%95.html" data-lang="CICD" data-key="压力测试 cicd # 安装 jdk 17+" style="--c:#D93B3B"><div class="t">压力测试</div><div class="x"># 安装 JDK 17+</div><div class="g">CICD</div></a>
+<a class="card" href="%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1%2B%E9%82%AE%E4%BB%B6%E5%8F%91%E9%80%81%2BOSS.html" data-lang="Java" data-key="定时任务+邮件发送+oss java @scheduled(cron = ${precache.recommend.cron})" style="--c:#E36B1B"><div class="t">定时任务+邮件发送+OSS</div><div class="x">@Scheduled(cron = "${precache.recommend.cron}")</div><div class="g">Java</div></a>
+<a class="card" href="%E5%B7%A5%E5%85%B7.html" data-lang="Python" data-key="工具 python import uuid" style="--c:#2F6FBF"><div class="t">工具</div><div class="x">import uuid</div><div class="g">Python</div></a>
+<a class="card" href="%E5%B9%B6%E5%8F%91.html" data-lang="Python" data-key="并发 python from threading import lock as threadlock" style="--c:#2F6FBF"><div class="t">并发</div><div class="x">from threading import Lock as ThreadLock</div><div class="g">Python</div></a>
+<a class="card" href="%E5%BE%AE%E6%9C%8D%E5%8A%A1.html" data-lang="Java" data-key="微服务 java // 版本对齐" style="--c:#E36B1B"><div class="t">微服务</div><div class="x">// 版本对齐</div><div class="g">Java</div></a>
+<a class="card" href="%E6%8C%81%E7%BB%AD%E9%9B%86%E6%88%90%E4%B8%8E%E9%83%A8%E7%BD%B2.html" data-lang="CICD" data-key="持续集成与部署 cicd # fork + pr" style="--c:#D93B3B"><div class="t">持续集成与部署</div><div class="x"># Fork + PR</div><div class="g">CICD</div></a>
+<a class="card" href="%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97.html" data-lang="Python" data-key="数据清洗 python # pandas" style="--c:#2F6FBF"><div class="t">数据清洗</div><div class="x"># pandas</div><div class="g">Python</div></a>
+<a class="card" href="%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F%E4%B8%8E%E5%9F%BA%E7%A1%80%E5%91%BD%E4%BB%A4.html" data-lang="Linux" data-key="文件系统与基础命令 linux # 文件系统" style="--c:#5A6880"><div class="t">文件系统与基础命令</div><div class="x"># 文件系统</div><div class="g">Linux</div></a>
+<a class="card" href="%E6%96%87%E4%BB%B6%E8%AF%BB%E5%86%99.html" data-lang="Python" data-key="文件读写 python import json, csv" style="--c:#2F6FBF"><div class="t">文件读写</div><div class="x">import json, csv</div><div class="g">Python</div></a>
+<a class="card" href="%E6%B5%8B%E8%AF%95.html" data-lang="Python" data-key="测试 python import pytest" style="--c:#2F6FBF"><div class="t">测试</div><div class="x">import pytest</div><div class="g">Python</div></a>
+<a class="card" href="%E6%B5%8F%E8%A7%88%E5%99%A8%E6%8F%92%E4%BB%B6ManifestV3.html" data-lang="Frontend" data-key="浏览器插件manifestv3 frontend my-extension/" style="--c:#7C4DFF"><div class="t">浏览器插件ManifestV3</div><div class="x">my-extension/</div><div class="g">Frontend</div></a>
+<a class="card" href="%E7%88%AC%E8%99%AB.html" data-lang="Python" data-key="爬虫 python # 浏览器抓取当前网站cookie插件 - cookie-editor" style="--c:#2F6FBF"><div class="t">爬虫</div><div class="x"># 浏览器抓取当前网站Cookie插件 - Cookie-Editor</div><div class="g">Python</div></a>
+<a class="card" href="%E7%B3%BB%E7%BB%9F%E7%BA%A7%E6%93%8D%E4%BD%9C.html" data-lang="Python" data-key="系统级操作 python import sys, shutil, tempfile, os" style="--c:#2F6FBF"><div class="t">系统级操作</div><div class="x">import sys, shutil, tempfile, os</div><div class="g">Python</div></a>
+<a class="card" href="%E9%AB%98%E5%B9%B6%E5%8F%91.html" data-lang="Java" data-key="高并发 java // 三种线程开启方式" style="--c:#E36B1B"><div class="t">高并发</div><div class="x">// 三种线程开启方式</div><div class="g">Java</div></a>
+</div>
+<script>
+(function(){
+ var r=document.documentElement,q=document.getElementById('q'),
+ cards=[].slice.call(document.querySelectorAll('.card')),cur='all',b=document.getElementById('tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.onclick=function(){r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+  try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}};
+ function apply(){var s=q.value.trim().toLowerCase(),n=0;
+  cards.forEach(function(c){var ok=(cur==='all'||c.dataset.lang===cur)&&(!s||c.dataset.key.indexOf(s)>-1);
+   c.style.display=ok?'':'none';if(ok)n++;});
+  var c=document.getElementById('cnt');if(c)c.textContent=n?('共 '+n+' 篇'):'没有匹配的笔记';}
+ document.querySelectorAll('.f').forEach(function(x){x.onclick=function(){
+  document.querySelectorAll('.f').forEach(function(y){y.classList.remove('on');});
+  x.classList.add('on');cur=x.dataset.lang;apply();};});
+ q.addEventListener('input',apply);apply();
+})();
+</script>
+</body>
+</html>

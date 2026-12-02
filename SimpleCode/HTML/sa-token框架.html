@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="Java">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>sa-token框架</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --bg:#f7f8fa;--fg:#1b2330;--fg2:#4a5566;--dim:#8b96a8;--line:#e6e9f0;--card:#fff;--acc:#2563eb;
+ --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+html[data-lang=Java]{--acc:#E36B1B}
+html[data-lang=Python]{--acc:#2F6FBF}
+html[data-lang=Frontend]{--acc:#7C4DFF}
+html[data-lang=DataBase]{--acc:#0E9A6E}
+html[data-lang=Linux]{--acc:#5A6880}
+html[data-lang=CICD]{--acc:#D93B3B}
+html[data-theme=dark][data-lang=Java]{--acc:#F0913F}
+html[data-theme=dark][data-lang=Python]{--acc:#71A9EC}
+html[data-theme=dark][data-lang=Frontend]{--acc:#A98BFF}
+html[data-theme=dark][data-lang=DataBase]{--acc:#3FC79B}
+html[data-theme=dark][data-lang=Linux]{--acc:#93A3BB}
+html[data-theme=dark][data-lang=CICD]{--acc:#F07A7A}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+ font-size:16px;line-height:1.9;letter-spacing:.1px;overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;
+ background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.5);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bar a.back{display:grid;place-items:center;width:34px;height:34px;margin-left:-6px;border-radius:10px;
+ color:var(--fg2);font-size:18px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bar a.back:active{background:var(--line)}
+.bar .tt{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.bar .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tg{border:0;background:none;color:var(--fg2);font-size:17px;width:34px;height:34px;border-radius:10px;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg:active{background:var(--line)}
+.doc{max-width:820px;margin:0 auto;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:26px 26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 10px 30px rgba(16,24,40,.05)}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;
+ margin:0;color:var(--fg2);font-size:.98em}
+.l.e{height:.72em}
+.l.code{font-family:var(--mono);font-size:.92em;line-height:1.8;color:var(--fg);
+ letter-spacing:0;font-feature-settings:"liga" 0}
+.l.h1{margin:30px 0 10px;padding:2px 0 2px 13px;font-size:1.16em;font-weight:800;color:var(--fg);
+ line-height:1.5;position:relative;letter-spacing:-.1px}
+.l.h1::before{content:"";position:absolute;left:0;top:.28em;bottom:.28em;width:4px;
+ border-radius:3px;background:var(--acc)}
+.l.h1:first-child{margin-top:2px}
+.l.h2{margin:24px 0 8px;font-size:1.05em;font-weight:800;color:var(--fg);line-height:1.5}
+.l.h3{margin:20px 0 6px;font-weight:700;color:var(--fg)}
+.l.h1+.l,.l.h2+.l,.l.h3+.l{margin-top:0}
+i{font-style:normal}
+.k{color:#8B3FD9;font-weight:600}
+.s{color:#0B7F63}
+.n{color:#B4651B}
+.c{color:var(--dim);font-style:italic}
+.b{color:color-mix(in srgb,var(--dim) 88%,transparent)}
+.a{color:var(--acc);font-weight:700}
+html[data-theme=dark] .k{color:#C89BFF}
+html[data-theme=dark] .s{color:#6FD3B0}
+html[data-theme=dark] .n{color:#E0A45F}
+html[data-theme=dark] .c{color:#5C6A7C}
+@media (max-width:640px){
+ .doc{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 44px)}
+ .sheet{border-radius:14px;padding:18px 16px 22px;border-color:transparent;
+  box-shadow:0 1px 0 rgba(16,24,40,.04)}
+ .l{font-size:1em;line-height:1.95}
+ .l.code{font-size:.9em}
+ .l.h1{font-size:1.12em;margin:26px 0 8px}
+}
+@media (min-width:641px){.l.code{font-size:.94em}}
+@media print{
+ .bar{display:none}.doc{max-width:none;padding:0}
+ .sheet{border:0;box-shadow:none;padding:0}
+ body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="tt">sa-token框架</div>
+  <div class="dot" title="Java"></div>
+  <button class="tg" aria-label="切换日夜">☾</button>
+</div>
+<main class="doc">
+  <article class="sheet">
+<div class="l h3 code">sa-token:</div>
+<div class="l">  token-name: satoken      # token 名称 (也是 cookie 名, 默认 satoken)</div>
+<div class="l">  timeout: 2592000         # token 有效期 (秒), 默认 <i class="n">30</i> 天, -<i class="n">1</i> 永久有效</div>
+<div class="l">  active-timeout: -<i class="n">1</i>       # 最低活跃频率, -<i class="n">1</i> 不限制</div>
+<div class="l">  is-concurrent: true      # 是否允许同一账号多地同时登录 (true 允许)</div>
+<div class="l">  is-share: false          # 多人登录是否共用一个 token (false 每次登录新建)</div>
+<div class="l">  token-style: random-<i class="n">32</i>   # token 风格 (uuid / simple-uuid / random-<i class="n">32</i> / random-<i class="n">64</i> / tik)</div>
+<div class="l code">  is-log: <i class="k">true</i></div>
+<div class="l e"></div>
+<div class="l">// 常用API</div>
+<div class="l code">StpUtil.login(userId);</div>
+<div class="l code">StpUtil.logout();</div>
+<div class="l">StpUtil.isLogin(); // 是否登录过 true / false </div>
+<div class="l">StpUtil.checkLogin(); // 核查通行证 没证就下位</div>
+<div class="l">StpUtil.getLoginIdAsLong(); // 查看当前登录获取通行证的是谁 -- userId</div>
+<div class="l">StpUtil.getTokenValue(); // 读取通行证值</div>
+<div class="l code">StpUtil.kickout(userId);</div>
+<div class="l">StpUtil.hasRole("admin"); // 执行 getRoleList 分析里面是否有目标值</div>
+<div class="l">StpUtil.hasPermission("user:add"); // 执行 getPermissionList 分析</div>
+<div class="l e"></div>
+<div class="l">// 标准RBAC五大表</div>
+<div class="l code">user(id,username,password)</div>
+<div class="l code">role(id,role_key,role_name)                 # role_key: admin / normal</div>
+<div class="l code">permission(id,perm_key,perm_name)           # perm_key: user:add / user:delete</div>
+<div class="l">-- 用户多角色 角色多权限 外键关联</div>
+<div class="l">user_role(id,user_id,role_id)               # 用户 ↔ 角色 中间表</div>
+<div class="l">role_permission(id,role_id,perm_id)         # 角色 ↔ 权限 中间表</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code">@Component</div>
+<div class="l code"><i class="k">public</i> <i class="k">class</i> StpInterfaceImpl <i class="k">implements</i> StpInterface {</div>
+<div class="l e"></div>
+<div class="l code">    @Autowired</div>
+<div class="l code">    <i class="k">private</i> UserService userService;</div>
+<div class="l e"></div>
+<div class="l code">    @Autowired</div>
+<div class="l code">    <i class="k">private</i> StringRedisTemplate redisTemplate;</div>
+<div class="l e"></div>
+<div class="l code">    <i class="k">private</i> <i class="k">static</i> <i class="k">final</i> String ROLE_KEY_PREFIX = <i class="s">"sa:role:"</i>;</div>
+<div class="l code">    <i class="k">private</i> <i class="k">static</i> <i class="k">final</i> String PERM_KEY_PREFIX = <i class="s">"sa:perm:"</i>;</div>
+<div class="l e"></div>
+<div class="l code">    @Override</div>
+<div class="l code">    <i class="k">public</i> List&lt;String&gt; getPermissionList(Object loginId, String loginType) {</div>
+<div class="l code">        Long userId = Long.parseLong(loginId.toString());</div>
+<div class="l code">        String key = PERM_KEY_PREFIX + userId;</div>
+<div class="l code">        String cache = redisTemplate.opsForValue().get(key);</div>
+<div class="l code">        <i class="k">if</i> (cache != <i class="k">null</i>) {</div>
+<div class="l code">            <i class="k">return</i> JSON.parseArray(cache, String.<i class="k">class</i>);</div>
+<div class="l code">        }</div>
+<div class="l code">        List&lt;String&gt; list = userService.getPermissionListByUserId(userId);</div>
+<div class="l code">        redisTemplate.opsForValue().set(key, JSON.toJSONString(list), <i class="n">30</i>, TimeUnit.MINUTES);</div>
+<div class="l code">        <i class="k">return</i> list;</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l code">    @Override</div>
+<div class="l code">    <i class="k">public</i> List&lt;String&gt; getRoleList(Object loginId, String loginType) {</div>
+<div class="l code">        Long userId = Long.parseLong(loginId.toString());</div>
+<div class="l code">        String key = ROLE_KEY_PREFIX + userId;</div>
+<div class="l code">        String cache = redisTemplate.opsForValue().get(key);</div>
+<div class="l code">        <i class="k">if</i> (cache != <i class="k">null</i>) {</div>
+<div class="l code">            <i class="k">return</i> JSON.parseArray(cache, String.<i class="k">class</i>);</div>
+<div class="l code">        }</div>
+<div class="l code">        List&lt;String&gt; list = userService.getRoleListByUserId(userId);</div>
+<div class="l code">        redisTemplate.opsForValue().set(key, JSON.toJSONString(list), <i class="n">30</i>, TimeUnit.MINUTES);</div>
+<div class="l code">        <i class="k">return</i> list;</div>
+<div class="l code">    }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code">@SaCheckLogin </div>
+<div class="l code">@SaCheckRole(<i class="s">"admin"</i>)</div>
+<div class="l code">@SaCheckPermission(<i class="s">"user:add"</i>)</div>
+<div class="l code"><i class="k">public</i> BaseResponse&lt;Void&gt; method() {} </div>
+<div class="l e"></div>
+<div class="l code">@Configuration</div>
+<div class="l code"><i class="k">public</i> <i class="k">class</i> SaTokenConfig <i class="k">implements</i> WebMvcConfigurer {</div>
+<div class="l code">    @Override</div>
+<div class="l code">    <i class="k">public</i> <i class="k">void</i> addInterceptors(InterceptorRegistry registry) {</div>
+<div class="l code">        registry.addInterceptor(<i class="k">new</i> SaInterceptor(handle <i class="a">-&gt;</i> StpUtil.checkLogin()))</div>
+<div class="l code">                .addPathPatterns(<i class="s">"/**"</i>)                          </div>
+<div class="l code">                .excludePathPatterns(<i class="s">"/auth/login"</i>, <i class="s">"/auth/register"</i>);  </div>
+<div class="l code">    }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l">// 集成 Redis -- sa-token 自动把 token 和 session 存到 Redis</div>
+<div class="l code">&lt;dependency&gt;</div>
+<div class="l code">    &lt;groupId&gt;cn.dev33&lt;/groupId&gt;</div>
+<div class="l code">    &lt;artifactId&gt;sa-token-redis-jackson&lt;/artifactId&gt;</div>
+<div class="l code">    &lt;version&gt;<i class="n">1.44.0</i>&lt;/version&gt;</div>
+<div class="l code">&lt;/dependency&gt;</div>
+<div class="l e"></div>
+<div class="l code">&lt;dependency&gt;</div>
+<div class="l code">    &lt;groupId&gt;org.apache.commons&lt;/groupId&gt;</div>
+<div class="l code">    &lt;artifactId&gt;commons-pool2&lt;/artifactId&gt;</div>
+<div class="l code">&lt;/dependency&gt;</div>
+<div class="l e"></div>
+  </article>
+</main>
+<script>
+(function(){
+ var r=document.documentElement,b=document.querySelector('.tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.addEventListener('click',function(){
+   r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+   try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>

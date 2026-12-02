@@ -1,0 +1,335 @@
+语言: Frontend
+
+// nvm list -> nvm use <version> -> node -v -> npm install -g pnpm 
+
+// Js类型 访问不存在自动自动返回undefined
+number string boolean symbol bigint null undefined
+
+let age = 18
+const name = "小翊"
+age = 20 
+
+const str = String(0).trim()
+str.length
+
+const arr = [1, 2, 3]
+arr.map((val, idx) => val * 2)
+arr.filter((val, idx) => val > 1)
+arr.find((val, idx) => val === 2)
+arr.reduce((a, b) => a + b, 0)
+arr.includes(0)
+arr.pop()
+arr.push(6)
+arr.shift() // 删尾
+arr.unshift() // 添头
+arr.slice(0, 2)
+arr.splice(0, 1, 4) // start count vals
+
+const user = {
+    name: "小翊",
+    age: 18,
+    sayHi() {
+        console.log(`我是${this.name}`)
+    }
+}
+
+class User extends Object {
+    
+    constructor(name) {
+        super()
+        this.name = name
+    }
+
+    useSuperMethod() {
+        super.superMethod()
+    }
+}
+
+const xiaoyi = new User("小翊")
+
+for (const key in obj) {}
+for (const ch of str) {}
+
+typeof val / instanceof / ...arr 
+
+// DOM 操作
+const html = document.documentElement
+const btn = document.querySelector("#btn")
+const para = document.querySelectorAll("p")
+
+btn.getAttribute("type")
+btn.setAttribute("type", "reset")
+
+para.textContent = "新文本内容"
+
+btn.addEventListener("click", () => {
+    console.log("你点击了#btn按钮")
+})
+
+btn.style.color = "red"
+
+// 事件大全 - prevent stop 
+click dblclick
+mousedown mouseup mousemove mouseenter mouseleave 
+keydown keyup 
+focus input change 
+contextmenu resize 
+
+// 自定义事件
+dispatchEvent(new CustomEvent("eventName", {
+    detail: data 
+}))
+
+// 监听: 收到后从event.detail取数据
+const handler = (e) => {
+    const data = e.detail
+}
+addEventListener("eventName", handler)
+removeEventListener("eventName", handler)
+
+const iter = arr[Symbol.iterator]()
+iter.next() // { value: 1, done: false }
+
+function* gen() {
+    yield 0
+}
+
+const it = gen()
+it.next() 
+
+// 异步 - async await 语法糖
+const promise = new Promise((resolve, reject) => {
+    if (成功条件) {
+        resolve(data)
+    } else {
+        reject(new Error("error"))
+    }
+})
+
+promise.then(
+    (data) => {},
+    (e) => {}
+)
+
+// 定时器 
+const timeout = setTimeout(() => {}, 1000)
+const interval = setInterval(() => {}, 1000)
+clearTimeout(timeout)
+clearInterval(interval)
+
+// 模块化 - export default 导入无需花括号 - 一文件最多一个 / export 导入要花括号 
+
+// 浏览器操作API
+document.cookie = "key=val; other_key=val"
+JSON.stringify(obj)
+JSON.parse(str)
+
+localStorage / sessionStorage
+getItem setItem removeItem clear 
+
+window.scrollTo(0, 0)
+
+encodeURIComponent(rawStr)
+decodeURIComponent(encodedStr)
+
+const now = new Date()
+now.getFullYear()
+now.getMonth()
+now.getDate()
+now.getHours()
+now.getMinutes()
+now.getSeconds()
+
+// 异常处理 try catch finally 
+
+const map = new Map()
+map.get("key")
+map.set("key", "value")
+map.has("key")
+map.delete("key")
+map.clear()
+map.size 
+
+const set = new Set(arr)
+Array.from(set)
+set.add(0)
+set.delete(0)
+set.clear()
+set.size
+
+
+// 冒号类型约束 type | any
+interface User {
+    name: string 
+    age: number 
+    email?: string
+}
+
+const user = ref<User>({name: "小翊", age: 18})
+
+
+// IndexedDB
+const DB_NAME = "dbName"
+const DB_VERSION = 1
+const STORE_NAME = "documents"
+const DOC_KEY = "currentDoc"
+
+function openDB() {
+    return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION)
+
+        req.onupgradeneeded = () => {
+            const db = req.result
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME, { keyPath: "id" })
+            }
+        }
+
+        req.onsuccess = () => resolve(req.result)
+        req.onerror = () => reject(req.error)
+        req.onblocked = () => reject(new Error("IndexedDB upgrade blocked"))
+    })
+}
+
+// 更新保存(新增或覆盖)
+async function saveToDB(json, html) {
+    const db = await openDB()
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite")
+        const store = tx.objectStore(STORE_NAME)
+        const record = {
+            id: DOC_KEY,
+            json,
+            html,
+            updatedAt: new Date().toISOString()
+        }
+        store.put(record)
+        tx.oncomplete = () => {
+            db.close();
+            resolve();
+        }
+        tx.onerror = () => {
+            db.close();
+            reject(tx.error);
+        }
+        tx.onabort = () => {
+            db.close();
+            reject(tx.error ?? new Error("aborted"))
+        }
+    })
+}
+
+// 读取
+async function loadFromDB() {
+    const db = await openDB()
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly")
+        const req = tx.objectStore(STORE_NAME).get(DOC_KEY)
+        req.onsuccess = () => {
+            db.close();
+            resolve(req.result ?? null);
+        }
+        req.onerror = () => {
+            db.close();
+            reject(req.error)
+        }
+    })
+}
+
+// 删除
+async function deleteFromDB() {
+    const db = await openDB()
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite")
+        tx.objectStore(STORE_NAME).delete(DOC_KEY)
+        tx.oncomplete = () => { db.close(); resolve(); }
+        tx.onerror = () => { db.close(); reject(tx.error); }
+        tx.onabort = () => { db.close(); reject(tx.error ?? new Error("aborted")) }
+    })
+}
+
+
+// axios
+import axios from 'axios'
+
+const myAxios = axios.create({
+  baseURL: '/api',
+  timeout: 10000,
+  // 如果你是token鉴权，直接删掉 withCredentials
+  // withCredentials: true
+})
+
+let isRedirectingLogin = false // 防止多次跳转锁
+
+myAxios.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token')
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
+})
+
+myAxios.interceptors.response.use(
+  (response) => {
+    const data = response.data
+    if (data.code === 40100) {
+      // 避免并发多次跳转
+      if (isRedirectingLogin) return data
+      const reqUrl = response.config.url ?? ''
+      const isCheckCurrent = reqUrl.includes('user/current')
+      const isLoginPage = window.location.pathname.includes('/user/login')
+      if (!isCheckCurrent && !isLoginPage) {
+        isRedirectingLogin = true
+        const redirect = encodeURIComponent(window.location.href)
+        window.location.href = `/user/login?redirect=${redirect}`
+      }
+    }
+    return data
+  },
+  (error) => {
+    // 统一错误提示在这里加
+    return Promise.reject(error)
+  }
+)
+
+export default myAxios
+
+
+// sse
+const eventSource = new EventSource("https://example.com/sse")
+
+eventSource.onmessage = (event) => {
+  const data = JSON.parse(event.data)
+}
+
+eventSource.addEventListener("customEvent", (event) => {
+  const data = JSON.parse(event.data)
+})
+
+eventSource.onerror = (err) => {
+
+}
+
+if (eventSource) eventSource.close()
+
+
+// socket.io
+import { io } from "socket.io-client"
+
+const socket = io("http://example.com?token=TOKEN", {
+  reconnection: true,
+  reconnectionDelay: 1000,
+  reconnectionAttempts: 5,
+  transports: ["websocket"],
+  timeout: 10000,
+  auth: { token: "TOKEN" }
+})
+
+socket.on("connect", () => console.log(socket.id))
+socket.on("connect_error", (err) => console.log(err.message))
+socket.on("disconnect", (reason) => console.log(reason))
+
+socket.emit("customEvent", msg, (res) => {})
+socket.on("customEvent", (msg) => {})
+socket.once("customEvent", (msg) => {})
+socket.off("customEvent")

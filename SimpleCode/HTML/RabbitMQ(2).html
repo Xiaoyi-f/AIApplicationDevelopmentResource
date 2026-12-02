@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="Python">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>RabbitMQ(2)</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --bg:#f7f8fa;--fg:#1b2330;--fg2:#4a5566;--dim:#8b96a8;--line:#e6e9f0;--card:#fff;--acc:#2563eb;
+ --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+html[data-lang=Java]{--acc:#E36B1B}
+html[data-lang=Python]{--acc:#2F6FBF}
+html[data-lang=Frontend]{--acc:#7C4DFF}
+html[data-lang=DataBase]{--acc:#0E9A6E}
+html[data-lang=Linux]{--acc:#5A6880}
+html[data-lang=CICD]{--acc:#D93B3B}
+html[data-theme=dark][data-lang=Java]{--acc:#F0913F}
+html[data-theme=dark][data-lang=Python]{--acc:#71A9EC}
+html[data-theme=dark][data-lang=Frontend]{--acc:#A98BFF}
+html[data-theme=dark][data-lang=DataBase]{--acc:#3FC79B}
+html[data-theme=dark][data-lang=Linux]{--acc:#93A3BB}
+html[data-theme=dark][data-lang=CICD]{--acc:#F07A7A}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+ font-size:16px;line-height:1.9;letter-spacing:.1px;overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;
+ background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.5);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bar a.back{display:grid;place-items:center;width:34px;height:34px;margin-left:-6px;border-radius:10px;
+ color:var(--fg2);font-size:18px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bar a.back:active{background:var(--line)}
+.bar .tt{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.bar .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tg{border:0;background:none;color:var(--fg2);font-size:17px;width:34px;height:34px;border-radius:10px;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg:active{background:var(--line)}
+.doc{max-width:820px;margin:0 auto;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:26px 26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 10px 30px rgba(16,24,40,.05)}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;
+ margin:0;color:var(--fg2);font-size:.98em}
+.l.e{height:.72em}
+.l.code{font-family:var(--mono);font-size:.92em;line-height:1.8;color:var(--fg);
+ letter-spacing:0;font-feature-settings:"liga" 0}
+.l.h1{margin:30px 0 10px;padding:2px 0 2px 13px;font-size:1.16em;font-weight:800;color:var(--fg);
+ line-height:1.5;position:relative;letter-spacing:-.1px}
+.l.h1::before{content:"";position:absolute;left:0;top:.28em;bottom:.28em;width:4px;
+ border-radius:3px;background:var(--acc)}
+.l.h1:first-child{margin-top:2px}
+.l.h2{margin:24px 0 8px;font-size:1.05em;font-weight:800;color:var(--fg);line-height:1.5}
+.l.h3{margin:20px 0 6px;font-weight:700;color:var(--fg)}
+.l.h1+.l,.l.h2+.l,.l.h3+.l{margin-top:0}
+i{font-style:normal}
+.k{color:#8B3FD9;font-weight:600}
+.s{color:#0B7F63}
+.n{color:#B4651B}
+.c{color:var(--dim);font-style:italic}
+.b{color:color-mix(in srgb,var(--dim) 88%,transparent)}
+.a{color:var(--acc);font-weight:700}
+html[data-theme=dark] .k{color:#C89BFF}
+html[data-theme=dark] .s{color:#6FD3B0}
+html[data-theme=dark] .n{color:#E0A45F}
+html[data-theme=dark] .c{color:#5C6A7C}
+@media (max-width:640px){
+ .doc{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 44px)}
+ .sheet{border-radius:14px;padding:18px 16px 22px;border-color:transparent;
+  box-shadow:0 1px 0 rgba(16,24,40,.04)}
+ .l{font-size:1em;line-height:1.95}
+ .l.code{font-size:.9em}
+ .l.h1{font-size:1.12em;margin:26px 0 8px}
+}
+@media (min-width:641px){.l.code{font-size:.94em}}
+@media print{
+ .bar{display:none}.doc{max-width:none;padding:0}
+ .sheet{border:0;box-shadow:none;padding:0}
+ body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="tt">RabbitMQ(2)</div>
+  <div class="dot" title="Python"></div>
+  <button class="tg" aria-label="切换日夜">☾</button>
+</div>
+<main class="doc">
+  <article class="sheet">
+<div class="l h1 code"><i class="c"># uv pip install aio-pika</i></div>
+<div class="l h1 code"><i class="c"># uvicorn RabbitMQFastAPI:app --reload</i></div>
+<div class="l code"><i class="k">import</i> asyncio</div>
+<div class="l code"><i class="k">import</i> os</div>
+<div class="l code"><i class="k">from</i> dotenv <i class="k">import</i> load_dotenv </div>
+<div class="l code"><i class="k">from</i> contextlib <i class="k">import</i> asynccontextmanager</div>
+<div class="l code"><i class="k">from</i> aio_pika <i class="k">import</i> ExchangeType</div>
+<div class="l code"><i class="k">from</i> fastapi <i class="k">import</i> FastAPI </div>
+<div class="l code"><i class="k">import</i> aio_pika </div>
+<div class="l e"></div>
+<div class="l code">load_dotenv()</div>
+<div class="l e"></div>
+<div class="l code">RABBIT_URL = os.getenv(<i class="s">"RABBIT_URL"</i>, <i class="s">"amqp://guest:guest@localhost/"</i>)</div>
+<div class="l e"></div>
+<div class="l code">connection = <i class="k">None</i> </div>
+<div class="l e"></div>
+<div class="l code">EXCHANGE_TYPES = {</div>
+<div class="l code">    <i class="s">"direct"</i>: ExchangeType.DIRECT,</div>
+<div class="l code">    <i class="s">"fanout"</i>: ExchangeType.FANOUT</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">async</i> <i class="k">def</i> init_rabbit():</div>
+<div class="l">    """建立 aio-pika 连接 (Robust 连接自动重连)"""</div>
+<div class="l code">    <i class="k">global</i> connection </div>
+<div class="l code">    connection = <i class="k">await</i> aio_pika.connect_robust(RABBIT_URL)</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">async</i> <i class="k">def</i> close_rabbit():</div>
+<div class="l">    """关闭连接"""</div>
+<div class="l code">    <i class="k">global</i> connection </div>
+<div class="l code">    <i class="k">if</i> connection <i class="k">and</i> <i class="k">not</i> connection.is_closed:</div>
+<div class="l code">        <i class="k">await</i> connection.close() </div>
+<div class="l e"></div>
+<div class="l code">@asynccontextmanager</div>
+<div class="l code"><i class="k">async</i> <i class="k">def</i> lifespan(app: FastAPI):</div>
+<div class="l">    """应用生命周期: 启动时建立连接, 关闭时释放连接"""</div>
+<div class="l code">    <i class="k">await</i> init_rabbit()</div>
+<div class="l">    yield # 作为分界线语法</div>
+<div class="l code">    <i class="k">await</i> close_rabbit() </div>
+<div class="l e"></div>
+<div class="l"># 挂载 lifespan - 应用启动时候自动启动rabbit 应用关闭时自动关闭rabbit</div>
+<div class="l code">app = FastAPI(lifespan=lifespan)</div>
+<div class="l e"></div>
+<div class="l h1"># ================= 生产者 =================</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">async</i> <i class="k">def</i> publish(queue: <i class="k">str</i>, message: <i class="k">str</i>, durable: bool = <i class="k">True</i>):</div>
+<div class="l">    """发布消息到队列，delivery_mode=<i class="n">2</i> 消息持久化"""</div>
+<div class="l code">    channel = <i class="k">await</i> connection.channel()</div>
+<div class="l">    await channel.declare_queue(queue, durable=durable) # 是否持久化到硬盘</div>
+<div class="l code">    <i class="k">await</i> channel.default_exchange.publish(</div>
+<div class="l">        """包装标准化对象传输 - delivery_mode=<i class="n">2</i> 表示落盘持久化"""</div>
+<div class="l code">        aio_pika.Message(body=message.encode(<i class="s">"utf-8"</i>), delivery_mode=<i class="n">2</i>),</div>
+<div class="l code">        routing_key=queue</div>
+<div class="l code">    )</div>
+<div class="l code">    <i class="k">await</i> channel.close()</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">async</i> <i class="k">def</i> publish_exchange(exchange: <i class="k">str</i>, exchange_type: <i class="k">str</i>, routing_key: <i class="k">str</i>, message: <i class="k">str</i>):</div>
+<div class="l">    """通过交换机发布消息，exchange_type 取值 direct / fanout"""</div>
+<div class="l code">    channel = <i class="k">await</i> connection.channel()</div>
+<div class="l code">    ex = <i class="k">await</i> channel.declare_exchange(</div>
+<div class="l code">        exchange,</div>
+<div class="l code">        type=EXCHANGE_TYPES.get(exchange_type, ExchangeType.DIRECT),</div>
+<div class="l code">        durable=<i class="k">True</i></div>
+<div class="l code">    )</div>
+<div class="l code">    <i class="k">await</i> ex.publish(</div>
+<div class="l code">        aio_pika.Message(body=message.encode(<i class="s">"utf-8"</i>), delivery_mode=<i class="n">2</i>),</div>
+<div class="l code">        routing_key=routing_key,</div>
+<div class="l code">    )</div>
+<div class="l code">    <i class="k">await</i> channel.close()</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l h1"># ================= 消费者 =================</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">async</i> <i class="k">def</i> consume(queue: <i class="k">str</i>, handler, durable: bool = <i class="k">True</i>):</div>
+<div class="l">    """消费队列：自动 ack + prefetch=<i class="n">1</i> 公平分发"""</div>
+<div class="l code">    channel = <i class="k">await</i> connection.channel()</div>
+<div class="l code">    <i class="k">await</i> channel.set_qos(prefetch_count=<i class="n">1</i>)</div>
+<div class="l code">    q = <i class="k">await</i> channel.declare_queue(queue, durable=durable)</div>
+<div class="l code">    <i class="k">async</i> <i class="k">with</i> q.iterator() <i class="k">as</i> queue_iter:</div>
+<div class="l code">        <i class="k">async</i> <i class="k">for</i> msg <i class="k">in</i> queue_iter:</div>
+<div class="l">            async with msg.process(): # 成功自动 ack, handler 异常自动 nack 重投</div>
+<div class="l code">                <i class="k">await</i> handler(msg.body.decode(<i class="s">"utf-8"</i>))</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l h1"># ================= 示例路由 =================</div>
+<div class="l e"></div>
+<div class="l code">@app.post(<i class="s">"/send"</i>)</div>
+<div class="l code"><i class="k">async</i> <i class="k">def</i> send_message(queue: <i class="k">str</i>, message: <i class="k">str</i>):</div>
+<div class="l code">    <i class="s">""</i><i class="s">"POST /send?queue=demo&amp;message=hello"</i><i class="s">""</i></div>
+<div class="l code">    <i class="k">await</i> publish(queue, message)</div>
+<div class="l code">    <i class="k">return</i> {<i class="s">"status"</i>: <i class="s">"ok"</i>, <i class="s">"queue"</i>: queue, <i class="s">"message"</i>: message}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code">@app.post(<i class="s">"/publish"</i>)</div>
+<div class="l code"><i class="k">async</i> <i class="k">def</i> publish_msg(exchange: <i class="k">str</i>, exchange_type: <i class="k">str</i>, routing_key: <i class="k">str</i>, message: <i class="k">str</i>):</div>
+<div class="l code">    <i class="s">""</i><i class="s">"POST /publish?exchange=logs&amp;exchange_type=fanout&amp;routing_key=&amp;message=hello"</i><i class="s">""</i></div>
+<div class="l code">    <i class="k">await</i> publish_exchange(exchange, exchange_type, routing_key, message)</div>
+<div class="l code">    <i class="k">return</i> {<i class="s">"status"</i>: <i class="s">"ok"</i>, <i class="s">"exchange"</i>: exchange, <i class="s">"routing_key"</i>: routing_key}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l"># ================= 独立消费者脚本 (推荐, 与 Web 进程分离) =================</div>
+<div class="l h1"># 单独文件 consumer.py 里这样跑, 避免和请求抢事件循环:</div>
+<div class="l e"></div>
+<div class="l h1 code"><i class="c"># import asyncio</i></div>
+<div class="l code"><i class="c"># from RabbitMQFastAPI import init_rabbit, close_rabbit, consume</i></div>
+<div class="l code"><i class="c">#</i></div>
+<div class="l h1 code"><i class="c"># async def print_handler(msg):</i></div>
+<div class="l h1">#     print("[收到]", msg)</div>
+<div class="l code"><i class="c">#</i></div>
+<div class="l h1 code"><i class="c"># async def main():</i></div>
+<div class="l h1 code"><i class="c">#     await init_rabbit()</i></div>
+<div class="l h1 code"><i class="c">#     try:</i></div>
+<div class="l code"><i class="c">#         await consume("demo_queue", print_handler)</i></div>
+<div class="l h1 code"><i class="c">#     finally:</i></div>
+<div class="l h1 code"><i class="c">#         await close_rabbit()</i></div>
+<div class="l code"><i class="c">#</i></div>
+<div class="l h1 code"><i class="c"># if __name__ == "__main__":</i></div>
+<div class="l h1 code"><i class="c">#     asyncio.run(main())</i></div>
+  </article>
+</main>
+<script>
+(function(){
+ var r=document.documentElement,b=document.querySelector('.tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.addEventListener('click',function(){
+   r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+   try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>

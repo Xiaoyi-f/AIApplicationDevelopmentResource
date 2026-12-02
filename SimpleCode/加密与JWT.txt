@@ -1,0 +1,32 @@
+语言: Python
+
+from pwdlib import PasswordHash 
+
+ph = PasswordHash.recommended()
+hashed = ph.hash("password")
+checked = ph.verify("password", hashed)
+
+
+# uv pip install pyjwt 
+from datetime import datetime, timedelta, timezone
+import jwt 
+
+SECRET_KEY = "足够长的随机秘钥"
+ALG = "HS256"
+
+# 签发 
+def create_jwt():
+    payload = {
+        "sub": "user_0",
+        "exp": datetime.now(timezone.utc) + timedelta(days=7)
+    } 
+    return jwt.encode(payload, SECRET_KEY, algorithm=ALG)
+
+# 校验解码 
+def parse_jwt(token: str):
+    try:
+        return jwt.decode(token, SECRET_KEY, algorithms=[ALG])
+    except jwt.ExpiredSignatureError:
+        return None 
+    except jwt.InvalidTokenError:
+        return None  

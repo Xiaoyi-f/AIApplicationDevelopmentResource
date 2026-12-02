@@ -1,0 +1,113 @@
+语言: Linux
+
+# ubuntu 安装 -- 建议使用docker
+sudo apt install nginx 
+
+
+# /etc/nginx/nginx.conf
+# 一个 server 块 = 一个 [站点] / [服务]
+server {
+    listen 80;
+    server_name xxx.cn;
+
+    # 访问路径 / 时候 处理方式
+    location / {
+        root /var/www/html; # 去文件夹找
+        index index.html; # 默认打开文件
+    }
+}
+
+
+# 托管静态网站
+server {
+    listen 80;
+    server_name my-site.com;
+
+    root /var/www/my-site;
+    index index.html;
+}
+
+
+# 反向代理 
+server {
+    listen 80;
+    server_name api.my-sit.com;
+
+    location / {
+        # 代理转发给本机 8080 端口
+        proxy_pass http://127.0.0.1:8080;
+
+        proxy_set_header Host $host; # 访客访问的域名
+        proxy_set_header X-Real-IP $remote_addr; # 真实客户IP
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; # 转发链路
+        proxy_set_header Authorization $http_authorization; # 认证头 / cookies自动转发
+    }
+}
+
+
+# 经典示例 
+server {
+    listen 80;
+    server_name my-app.com;
+
+    # 前端
+    location / {
+        root /var/www/dist;
+        try_files $uri $uri/ /index.html # $uri $uri/ 均没有匹配资源就自动返回 /index.html
+    }
+
+    # 后端接口
+    location /api/ {
+        proxy_pass http://127.0.0.1:8080/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header Authorization $http_authorization; # 认证头 / cookies自动转发
+    }
+}
+
+
+# websocket
+server {
+    listen 80;
+    server_name ws.my-app.com;
+
+    location /ws/ {
+        proxy_pass http://127.0.0.1:8080/ws/;
+
+        # WebSocket 关键配置
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+
+        # 下面这几个和普通反向代理一样，保留
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header Authorization $http_authorization; # 认证头 / cookies自动转发
+
+        # 超时: 默认60s断开, 业务长连接调大, 0=永不超时(不推荐)
+        proxy_read_timeout 300s;
+    }
+}
+
+
+# 负载均衡 
+# 定义一组后端
+upstream backend {
+    # 其他服务器 本机 均可填写
+    server 127.0.0.1:8081;
+    server 127.0.0.1:8082;
+}
+
+server {
+    listen 80;
+    location / {
+        proxy_pass http://backend; # 转发到上面后端组, 自动轮询
+    }
+}
+
+
+nginx -t # 检查配置错误
+nginx -s reload
+nginx -s stop
+nginx -s restart

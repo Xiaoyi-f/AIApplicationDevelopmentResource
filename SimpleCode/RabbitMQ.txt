@@ -1,0 +1,238 @@
+语言: Java
+
+消息发送者  →  发布消息  →  消息 Broker  →  转发消息  →  消息接收者
+（原调用方）               （微信服务器）              （原服务提供方）
+                          管理、暂存、转发
+
+生产者	发微信的人	发布消息
+Broker	微信服务器	管理、暂存、转发消息
+消费者	收微信的人	订阅并处理消息
+
+削峰填谷、解耦、异步
+
+# 核心概念
+publisher	    生产者，发送消息的一方
+consumer	    消费者，消费消息的一方
+queue	        队列，存储消息
+exchange	    交换机，负责路由，生产者发的消息由交换机决定投递到哪个队列
+virtual host	虚拟主机，数据隔离，每个 vhost 相互独立，有各自的 exchange、queue
+connection	    TCP 连接，一个连接里可以开多个 channel（信道，复用连接）
+binding	        绑定，把队列和交换机通过 routing key 关联起来
+
+生产者 → exchange（交换机） → 通过 binding（routing key）→ queue（队列）→ 消费者
+
+AMQP：RabbitMQ 用的协议（Advanced Message Queuing Protocol）
+管理界面：默认 http://localhost:15672，默认账号密码都是 guest
+5672 是 AMQP 协议端口（程序连的），15672 是管理界面端口（浏览器看的），别搞混
+
+# 四种交换机
+Direct	routing key 精确匹配	            定向发送
+Fanout	忽略 routing key，广播给所有绑定队列	广播
+Topic	routing key 通配符匹配	            灵活主题订阅
+Headers	按消息头匹配（很少用）	            基本不碰
+
+*  匹配一个单词（一层）
+#  匹配零个或多个单词（多层）
+exchange.routing.*   → 匹配 exchange.routing.a / exchange.routing.b
+exchange.routing.#   → 匹配 exchange.routing / exchange.routing.xxx
+
+// application.yml
+spring:
+  rabbitmq:
+    connection-timeout: 3s
+    host: localhost
+    port: 5672            # AMQP 协议端口
+    virtual-host: /
+    username: guest
+    password: guest
+    template:
+      retry:
+        enabled: true
+        initial-interval: 1000ms
+        multiplier: 1
+        max-attempts: 3
+    listener:
+      simple:
+        prefetch: 1        # 每次取 1 条，处理完再取（能者多劳模式）
+
+# 发送消息
+@SpringBootTest
+public class SpringAmqpTest {
+    @Autowired
+    private RabbitTemplate rabbitTemplate;
+
+    @Test
+    public void testSendMessage() {
+        String queueName = "simple.queue";
+        String message = "Hello Spring AMQP";
+        rabbitTemplate.convertAndSend(queueName, message); // 发到队列
+    }
+}
+
+# 接收消息
+@Component
+public class SpringRabbitListener {
+    @RabbitListener(queues = "simple.queue")
+    public void listenSimpleQueue(String msg) throws InterruptedException {
+        System.out.println("Spring 消费者接收到消息: [" + msg + "]");
+    }
+}
+
+
+# 广播模式
+@Configuration
+public class FanoutConfig {
+    @Bean
+    public FanoutExchange fanoutExchange() {
+        return new FanoutExchange("amq.fanout");  // 广播交换机
+    }
+
+    @Bean
+    public Queue fanoutQueue() {
+        return new Queue("fanout.queue");          // 队列
+    }
+
+    @Bean
+    public Binding fanoutBinding(Queue fanoutQueue, FanoutExchange fanoutExchange) {
+        return BindingBuilder.bind(fanoutQueue).to(fanoutExchange); // 绑定（无 routing key）
+    }
+}
+
+
+// 定向模式
+@Configuration
+public class DirectConfig {
+    @Bean
+    public DirectExchange directExchange() {
+        return ExchangeBuilder.directExchange("direct.exchange").build();
+    }
+
+    @Bean
+    public Queue directQueue() {
+        return new Queue("direct.queue");
+    }
+
+    @Bean
+    public Binding directBinding(Queue directQueue, DirectExchange directExchange) {
+        return BindingBuilder.bind(directQueue).to(directExchange)
+                .with("direct.routing.key");   // 绑定 routing key
+    }
+}
+
+
+// 主题模式
+@Bean
+public TopicExchange topicExchange() {
+    return new TopicExchange("topic.exchange");
+}
+
+@Bean
+public Binding topicBinding(Queue topicQueue, TopicExchange topicExchange) {
+    return BindingBuilder.bind(topicQueue).to(topicExchange)
+            .with("order.*");   // 匹配 order.create / order.cancel 等
+}
+
+
+// 消息持久化
+@Bean
+public Queue durableQueue() {
+    return QueueBuilder.durable("durable.queue").build(); // 队列持久化
+}
+
+@Bean
+public DirectExchange durableExchange() {
+    return new DirectExchange("durable.exchange", true, false); // 交换机持久化
+}
+
+
+// 生产者确认
+spring:
+  rabbitmq:
+    publisher-confirm-type: correlated   # 开启生产者确认
+    publisher-returns: true              # 开启路由失败退回
+
+rabbitTemplate.setConfirmCallback((correlationData, ack, cause) -> {
+    if (ack) {
+        System.out.println("消息成功到达交换机");
+    } else {
+        System.out.println("发送失败: " + cause);
+    }
+});
+
+
+// 消费者确认
+spring:
+  rabbitmq:
+    listener:
+      simple:
+        acknowledge-mode: manual   # 手动确认
+
+@RabbitListener(queues = "durable.queue")
+public void listen(Message msg, Channel channel) throws IOException {
+    long deliveryTag = msg.getMessageProperties().getDeliveryTag();
+    try {
+        // 业务处理
+        System.out.println("处理消息: " + new String(msg.getBody()));
+        channel.basicAck(deliveryTag, false);   // 处理成功，确认
+    } catch (Exception e) {
+        channel.basicNack(deliveryTag, false, true); // 处理失败，重回队列
+    }
+}
+
+
+// 消息幂等 - 防重复 
+@Component
+public class MyListener {
+
+    @Resource
+    private StringRedisTemplate stringRedisTemplate;
+
+    @RabbitListener(queues = "direct.queue")
+    public void onDirect(Message msg) {
+        // 1. 取出消息唯一 ID
+        String msgId = msg.getMessageProperties().getMessageId();
+
+        // 2. setIfAbsent：key 不存在才创建返回 true，存在返回 false（天然原子性）
+        Boolean first = stringRedisTemplate.opsForValue()
+                .setIfAbsent("msg:" + msgId, "1", Duration.ofMinutes(10));
+
+        // 3. 已经处理过，直接丢弃
+        if (Boolean.FALSE.equals(first)) {
+            return;
+        }
+
+        // 4. 真正业务
+        String body = new String(msg.getBody(), StandardCharsets.UTF_8);
+        System.out.println("定向收到:" + body);
+    }
+}
+
+
+// 能者多劳配置
+spring:
+  rabbitmq:
+    listener:
+      simple:
+        prefetch: 1    # 每次只取 1 条，处理完再取
+
+
+// 死信队列
+① 消息被拒绝（nack 且不重回队列）；② 消息过期（TTL）；③ 队列满了 -- 消息死信
+@Bean
+public Queue normalQueue() {
+    return QueueBuilder.durable("normal.queue")
+            .deadLetterExchange("dlx.exchange")   // 死信交换机
+            .deadLetterRoutingKey("dlx.key")      // 死信路由键
+            .build();
+}
+
+
+// 延迟队列
+@Bean
+public Queue delayQueue() {
+    return QueueBuilder.durable("delay.queue")
+            .ttl(10000)                          // 消息 10 秒后过期
+            .deadLetterExchange("dlx.exchange")  // 过期后进死信交换机
+            .deadLetterRoutingKey("dlx.key")
+            .build();
+}

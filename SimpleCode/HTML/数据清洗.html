@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="Python">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>数据清洗</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --bg:#f7f8fa;--fg:#1b2330;--fg2:#4a5566;--dim:#8b96a8;--line:#e6e9f0;--card:#fff;--acc:#2563eb;
+ --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+html[data-lang=Java]{--acc:#E36B1B}
+html[data-lang=Python]{--acc:#2F6FBF}
+html[data-lang=Frontend]{--acc:#7C4DFF}
+html[data-lang=DataBase]{--acc:#0E9A6E}
+html[data-lang=Linux]{--acc:#5A6880}
+html[data-lang=CICD]{--acc:#D93B3B}
+html[data-theme=dark][data-lang=Java]{--acc:#F0913F}
+html[data-theme=dark][data-lang=Python]{--acc:#71A9EC}
+html[data-theme=dark][data-lang=Frontend]{--acc:#A98BFF}
+html[data-theme=dark][data-lang=DataBase]{--acc:#3FC79B}
+html[data-theme=dark][data-lang=Linux]{--acc:#93A3BB}
+html[data-theme=dark][data-lang=CICD]{--acc:#F07A7A}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+ font-size:16px;line-height:1.9;letter-spacing:.1px;overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;
+ background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.5);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bar a.back{display:grid;place-items:center;width:34px;height:34px;margin-left:-6px;border-radius:10px;
+ color:var(--fg2);font-size:18px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bar a.back:active{background:var(--line)}
+.bar .tt{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.bar .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tg{border:0;background:none;color:var(--fg2);font-size:17px;width:34px;height:34px;border-radius:10px;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg:active{background:var(--line)}
+.doc{max-width:820px;margin:0 auto;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:26px 26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 10px 30px rgba(16,24,40,.05)}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;
+ margin:0;color:var(--fg2);font-size:.98em}
+.l.e{height:.72em}
+.l.code{font-family:var(--mono);font-size:.92em;line-height:1.8;color:var(--fg);
+ letter-spacing:0;font-feature-settings:"liga" 0}
+.l.h1{margin:30px 0 10px;padding:2px 0 2px 13px;font-size:1.16em;font-weight:800;color:var(--fg);
+ line-height:1.5;position:relative;letter-spacing:-.1px}
+.l.h1::before{content:"";position:absolute;left:0;top:.28em;bottom:.28em;width:4px;
+ border-radius:3px;background:var(--acc)}
+.l.h1:first-child{margin-top:2px}
+.l.h2{margin:24px 0 8px;font-size:1.05em;font-weight:800;color:var(--fg);line-height:1.5}
+.l.h3{margin:20px 0 6px;font-weight:700;color:var(--fg)}
+.l.h1+.l,.l.h2+.l,.l.h3+.l{margin-top:0}
+i{font-style:normal}
+.k{color:#8B3FD9;font-weight:600}
+.s{color:#0B7F63}
+.n{color:#B4651B}
+.c{color:var(--dim);font-style:italic}
+.b{color:color-mix(in srgb,var(--dim) 88%,transparent)}
+.a{color:var(--acc);font-weight:700}
+html[data-theme=dark] .k{color:#C89BFF}
+html[data-theme=dark] .s{color:#6FD3B0}
+html[data-theme=dark] .n{color:#E0A45F}
+html[data-theme=dark] .c{color:#5C6A7C}
+@media (max-width:640px){
+ .doc{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 44px)}
+ .sheet{border-radius:14px;padding:18px 16px 22px;border-color:transparent;
+  box-shadow:0 1px 0 rgba(16,24,40,.04)}
+ .l{font-size:1em;line-height:1.95}
+ .l.code{font-size:.9em}
+ .l.h1{font-size:1.12em;margin:26px 0 8px}
+}
+@media (min-width:641px){.l.code{font-size:.94em}}
+@media print{
+ .bar{display:none}.doc{max-width:none;padding:0}
+ .sheet{border:0;box-shadow:none;padding:0}
+ body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="tt">数据清洗</div>
+  <div class="dot" title="Python"></div>
+  <button class="tg" aria-label="切换日夜">☾</button>
+</div>
+<main class="doc">
+  <article class="sheet">
+<div class="l h1 code"><i class="c"># pandas</i></div>
+<div class="l code"><i class="k">import</i> pandas <i class="k">as</i> pd</div>
+<div class="l e"></div>
+<div class="l code">df = pd.read_csv(<i class="s">"data.csv"</i>)</div>
+<div class="l h1 code"><i class="c"># pd.read_excel("data.csv")</i></div>
+<div class="l e"></div>
+<div class="l h1"># df.head(n) df.tail(n) 查看前n条数据或者后n条数据</div>
+<div class="l e"></div>
+<div class="l">df.info() # 每列类型 + 有没有缺失</div>
+<div class="l">df.describe() # 统计</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">df.isnull().sum() # 查每列缺少多少数据</div>
+<div class="l">df.dropna() # 把有缺失的行整个删除</div>
+<div class="l">df.fillna(<i class="n">0</i>) # 给缺失数据填充0</div>
+<div class="l">df["col"].fillna(df["col"].mean()) # 用特定列均值填写特定列的缺失数据</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">df.drop_duplicates() # 删除整行完全一样的, 仅仅保留第一次出现的一行</div>
+<div class="l">df.drop_duplicates(subset=["col"]) # 按某列去重</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code">df[<i class="s">"col"</i>] = df[<i class="s">"col"</i>].astype(<i class="k">int</i>)</div>
+<div class="l">df["col"] = pd.to_datetime(df["date"]) # 文本转日期</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">df[(df["age"] &gt; <i class="n">100</i>) &amp; (df["city"] == "北京")] # 布尔抽取</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">df.sort_values("salary", ascending=False) # 按照工资从高到低排</div>
+<div class="l">df.groupby("city")["salary"].mean() # 每个城市平均工资</div>
+<div class="l e"></div>
+<div class="l h1"># 合并</div>
+<div class="l">pd.concat([df1, df2]) # 上下拼接</div>
+<div class="l">pd.merge(df1, df2, on="id", how="left") # 按id左连接 / right / inner / outer</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">len(df) # 查看总条数</div>
+<div class="l">job_count = df["col"].value_counts() # 统计对应字段出现次数</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">def</i> apply_func(col):</div>
+<div class="l code">    <i class="k">if</i> pd.isna(col):</div>
+<div class="l">        return "未知"</div>
+<div class="l code">    <i class="k">return</i> col.split(<i class="s">','</i>)[<i class="n">0</i>]</div>
+<div class="l code">df[<i class="s">"col"</i>].apply(apply_func)</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l h1 code"><i class="c"># numpy</i></div>
+<div class="l code"><i class="k">import</i> numpy <i class="k">as</i> np</div>
+<div class="l e"></div>
+<div class="l code">arr = np.array([<i class="n">1</i>, <i class="n">2</i>, <i class="n">3</i>])</div>
+<div class="l e"></div>
+<div class="l">arr.mean() # 均值</div>
+<div class="l code">arr.max()</div>
+<div class="l code">arr.min()</div>
+<div class="l code">arr.sum()</div>
+<div class="l e"></div>
+<div class="l">arr = np.arange(<i class="n">10</i>) # 快速生成 <i class="n">0</i>-<i class="n">9</i></div>
+<div class="l e"></div>
+<div class="l">arr2 = arr * <i class="n">2</i> # 每个元素操作 宏操作</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l h1 code"><i class="c"># matplotlib</i></div>
+<div class="l code"><i class="k">import</i> matplotlib.pyplot <i class="k">as</i> plt</div>
+<div class="l e"></div>
+<div class="l h1"># 折线图</div>
+<div class="l code">plt.plot(df[<i class="s">"col"</i>], df[<i class="s">"col"</i>])</div>
+<div class="l code">plt.show()</div>
+<div class="l e"></div>
+<div class="l h1"># 柱状图</div>
+<div class="l code">plt.bar(df[<i class="s">"col"</i>], df[<i class="s">"col"</i>])</div>
+<div class="l code">plt.show()</div>
+<div class="l e"></div>
+<div class="l h1"># 直方图</div>
+<div class="l">plt.hist(df["col"], bins=<i class="n">20</i>) # bins 表示均分段数</div>
+<div class="l code">plt.show()</div>
+<div class="l e"></div>
+<div class="l h1"># 散点图</div>
+<div class="l code">plt.scatter(df[<i class="s">"col"</i>], df[<i class="s">"col"</i>])</div>
+<div class="l code">plt.show()</div>
+  </article>
+</main>
+<script>
+(function(){
+ var r=document.documentElement,b=document.querySelector('.tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.addEventListener('click',function(){
+   r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+   try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>

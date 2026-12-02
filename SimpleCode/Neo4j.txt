@@ -1,0 +1,127 @@
+语言: DataBase
+
+// cypher-shell -u neo4j -p password -d db_name -f xxx.cypher
+// (变量:标签 {属性键: 属性值})-[变量:关系类型]->(变量:标签 {属性键: 属性值})
+
+// 查一个具体人
+MATCH (node:Person {name: "小明"}) RETURN node
+
+// 查所有人
+MATCH (n) OPTIONAL MATCH (n)-[r]->(m) RETURN n, r, m
+
+
+// 年龄大于 18 且 名字包含 聂
+MATCH (n) WHERE n.age > 18 AND n.name CONTAINS "聂" RETURN n
+
+// 正则
+MATCH (n) WHERE n.name =~ "^聂.*" RETURN n
+
+
+// 创建一个结点
+CREATE (n:Person {name: "聂宝"})
+
+// MERGE 存在就匹配 不存在就创建
+MERGE (n:Person {name: "聂宝"}) RETURN n
+
+
+// 赋值 / 追加属性
+MATCH (n) SET n.age = 20
+
+// MERGE + 条件设置: 新建时设一套, 已存在时设另一套
+MERGE (n:Person)
+ON CREATE SET n += {from: "文档"} // 新建时执行
+ON MATCH SET n += {update_time: date()} // 已存在时执行
+
+
+// 删节点 + 它的所有关系 (DETACH 必须先切断关系才能删除节点 而 DETACH DELETE 可直接删)
+MATCH (n) DETACH DELETE n
+
+// 只删标签 / 只删属性
+MATCH (n) REMOVE n:Tag // 删除标签
+MATCH (n) REMOVE n.attr // 删除属性
+
+
+CREATE CONSTRAINT person_name_unique IF NOT EXISTS
+FOR (n:Person)
+REQUIRE n.name IS UNIQUE;
+
+DROP CONSTRAINT person_name_unique IF EXISTS;
+
+
+CREATE INDEX person_name_index IF NOT EXISTS
+FOR (n:Person)
+ON (n.name);
+
+SHOW INDEXES; -- 查看所有索引
+
+DROP INDEX person_name_index IF EXISTS;
+
+
+CREATE DATABASE db_name;
+:USE db_name;
+DROP DATABASE db_name;
+
+
+:BEGIN
+// 这里写若干条 CQL 语句
+:ROLLBACK
+:COMMIT
+
+
+// CSV 必须是 UTF-8 无 BOM 头 读出来数据默认为字符串类型
+LOAD CSV WITH HEADERS FROM "file://data.csv" AS row
+MERGE (n:Person {name: row.name})
+
+
+neo4j:
+  image: neo4j:5
+  environment:
+    NEO4J_AUTH: neo4j/neo4j
+    NEO4J_dbms_security_procedures_allowlist: gds.*
+    NEO4J_dbms_security_procedures_unrestricted: gds.*
+  ports:
+    - "7474:7474" # 浏览器
+    - "7687:7687" # Bolt 协议 (程序)
+
+
+# uv pip install graphdatascience
+
+from graphdatascience import GraphDataScience
+
+gds = GraphDataScience("bolt://localhost:7687", auth=("neo4j", "password"))
+
+G, res = gds.graph.project("graph_name", "*", "*", {"orientation": "UNDIRECTED"})
+# res -> res.nodeCount res.relationshipCount
+
+ret = gds.louvain.write(G, writeProperty="community_id")
+# ret["communityCount"] 社区数量 / ret["modularity"] 模块度, 越接近 1 聚类效果越好
+
+G.drop() # 释放内存投影图
+
+
+from neo4j import GraphDatabase
+
+URI = "neo4j://localhost:7687"
+AUTH = ("neo4j", "password")
+DB_NAME = "neo4j"
+
+def operate():
+    # records 查询结果列表 / summary.query 执行的语句/summary.database 数据库名 / keys 字段
+    with GraphDatabase.driver(URI, auth=AUTH) as driver:
+        records, summary, keys = driver.executor_query(
+            """
+            MATCH (n:Person {name: $name}) RETURN n.name AS name
+            """
+            name="XiaoYi",
+            database=DB_NAME
+        )
+
+        def read_tx(tx):
+            return tx.run("MATCH (n) RETURN n LIMIT 5").data()
+
+        def write_tx(tx):
+            return tx.run("MERGE (n:Person {name: $name})", name="测试").data()
+
+        with driver.session(database=DB_NAME) as session:
+            read_data = session.execute_read(read_tx)
+            write_data = session.execute_write(write_tx)

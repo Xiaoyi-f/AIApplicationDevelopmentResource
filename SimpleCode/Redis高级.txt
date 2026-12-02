@@ -1,0 +1,102 @@
+语言: Java
+
+@Configuration
+public class RedisTemplateConfig {
+    @Bean
+    public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory) {
+        RedisTemplate<String, Object> redisTemplate = new RedisTemplate<>();
+        redisTemplate.setConnectionFactory(connectionFactory);
+        redisTemplate.setKeySerializer(RedisSerializer.string()); // key 用 string，值默认 JDK 序列化（对象转 JSON 字符串再存）
+        return redisTemplate;
+    }
+}
+
+
+@Resource
+private RedisTemplate<String, Object> redisTemplate;
+
+// String
+redisTemplate.opsForValue().set("key", "data_json", 30, TimeUnit.MINUTES);
+Object val = redisTemplate.opsForValue().get("key");
+redisTemplate.delete("key");
+
+// Hash
+HashOperations<String, String, Object> hashOps = redisTemplate.opsForHash();
+hashOps.put("key", "field", "data_json");
+hashOps.get("key", "field");
+Map<String, Object> map = hashOps.entries("key");
+
+// List
+redisTemplate.opsForList().rightPush("key", "data_json");
+redisTemplate.opsForList().leftPop("key");
+
+// Set
+redisTemplate.opsForSet().add("key", "data_json", "other_data_json");
+redisTemplate.opsForSet().remove("key", "data_json", "other_data_json");
+
+// 通用
+Boolean hasKey = redisTemplate.hasKey("key");
+Boolean res = redisTemplate.expire("key", 10, TimeUnit.MINUTES); // 重置已存在键的过期时间，不存在返回 false
+
+
+@Data
+@Configuration
+@ConfigurationProperties(prefix = "spring.data.redis")
+public class RedisConfig {
+    private String host;
+    private int port;
+
+    @Bean
+    public RedissonClient redissonClient() {
+        Config config = new Config();
+        String redisAddress = String.format("redis://%s:%s", host, port);
+        config.useSingleServer().setAddress(redisAddress).setDatabase(0);
+        return Redisson.create(config);
+    }
+}
+
+
+// 可重入分布式锁
+RLock lock = redissonClient.getLock("lockname");
+try {
+    boolean tryLock = lock.tryLock(10, TimeUnit.SECONDS); // 10s 内尝试拿锁
+    if (tryLock) {
+        System.out.println("拿到锁, 执行业务");
+    }
+} finally {
+    if (lock.isHeldByCurrentThread()) {  // 只释放自己持有的锁
+        lock.unlock();
+    }
+}
+
+
+// 布隆过滤器
+RBloomFilter bloomFilter = redissonClient.getBloomFilter("bloom:key");
+bloomFilter.tryInit(1000000, 0.01);  // 预期元素数量, 误判率
+bloomFilter.add("data");             // 底层存的是序列化后的字节
+boolean mightContain = bloomFilter.contains("data");
+
+
+// 限流器
+RRateLimiter rateLimiter = redissonClient.getRateLimiter("limit:api:submit");
+rateLimiter.trySetRate(RateType.OVERALL, 2, 1, RateIntervalUnit.SECONDS); // 每秒产生 2 个令牌
+
+boolean acquire = rateLimiter.tryAcquire(1);  // 拿一个令牌，拿不到就限流
+if (!acquire) {
+    throw new RuntimeException("请求过于频繁, 限流!");
+}
+
+
+// 延迟队列
+RBlockingQueue<OrderDTO> targetQueue = redissonClient.getBlockingQueue("delay:order");
+RDelayedQueue<OrderDTO> delayedQueue = redissonClient.getDelayedQueue(targetQueue);
+
+delayedQueue.offer(orderDTO, 10, TimeUnit.SECONDS); // 10 秒后才被消费
+delayedQueue.remove(orderDTO);  // 用户支付成功后，必须删除延时任务
+
+OrderDTO order = targetQueue.take(); // 阻塞获取到期任务
+
+
+// 穿透 = 查没有的东西（布隆/空值缓存）
+// 击穿 = 热点单点失效（加锁）
+// 雪崩 = 大面积同时失效（过期加随机）

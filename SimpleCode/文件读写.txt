@@ -1,0 +1,29 @@
+语言: Python
+
+import json, csv 
+
+json_data = '{"key": "value"}'
+python_dict = json.loads(json_data)
+json_str = json.dumps(python_dict, indent=2, ensure_ascii=False)
+
+with open("file.json", "w+", encoding="utf-8") as f:
+    json.dump(python_dict, f, indent=2, ensure_ascii=False)
+    f.seek(0, 0)
+    python_dict = json.load(f)
+
+
+fieldnames = ["name", "age", "sex"]
+with open("file.csv", "w+", encoding="utf-8", newline=""):
+    dict_writer = csv.DictWriter(f, fieldnames=fieldnames)
+    dict_writer.writeheader()
+    dict_writer.writerow({"name": "XiaoYi", "age": 19, "sex": "男"})
+    # writerows("dict_list")
+    f.seek(0, 0)
+    dict_reader = DictReader(f) # 可迭代对象 [dict]
+
+
+from dotenv import load_dotenv 
+import os 
+
+load_dotenv()
+os.getenv("ENV_VAR")

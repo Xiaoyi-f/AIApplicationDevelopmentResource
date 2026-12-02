@@ -1,0 +1,302 @@
+语言: Python
+
+"""
+uv pip install -U langchain langgraph langchain-openai python-dotenv 
+uv pip install -U langchain-community langchain-text-splitters
+uv pip install -U langchain-chroma langchain-huggingface sentence-transformers
+uv pip install -U langgraph-checkpoint-postgres "psycopg[binary, pool]"
+"""
+
+# .env 
+LLM_API_KEY
+LLM_MODEL
+LLM_BASE_URL
+POSTGRES_URI=postgresql://user:password@127.0.0.1:5432/langgraph_checkpoint
+
+# 沙盒环境实现 - 临时Docker
+# 浏览器自动化 Agent 实现 - Playwright 工具
+
+import os
+from langchain.chat_models import init_chat_model
+
+def build_model():
+    return init_chat_model(
+        model=os.getenv("LLM_MODEL"),
+        api_key=os.getenv("LLM_API_KEY"),
+        base_url=os.getenv("LLM_BASE_URL"),
+        model_provider="openai", 
+        temperature=0.7,
+        max_tokens=1024,
+        timeout=120,
+        max_retries=3
+    )
+
+
+from langchain_core.messages import HumanMessage, SystemMessage 
+
+def basic_example():
+    model = build_model()
+    # invoke 阻塞式调用
+    response = model.invoke([
+        # AIMessage      
+        SystemMessage(content="你是编程助手, 请用简单中文解释"),
+        HumanMessage(content="Python 列表是什么")
+    ])
+    print(response.content)
+
+
+from langchain.tools import tool 
+
+@tool("get_weather", description="查询天气")
+def get_weather(location: str) -> str:
+    """
+    parameters:
+        location: 需要查询的对应地点
+    return: 对应地点的天气描述字符串
+    """
+    return f"{location}: 晴 25摄氏度"
+
+
+from langchain.agents import create_agent 
+from langgraph.checkpoint.memory import InMemorySaver
+# 注意 InMemorySaver 不会自动清理内存 需要自己手动清理内存 
+
+def build_agent(checkpointer):
+    return create_agent(
+        model=build_model(),
+        tools=[get_weather],
+        system_prompt=(
+            """
+            你是编程助手，用中文回答天气问题可以使用查询天气工具，
+            工具给的是模拟数据，回答时必须说明，不要假装实时查询，
+            写Python代码时候 变量名和方法函数名使用 snake_case 命名
+            """
+        ),
+        checkpointer=checkpointer # 内存快照
+    )
+
+
+import asyncio 
+from langchain_core.message import HumanMessage 
+
+async def conversion_example():
+    saver = InMemorySaver()
+    agent = build_agent(saver)
+    config = {"configurable": {"thread_id": "user_1_chat_1"}}
+    
+    result = await agent.ainvoke(
+        {"message":[HumanMessage(content="我叫小明，杭州天气怎么样？")]},
+        config=config
+    )
+
+    print(result["messages"][-1].content)
+    
+    result = await agent.ainvoke(
+        {"message": [HumanMessage(content="我叫什么名字？")]},
+        config=config
+    )
+    
+    print(result["message"][-1].content)
+
+
+# 查看和删除内存快照
+
+# 上层封装 - 日常常用
+snapshot = await agent.aget_state(config)
+print(snapshot.values.get("messages", []))
+
+# 底层实现 - 检查点 
+checkpoint = await saver.aget_tuple(config)
+if checkpoint is not None:
+    print(checkpoint.checkpoint)
+
+await saver.adelete_thread("user_1_chat_1")
+
+# thread_id 只是会话标识, 不是密码, 也不会自动实现数据访问权限
+# 后端必须检查会话属于当前用户
+
+
+# 普通调用没有思考过程 - 流式思考可以查看思考过程
+async def stream_example():
+    agent = build_agent(InMemorySaver())
+    config = {"configurable": {"thread_id": "stream_demo"}}
+    
+    try:
+        async for chunk, metadata in agent.astream(
+            {"messages": [HumanMessage(content="用两句话介绍Python")]},
+            config=config,
+            stream_mode="messages"
+        ):
+            # model tools human 三大节点
+            if metadata.get("langgraph_node") == "model":
+                if isinstance(chunk.content, str):
+                    print(chunk.content, end="", flush=True)
+        print()
+    except asyncio.CancelledError:
+        # raise 
+
+async def main():
+    task = asyncio.create_task(stream_example())
+    await asyncio.sleep(2)
+    task.cancel() 
+    
+    try:
+        await task 
+    except asyncio.CancelledError:
+        print("外层感知任务被取消")
+
+asyncio.run(main())
+
+
+from pydantic import BaseModel, Field
+
+class BaseFormat(BaseModel):
+    name: str = Field(description="人物姓名")
+    location: str = Field(description="所在城市")
+    vibe: str = Field(description="心情描述")
+
+async def structured_example():
+    agent = create_agent(
+        model=build_model(),
+        tools=[],
+        system_prompt="从用户文字中提取人物信息",
+        response_format=BaseFormat
+    )
+
+    result = await agent.ainvoke({
+        "messages": [HumanMessage(content="我叫小翊，在杭州，今天很开心")]
+    })
+
+    data = result["structured_response"]
+    print(data.name)
+    print(data.model_dump())
+
+
+# 记忆持久化
+async def postgres_example(initialize_schema=True):
+    from psycopg.rows import dict_dow 
+    from psycopg_pool import AsyncConnectionPool
+    from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+    
+    pool = AsyncConnectionPool(
+        conninfo=os.getenv("POSTGRES_URI"),
+        min_size=2,
+        max_size=10,
+        timeout=5,
+        max_waiting=64,
+        open=False,
+        check=AsyncConnectionPool.check_connection,
+        kwargs={
+            "autocommit": True,
+            "row_factory": dict_row,
+            "connect_timeout": 6,
+            # "prepare_threshold": None # 不使用代理不用写
+        }
+    )
+
+    try:
+        await pool.open()
+        await pool.wait(timeout=10)
+        saver = AsyncPostgresSaver(pool)
+        
+        if initialize_schema:
+            """首次使用数据库或升级迁移时运行, 不用每次请求执行"""
+            await saver.setup() 
+
+        agent = build_agent(saver)
+        
+        result = await agent.ainvoke(
+            {"messages": [HumanMessage(content="记住我叫小翊，跟我打个招呼")]},
+            config={"configurable": {"thread_id": "persistent_chat_1"}}
+        )
+        
+        print(result["message"][-1].content)
+
+        result = await agent.ainvoke(
+            {"messages": [HumanMessage(content="我叫什么名字？")]},
+            config={"configurable": {"thread_id": "persistent_chat_1"}}
+            # 这里配置 config 自动从库中取数据
+        )
+
+        print(result["message"][-1].content)
+
+        print(pool.get_stats()) # 统计 运行指标
+    finally:
+        await pool.close() 
+
+
+# 图片输入与Base64 - 需模型及集成支持图片输入 - 注意服务商支持图片大小限制
+# 图片转码 - Base64 - Langchain/Langgraph 支持
+import base64 
+
+def image_file_to_base64(file_path: str) -> str:
+    with open(file_path, "rb") as f:
+        data = f.read()
+    return base64.b64encode(data).decode("utf-8")
+
+img_path = "file.png"
+b64_data = image_file_to_base64(img_path)
+mime_type = "image/png" # jpg -> image/jpeg
+
+msg = HumanMessage(content=[
+    {"type": "text", "text": "描述这张图片，提取里面的文字"},
+    {
+        "type": "image_url",
+        "image_url": {
+            "url": f"data:{mime_type};base64,{b64_data}"
+        }
+    }
+])
+
+# print((await llm.ainvoke([msg])).content)
+
+# 支持远程访问图片版本
+msg_url = HumanMessage(content=[
+    {"type": "text", "text": "图里有什么？"},
+    {
+        "type": "image_url",
+        "image_url": {
+            "url": "https://xxx.com/xxx.jpg"
+        }
+    }
+])
+
+
+# LCEL = LangChain Expression Language 
+from langchain_core.prompts import ChatPromptTemplate 
+from langchain_core.output_parsers import RunnableLambda 
+
+def chain_example():
+    model = build_model()
+    prompt = ChatPromptTemplate.from_template("请用一句话解释：{topic}")
+    chain = prompt | model | StrOutputParser() 
+    print(chain.invoke({"topic": "什么是数据库？"}))
+
+    add_prefix = RunnableLambda(lambda text: "小翊的回答：" + text)
+    decorated_chain = chain | add_prefix
+    print(decorated_chain.invoke({"topic": "什么是缓存？"}))
+
+
+from langchain_core.prompts import FewShotChatMessagePromptTemplate
+
+def few_shot_example():
+    example_list = [
+        {"planet": "月球", "city_info": "月华城, 月球静海生态都城"},
+        {"planet": "火星", "city_info": "赤焰城, 火星火山资源都市"}
+    ]
+
+    single_example = ChatPromptTemplate.from_messages([
+        ("human", "请设计{planet}都城"),
+        ("ai", "{city_info}")
+    ])
+
+    few_chat_template = FewShotChatMessagePromptTemplate(
+        examples=example_list,
+        example_prompt=single_example
+    )
+
+    total_prompt = ChatPromptTemplate.from_messages([
+        ("system", "严格遵循样例格式创作"),
+        few_chat_template,
+        ("human", "请设计{planet}都城")
+    ])

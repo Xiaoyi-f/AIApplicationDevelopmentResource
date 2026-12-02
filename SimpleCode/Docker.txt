@@ -1,0 +1,166 @@
+语言: Linux
+
+# ubuntu 安装 
+curl -fsSL https://get.docker.com | sh
+
+# docker compose 安装 
+sudo apt install docker-compose-plugin
+
+# 验证 
+docker --version
+docker compose version 
+
+
+docker run -d -p 80:80 nginx 
+
+
+docker pull <image>
+docker images 
+docker ps -a 
+docker stop <container_id>
+docker rm <container_id>
+docker exec -it <container_id> bash 
+docker logs <container_id>
+docker rmi <image_id>
+
+
+# Dockerfile 
+FROM openjdk:17-jdk-slim
+WORKDIR /app 
+COPY target/my-app.jar app.jar
+EXPOSE 8080
+CMD ["java", "-jar", "app.jar"]
+# docker build -t my-app:latest . 
+
+
+# docker-compose.yml
+services:
+  background:
+    build: . # 使用当前目录下 Dockerfile 现场构建
+    container_name: project_src
+    networks:
+      - sync_net
+    ports:
+      - "8080:8080"
+    depends_on: # 启动顺序
+      - db
+      - redis
+    restart: always
+
+  db:
+    image: mysql:8.0
+    container_name: mysql
+    networks:
+      - sync_net
+    environment:
+      MYSQL_ROOT_PASSWORD: passwd
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    restart: always
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    networks:
+      - sync_net
+    command: ["redis-server", "--requirepass", "passwd", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    restart: always
+
+volumes:
+  mysql_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  sync_net:
+    driver: bridge
+
+
+docker compose pull 
+docker compose -f compose.yml up -d 
+docker compose ps 
+docker compose down 
+docker compose stop 
+docker compose restart
+docker compose logs -f 服务名 
+
+
+# 环境变量
+--> MySQL
+MYSQL_ROOT_PASSWORD
+MYSQL_DATABASE
+
+--> Redis
+REDIS_ARGS="--requirepass mainredis --appendonly yes"
+
+--> Elasticsearch
+ELASTIC_PASSWORD
+
+--> Postgre
+POSTGRES_USER
+POSTGRES_PASSWORD
+POSTGRES_DB
+
+--> Mongo
+MONGO_INITDB_ROOT_USERNAME
+MONGO_INITDB_ROOT_PASSWORD
+
+--> RabbitMQ
+RABBITMQ_DEFAULT_USER
+RABBITMQ_DEFAULT_PASS
+
+--> Neo4j
+NEO4J_AUTH=neo4j/password
+
+
+# Docker 看门狗
+docker update --restart=on-failure 容器名/容器ID
+
+systemctl edit docker 
+
+[Service]
+# 看门狗超时30s，程序内部15s喂一次
+Type=notify
+WatchdogSec=30s
+Restart=on-failure
+RestartSec=5
+
+// Ctrl+O Ctrl+X
+
+// 生效配置
+systemctl daemon-reload
+systemctl restart docker
+
+// 验证
+systemctl show docker | grep -E "WatchdogSec|Restart"
+
+
+// 开启 live-restore dockerd重启时候容器继续跑而不中断
+cat > /etc/docker/daemon.json <<EOF
+{
+  "live-restore": true
+}
+EOF
+
+systemctl restart docker
+
+
+// 配置系统兜底看门狗 
+vim /etc/systemd/system.conf
+找到 #RuntimeWatchdogSec=0 -> 改为 60 
+
+echo "softdog" > /etc/modules-load.d/softdog.conf
+systemctl restart systemd-modules-load
+
+lsmod | grep softdog
+ls /dev/watchdog
+
+systemctl daemon-reexec
+

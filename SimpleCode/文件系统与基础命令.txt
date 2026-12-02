@@ -1,0 +1,66 @@
+语言: Linux
+
+# 文件系统
+/bin
+/sbin
+/etc -- 系统所有配置文件 
+/home 
+/root 
+/usr -- 用户软件
+/var -- 杂物间 
+/tmp -- 临时
+/opt -- 第三方软件 
+/lib -- 程序共享库文件 
+/www -- 网站文件 自定义 
+/www/wwwroot -- 网站面向用户文件 自定义 
+/www/wwwlogs -- 网站日志文件 自定义 
+/www/server  -- 网站服务端文件 自定义 
+/www/backup  -- 网站备份文件 自定义
+
+man <command>
+pwd 
+ls 
+cd 
+mkdir
+cp
+mv
+rm
+echo
+|
+>
+>> 
+*
+grep 
+find 
+chmod 755 文件 
+ps 
+top
+kill
+df 
+free
+systemctl
+curl 
+vim
+sudo -i
+whoami
+which
+
+# 使用服务器部署项目 注意配置好服务器系统时间非常重要
+
+# Ubuntu 防火墙管理 
+ufw status
+ufw allow <port/protocol>
+ufw delete allow <port/protocol>
+ufw reload
+
+# 端口复用问题
+在一些高性能服务器架构中(如 Nginx、Node.js Cluster模式), 为了让CPU发挥最大性能, 会开启多个进程来处理请求
+- 端口 = 快递站点编号
+- Socket (套接字) = 窗口前的接待工位, 进程要申请一个工位 (socket)，绑定到某个窗口 (端口), 才能收发网络包裹 (TCP 请求)
+通过设置Socket选项, 允许多个进程绑定到同一端口
+
+# HTTPS SSL 证书部署 
+sudo apt update 
+sudo apt install certbot python3-certbot-nginx -y
+sudo certbot --nginx -d xxx.xx
+sudo certbot renew --dry-run # Congratulations, all simulated renewals succeeded 表示可以自动续期 

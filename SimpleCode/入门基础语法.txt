@@ -1,0 +1,73 @@
+语言: Python
+
+# pip install ipython 
+# python -m venv .venv -> activate -> deactivate 
+# pip install uv 
+# uv pip install pip-conf-mirror 
+# pip-conf-mirror --list -> pip-conf-mirror --uv <mirror-name>
+# uv config set index-url <https>
+# uv pip install / uninstall / list / show / freeze > requirements.txt / install -r requirements.txt
+
+"""
+int float bool decimal complex str
+Object list tuple set dict iter 
+"""
+
+from decimal import Decimal 
+n = Decimal("123.456")
+
+len min max sum count clear del in range enumerate 推导式 
+# str -- replace join split strip upper lower title find 
+# list -- append pop insert remove index extend
+# set -- add discard update 
+# dict -- update get pop keys values items 
+
+from abc import ABC, abstractmethod 
+from enum import Enum 
+
+class Base(ABC):
+    
+    def __init__(self):
+        pass
+ 
+    @abstractmethod
+    def abstract(self):
+        pass 
+    
+    @staticmethod 
+    def static(self):
+        pass 
+
+
+class ErrorCode(Enum):
+
+    SUCCESS = (0, "ok", "")
+    ARGS_ERROR = (40000, "参数错误", "")
+    ARGS_NONE = (40001, "参数为空", "")
+    NOT_LOGIN = (40100, "未登录", "")
+    NOT_AUTH = (40101, "未授权", "")
+    SYSTEM_ERROR = (50000, "系统错误", "")
+
+    def __init__(self, code, message, description):
+        self.code = code 
+        self.message = message 
+        self.description = description 
+
+
+# iter(iterable) -> next(gen) 
+def gen(*args, **kwargs):
+    yield args 
+    yield kwargs 
+
+def decorator(*args, **kwargs):
+    def decorate(func):
+        def wrapper(*args, **kwargs):
+            # setup 
+            res = func(*args, **kwargs)
+            # teardown 
+            return res 
+        return wrapper 
+    return decorate 
+
+
+    

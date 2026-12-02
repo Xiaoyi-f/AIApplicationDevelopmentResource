@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="Java">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>微服务</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --bg:#f7f8fa;--fg:#1b2330;--fg2:#4a5566;--dim:#8b96a8;--line:#e6e9f0;--card:#fff;--acc:#2563eb;
+ --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+html[data-lang=Java]{--acc:#E36B1B}
+html[data-lang=Python]{--acc:#2F6FBF}
+html[data-lang=Frontend]{--acc:#7C4DFF}
+html[data-lang=DataBase]{--acc:#0E9A6E}
+html[data-lang=Linux]{--acc:#5A6880}
+html[data-lang=CICD]{--acc:#D93B3B}
+html[data-theme=dark][data-lang=Java]{--acc:#F0913F}
+html[data-theme=dark][data-lang=Python]{--acc:#71A9EC}
+html[data-theme=dark][data-lang=Frontend]{--acc:#A98BFF}
+html[data-theme=dark][data-lang=DataBase]{--acc:#3FC79B}
+html[data-theme=dark][data-lang=Linux]{--acc:#93A3BB}
+html[data-theme=dark][data-lang=CICD]{--acc:#F07A7A}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+ font-size:16px;line-height:1.9;letter-spacing:.1px;overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;
+ background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.5);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bar a.back{display:grid;place-items:center;width:34px;height:34px;margin-left:-6px;border-radius:10px;
+ color:var(--fg2);font-size:18px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bar a.back:active{background:var(--line)}
+.bar .tt{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.bar .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tg{border:0;background:none;color:var(--fg2);font-size:17px;width:34px;height:34px;border-radius:10px;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg:active{background:var(--line)}
+.doc{max-width:820px;margin:0 auto;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:26px 26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 10px 30px rgba(16,24,40,.05)}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;
+ margin:0;color:var(--fg2);font-size:.98em}
+.l.e{height:.72em}
+.l.code{font-family:var(--mono);font-size:.92em;line-height:1.8;color:var(--fg);
+ letter-spacing:0;font-feature-settings:"liga" 0}
+.l.h1{margin:30px 0 10px;padding:2px 0 2px 13px;font-size:1.16em;font-weight:800;color:var(--fg);
+ line-height:1.5;position:relative;letter-spacing:-.1px}
+.l.h1::before{content:"";position:absolute;left:0;top:.28em;bottom:.28em;width:4px;
+ border-radius:3px;background:var(--acc)}
+.l.h1:first-child{margin-top:2px}
+.l.h2{margin:24px 0 8px;font-size:1.05em;font-weight:800;color:var(--fg);line-height:1.5}
+.l.h3{margin:20px 0 6px;font-weight:700;color:var(--fg)}
+.l.h1+.l,.l.h2+.l,.l.h3+.l{margin-top:0}
+i{font-style:normal}
+.k{color:#8B3FD9;font-weight:600}
+.s{color:#0B7F63}
+.n{color:#B4651B}
+.c{color:var(--dim);font-style:italic}
+.b{color:color-mix(in srgb,var(--dim) 88%,transparent)}
+.a{color:var(--acc);font-weight:700}
+html[data-theme=dark] .k{color:#C89BFF}
+html[data-theme=dark] .s{color:#6FD3B0}
+html[data-theme=dark] .n{color:#E0A45F}
+html[data-theme=dark] .c{color:#5C6A7C}
+@media (max-width:640px){
+ .doc{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 44px)}
+ .sheet{border-radius:14px;padding:18px 16px 22px;border-color:transparent;
+  box-shadow:0 1px 0 rgba(16,24,40,.04)}
+ .l{font-size:1em;line-height:1.95}
+ .l.code{font-size:.9em}
+ .l.h1{font-size:1.12em;margin:26px 0 8px}
+}
+@media (min-width:641px){.l.code{font-size:.94em}}
+@media print{
+ .bar{display:none}.doc{max-width:none;padding:0}
+ .sheet{border:0;box-shadow:none;padding:0}
+ body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="tt">微服务</div>
+  <div class="dot" title="Java"></div>
+  <button class="tg" aria-label="切换日夜">☾</button>
+</div>
+<main class="doc">
+  <article class="sheet">
+<div class="l">// 版本对齐</div>
+<div class="l code">SpringBoot	    SpringCloud         Spring Cloud Alibaba</div>
+<div class="l"><i class="n">3</i>.<i class="n">2</i>.x / <i class="n">3</i>.<i class="n">3</i>.x	2023.<i class="n">0</i>.x（Leyton）	2023.<i class="n">0</i>.x</div>
+<div class="l"><i class="n">3</i>.<i class="n">0</i>.x / <i class="n">3</i>.<i class="n">1</i>.x	2022.<i class="n">0</i>.x（Kilburn）	2022.<i class="n">0</i>.x</div>
+<div class="l"><i class="n">2</i>.<i class="n">6</i>.x / <i class="n">2</i>.<i class="n">7</i>.x	2021.<i class="n">0</i>.x（Jubilee）	2021.<i class="n">0</i>.x</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 注册中心 - 每个服务启动时把自己地址注册进去，调用方从里面查地址，服务挂了还能自动踢掉</div>
+<div class="l h3 code">spring:</div>
+<div class="l h3 code">  application:</div>
+<div class="l code">    name: user-service</div>
+<div class="l h3 code">  cloud:</div>
+<div class="l h3 code">    nacos:</div>
+<div class="l h3 code">      discovery:</div>
+<div class="l code">        server-addr: <i class="n">127.0.0.1</i>:<i class="n">8848</i></div>
+<div class="l e"></div>
+<div class="l">Data ID 命名规则：{服务名}-{profile}.{后缀}，如 user-service-dev.yaml</div>
+<div class="l">配合 @RefreshScope 或 @Value + 动态刷新，实现配置热更新</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// OpenFeign - 负载均衡 - 声明式 HTTP 客户端，写接口就像写本地方法一样调用远程服务，不用手写 RestTemplate 那堆样板代码</div>
+<div class="l">@FeignClient(name = "user-service")   // 服务名，自动负载均衡</div>
+<div class="l code"><i class="k">public</i> <i class="k">interface</i> UserClient {</div>
+<div class="l code">    @GetMapping(<i class="s">"/user/{id}"</i>)</div>
+<div class="l code">    User getUserById(@PathVariable(<i class="s">"id"</i>) Long id);</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// SpringCloudGateway - 网关 - 所有请求的唯一入口，统一做路由转发、鉴权、限流、跨域、日志</div>
+<div class="l code">@Bean</div>
+<div class="l code"><i class="k">public</i> RouteLocator routes(RouteLocatorBuilder builder) {</div>
+<div class="l code">    <i class="k">return</i> builder.routes()</div>
+<div class="l code">        .route(<i class="s">"user-route"</i>, r <i class="a">-&gt;</i> r.path(<i class="s">"/user/**"</i>)</div>
+<div class="l">            .uri("lb://user-service"))   // lb 表示走负载均衡</div>
+<div class="l code">        .build();</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l">// 网关 统一鉴权</div>
+<div class="l code">@Component</div>
+<div class="l code"><i class="k">public</i> <i class="k">class</i> AuthFilter <i class="k">implements</i> GlobalFilter, Ordered {</div>
+<div class="l code">    @Override</div>
+<div class="l code">    <i class="k">public</i> Mono&lt;Void&gt; filter(ServerWebExchange exchange, GatewayFilterChain chain) {</div>
+<div class="l code">        String token = exchange.getRequest().getHeaders().getFirst(<i class="s">"Authorization"</i>);</div>
+<div class="l code">        <i class="k">if</i> (token == <i class="k">null</i> || !JwtUtil.verify(token)) {</div>
+<div class="l code">            exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);</div>
+<div class="l code">            <i class="k">return</i> exchange.getResponse().setComplete();</div>
+<div class="l code">        }</div>
+<div class="l code">        <i class="k">return</i> chain.filter(exchange);</div>
+<div class="l code">    }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// Sentinel - 熔断限流 - 防止「一个服务挂了，把调用它的服务也拖垮」，这是雪崩效应</div>
+<div class="l h3 code">spring:</div>
+<div class="l h3 code">  cloud:</div>
+<div class="l h3 code">    sentinel:</div>
+<div class="l h3 code">      transport:</div>
+<div class="l">        dashboard: <i class="n">127</i>.<i class="n">0</i>.<i class="n">0</i>.<i class="n">1</i>:8080   # 控制台</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// Seata - 分布式事务</div>
+<div class="l">// 单体里一个事务能管一个库，微服务里「下单 + 扣库存 + 扣钱」跨了三个服务三个库，本地事务管不住了</div>
+<div class="l">// 四种模式</div>
+<div class="l">模式	  说明	                     场景</div>
+<div class="l">AT	自动回滚（对业务无侵入，最常用）	默认首选</div>
+<div class="l">TCC	Try-Confirm-Cancel，业务侵入强	高性能、强一致</div>
+<div class="l">SAGA  长事务，补偿式	            长流程</div>
+<div class="l">XA	  强一致，性能差	            银行等</div>
+<div class="l e"></div>
+<div class="l">AT 模式原理</div>
+<div class="l">一阶段：业务 SQL + 回滚日志一起提交（本地事务）</div>
+<div class="l">二阶段：都成功 <i class="a">→</i> 删除回滚日志；有失败 <i class="a">→</i> 用回滚日志反向补偿</div>
+<div class="l">三大角色：TC（事务协调者）、TM（事务发起者）、RM（资源参与者）</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// SkyWalking - 微服务调用链很长，一个请求穿过 N 个服务，链路追踪帮你把整条链路串起来，快速定位慢在哪、错在哪</div>
+<div class="l e"> </div>
+  </article>
+</main>
+<script>
+(function(){
+ var r=document.documentElement,b=document.querySelector('.tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.addEventListener('click',function(){
+   r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+   try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>

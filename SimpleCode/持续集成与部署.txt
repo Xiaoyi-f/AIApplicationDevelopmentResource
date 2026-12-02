@@ -1,0 +1,47 @@
+语言: CICD
+
+# Fork + PR 
+1.Fork 项目
+2.自己副本里操作 
+3.发起PR
+4.原作者/组织 review 通过 - 合并 
+
+# 项目根目录
+# .github/workflows/deploy.yml
+name: 构建并部署
+
+on:
+  push:
+    branches: [ master ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest # ubuntu 虚拟机
+
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 设置 JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: 用 Maven 打包
+        run: mvn -B package -DskipTests
+
+      - name: 构建 Docker 镜像
+        run: docker build -t my-app:latest .
+
+      - name: 部署到服务器
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_KEY }}
+          script:
+            docker pull my-app:latest
+            docker compose up -d
+            nginx -s reload
+# ${{ secrets.XXX }} GitHub Settings -> Secrets and variables -> Actions 自填写

@@ -1,0 +1,107 @@
+语言: Frontend
+
+# HTML
+h p 
+b i u s 
+br hr 
+ul ol li
+a href / img src / video src / audio src
+div span / button type[reset/submit] data-*
+header nav main section article aside footer 
+table border="1" tr th td 
+form action method - label for-id - input type name - textarea rows placeholder
+text password email number date checkbox radio file-multiple-webkitdirectory 
+
+
+// pnpm add -D sass 
+// 定义一次，到处用
+$primary: #4f6bff;
+$spacing: 16px;
+  ​
+.button {
+    background: $primary;
+    padding: $spacing;
+}
+
+.card {
+    padding: 20px;
+  ​
+    .title {            // 相当于 .card .title
+        font-size: 18px;
+    }
+  ​
+    &:hover {           // & 代表父级，相当于 .card:hover
+        box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+}
+
+@mixin flex-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+  ​
+.box {
+    @include flex-center;   // 引入
+}
+
+
+// pnpm add -D tailwindcss postcss autoprefixer
+// pnpm exec tailwindcss init -p 
+// https://tailwindcss.com/
+// sass 与 tailwindcss 一起使用
+
+// flex 默认自动拉伸
+class="flex justify-center justify-between justify-around justify-evenly justify-start justify-end items-start items-center items-start items-end gap-3"
+class="self-center self-start self-end"
+
+// grid 默认自动拉伸
+class="grid justify-items-center justify-items-start justify-items-end items-center items-start items-end place-items-center gap-3"
+class="justify-self-center justify-self-start justify-self-end self-center self-start self-end place-self-center"
+
+// 定位 
+class="relative absolute fixed sticky"
+class="top-1/2 right-1/2 bottom-1/2 left-1/2 z-0 -translate-x-1/2 -translate-y-1/2"
+
+// 尺寸与间距 
+class="w-full w-1/2 h-screen max-w-[500px]"
+class="p-0 px-0 py-0 m-0 mr-0 mb-0 ml-0"
+class="border border-red-0 border-t-0 border-none border-solid rounded-none rounded-[10px] rounded-t-[10px] rounded-tl-[10px]"
+class="mx-auto"
+
+// 颜色 - 斜杠后面是透明度
+class="bg-red-100/60 text-red-100/60 border-red-100/60"
+
+// 文字
+class="font-bold font-medium text-center text-[10px] leading-none leading-relaxed leading-[1.8]"
+
+// 阴影
+class="shadow-none shadow-sm shadow shadow-md shadow-lg text-shadow-none"
+
+// 响应式前缀 默认(手机) -> sm: -> md: -> lg: -> xl: 
+
+// 暗黑模式 dark: 前缀
+<html class="dark">
+// 配置tailwind.config.js
+module.exports = {
+    darkMode: "class",
+    content: ["./index.html", "./src/**/*.{vue,js,ts}"]
+}
+// 模式切换
+if (localStorage.getItem("theme") === "dark") {
+    document.documentElement.classList.add("dark")
+}
+function toggleDark() {
+    const html = document.documentElement
+    html.classList.toggle("dark")
+    if (html.classList.contains("dark")) {
+        localStorage.setItem("theme", "dark")
+    } else {
+        localStorage.setItem("theme", "light")
+    }
+}
+
+// 交互态前缀 hover: active: visited: focus: 配合 transition duration-300
+
+// 滤镜: 模糊/毛玻璃 - 配合带透明度的颜色使用
+class="blur-sm blur blur-md blur-lg backdrop-blur-sm backdrop-blur backdrop-blur-md backdrop-blur-lg"

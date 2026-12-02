@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="Frontend">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>Js+Ts</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --bg:#f7f8fa;--fg:#1b2330;--fg2:#4a5566;--dim:#8b96a8;--line:#e6e9f0;--card:#fff;--acc:#2563eb;
+ --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+html[data-lang=Java]{--acc:#E36B1B}
+html[data-lang=Python]{--acc:#2F6FBF}
+html[data-lang=Frontend]{--acc:#7C4DFF}
+html[data-lang=DataBase]{--acc:#0E9A6E}
+html[data-lang=Linux]{--acc:#5A6880}
+html[data-lang=CICD]{--acc:#D93B3B}
+html[data-theme=dark][data-lang=Java]{--acc:#F0913F}
+html[data-theme=dark][data-lang=Python]{--acc:#71A9EC}
+html[data-theme=dark][data-lang=Frontend]{--acc:#A98BFF}
+html[data-theme=dark][data-lang=DataBase]{--acc:#3FC79B}
+html[data-theme=dark][data-lang=Linux]{--acc:#93A3BB}
+html[data-theme=dark][data-lang=CICD]{--acc:#F07A7A}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+ font-size:16px;line-height:1.9;letter-spacing:.1px;overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;
+ background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.5);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bar a.back{display:grid;place-items:center;width:34px;height:34px;margin-left:-6px;border-radius:10px;
+ color:var(--fg2);font-size:18px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bar a.back:active{background:var(--line)}
+.bar .tt{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.bar .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tg{border:0;background:none;color:var(--fg2);font-size:17px;width:34px;height:34px;border-radius:10px;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg:active{background:var(--line)}
+.doc{max-width:820px;margin:0 auto;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:26px 26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 10px 30px rgba(16,24,40,.05)}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;
+ margin:0;color:var(--fg2);font-size:.98em}
+.l.e{height:.72em}
+.l.code{font-family:var(--mono);font-size:.92em;line-height:1.8;color:var(--fg);
+ letter-spacing:0;font-feature-settings:"liga" 0}
+.l.h1{margin:30px 0 10px;padding:2px 0 2px 13px;font-size:1.16em;font-weight:800;color:var(--fg);
+ line-height:1.5;position:relative;letter-spacing:-.1px}
+.l.h1::before{content:"";position:absolute;left:0;top:.28em;bottom:.28em;width:4px;
+ border-radius:3px;background:var(--acc)}
+.l.h1:first-child{margin-top:2px}
+.l.h2{margin:24px 0 8px;font-size:1.05em;font-weight:800;color:var(--fg);line-height:1.5}
+.l.h3{margin:20px 0 6px;font-weight:700;color:var(--fg)}
+.l.h1+.l,.l.h2+.l,.l.h3+.l{margin-top:0}
+i{font-style:normal}
+.k{color:#8B3FD9;font-weight:600}
+.s{color:#0B7F63}
+.n{color:#B4651B}
+.c{color:var(--dim);font-style:italic}
+.b{color:color-mix(in srgb,var(--dim) 88%,transparent)}
+.a{color:var(--acc);font-weight:700}
+html[data-theme=dark] .k{color:#C89BFF}
+html[data-theme=dark] .s{color:#6FD3B0}
+html[data-theme=dark] .n{color:#E0A45F}
+html[data-theme=dark] .c{color:#5C6A7C}
+@media (max-width:640px){
+ .doc{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 44px)}
+ .sheet{border-radius:14px;padding:18px 16px 22px;border-color:transparent;
+  box-shadow:0 1px 0 rgba(16,24,40,.04)}
+ .l{font-size:1em;line-height:1.95}
+ .l.code{font-size:.9em}
+ .l.h1{font-size:1.12em;margin:26px 0 8px}
+}
+@media (min-width:641px){.l.code{font-size:.94em}}
+@media print{
+ .bar{display:none}.doc{max-width:none;padding:0}
+ .sheet{border:0;box-shadow:none;padding:0}
+ body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="tt">Js+Ts</div>
+  <div class="dot" title="Frontend"></div>
+  <button class="tg" aria-label="切换日夜">☾</button>
+</div>
+<main class="doc">
+  <article class="sheet">
+<div class="l code"><i class="c">// nvm list -&gt; nvm use &lt;version&gt; -&gt; node -v -&gt; npm install -g pnpm </i></div>
+<div class="l e"></div>
+<div class="l">// Js类型 访问不存在自动自动返回undefined</div>
+<div class="l code">number string boolean symbol bigint <i class="k">null</i> <i class="k">undefined</i></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">let</i> age = <i class="n">18</i></div>
+<div class="l">const name = "小翊"</div>
+<div class="l code">age = <i class="n">20</i> </div>
+<div class="l e"></div>
+<div class="l code"><i class="k">const</i> str = String(<i class="n">0</i>).trim()</div>
+<div class="l code">str.length</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">const</i> arr = [<i class="n">1</i>, <i class="n">2</i>, <i class="n">3</i>]</div>
+<div class="l code">arr.map((val, idx) <i class="a">=&gt;</i> val * <i class="n">2</i>)</div>
+<div class="l code">arr.filter((val, idx) <i class="a">=&gt;</i> val &gt; <i class="n">1</i>)</div>
+<div class="l code">arr.find((val, idx) <i class="a">=&gt;</i> val === <i class="n">2</i>)</div>
+<div class="l code">arr.reduce((a, b) <i class="a">=&gt;</i> a + b, <i class="n">0</i>)</div>
+<div class="l code">arr.includes(<i class="n">0</i>)</div>
+<div class="l code">arr.pop()</div>
+<div class="l code">arr.push(<i class="n">6</i>)</div>
+<div class="l">arr.shift() // 删尾</div>
+<div class="l">arr.unshift() // 添头</div>
+<div class="l code">arr.slice(<i class="n">0</i>, <i class="n">2</i>)</div>
+<div class="l code">arr.splice(<i class="n">0</i>, <i class="n">1</i>, <i class="n">4</i>) <i class="c">// start count vals</i></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">const</i> user = {</div>
+<div class="l">    name: "小翊",</div>
+<div class="l code">    age: <i class="n">18</i>,</div>
+<div class="l code">    sayHi() {</div>
+<div class="l">        console.log(`我是${this.name}`)</div>
+<div class="l code">    }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">class</i> User <i class="k">extends</i> Object {</div>
+<div class="l e">    </div>
+<div class="l code">    constructor(name) {</div>
+<div class="l code">        super()</div>
+<div class="l code">        <i class="k">this</i>.name = name</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l code">    useSuperMethod() {</div>
+<div class="l code">        super.superMethod()</div>
+<div class="l code">    }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l">const xiaoyi = new User("小翊")</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">for</i> (<i class="k">const</i> key in obj) {}</div>
+<div class="l code"><i class="k">for</i> (<i class="k">const</i> ch of str) {}</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">typeof</i> val / <i class="k">instanceof</i> / ...arr </div>
+<div class="l e"></div>
+<div class="l">// DOM 操作</div>
+<div class="l code"><i class="k">const</i> html = <i class="k">document</i>.documentElement</div>
+<div class="l code"><i class="k">const</i> btn = <i class="k">document</i>.<i class="k">querySelector</i>(<i class="s">"#btn"</i>)</div>
+<div class="l code"><i class="k">const</i> para = <i class="k">document</i>.querySelectorAll(<i class="s">"p"</i>)</div>
+<div class="l e"></div>
+<div class="l code">btn.getAttribute(<i class="s">"type"</i>)</div>
+<div class="l code">btn.setAttribute(<i class="s">"type"</i>, <i class="s">"reset"</i>)</div>
+<div class="l e"></div>
+<div class="l">para.textContent = "新文本内容"</div>
+<div class="l e"></div>
+<div class="l code">btn.<i class="k">addEventListener</i>(<i class="s">"click"</i>, () <i class="a">=&gt;</i> {</div>
+<div class="l">    console.log("你点击了#btn按钮")</div>
+<div class="l code">})</div>
+<div class="l e"></div>
+<div class="l code">btn.style.color = <i class="s">"red"</i></div>
+<div class="l e"></div>
+<div class="l">// 事件大全 - prevent stop </div>
+<div class="l code">click dblclick</div>
+<div class="l code">mousedown mouseup mousemove mouseenter mouseleave </div>
+<div class="l code">keydown keyup </div>
+<div class="l code">focus input change </div>
+<div class="l code">contextmenu resize </div>
+<div class="l e"></div>
+<div class="l">// 自定义事件</div>
+<div class="l code">dispatchEvent(<i class="k">new</i> CustomEvent(<i class="s">"eventName"</i>, {</div>
+<div class="l code">    detail: data </div>
+<div class="l code">}))</div>
+<div class="l e"></div>
+<div class="l">// 监听: 收到后从event.detail取数据</div>
+<div class="l code"><i class="k">const</i> handler = (e) <i class="a">=&gt;</i> {</div>
+<div class="l code">    <i class="k">const</i> data = e.detail</div>
+<div class="l code">}</div>
+<div class="l code"><i class="k">addEventListener</i>(<i class="s">"eventName"</i>, handler)</div>
+<div class="l code">removeEventListener(<i class="s">"eventName"</i>, handler)</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">const</i> iter = arr[Symbol.iterator]()</div>
+<div class="l code">iter.next() <i class="c">// { value: 1, done: false }</i></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">function</i>* gen() {</div>
+<div class="l code">    yield <i class="n">0</i></div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">const</i> it = gen()</div>
+<div class="l code">it.next() </div>
+<div class="l e"></div>
+<div class="l">// 异步 - async await 语法糖</div>
+<div class="l code"><i class="k">const</i> promise = <i class="k">new</i> Promise((resolve, reject) <i class="a">=&gt;</i> {</div>
+<div class="l">    if (成功条件) {</div>
+<div class="l code">        resolve(data)</div>
+<div class="l code">    } <i class="k">else</i> {</div>
+<div class="l code">        reject(<i class="k">new</i> Error(<i class="s">"error"</i>))</div>
+<div class="l code">    }</div>
+<div class="l code">})</div>
+<div class="l e"></div>
+<div class="l code">promise.then(</div>
+<div class="l code">    (data) <i class="a">=&gt;</i> {},</div>
+<div class="l code">    (e) <i class="a">=&gt;</i> {}</div>
+<div class="l code">)</div>
+<div class="l e"></div>
+<div class="l">// 定时器 </div>
+<div class="l code"><i class="k">const</i> timeout = setTimeout(() <i class="a">=&gt;</i> {}, <i class="n">1000</i>)</div>
+<div class="l code"><i class="k">const</i> interval = setInterval(() <i class="a">=&gt;</i> {}, <i class="n">1000</i>)</div>
+<div class="l code">clearTimeout(timeout)</div>
+<div class="l code">clearInterval(interval)</div>
+<div class="l e"></div>
+<div class="l">// 模块化 - export default 导入无需花括号 - 一文件最多一个 / export 导入要花括号 </div>
+<div class="l e"></div>
+<div class="l">// 浏览器操作API</div>
+<div class="l code"><i class="k">document</i>.cookie = <i class="s">"key=val; other_key=val"</i></div>
+<div class="l code">JSON.stringify(obj)</div>
+<div class="l code">JSON.parse(str)</div>
+<div class="l e"></div>
+<div class="l code">localStorage / sessionStorage</div>
+<div class="l code">getItem setItem removeItem clear </div>
+<div class="l e"></div>
+<div class="l code"><i class="k">window</i>.scrollTo(<i class="n">0</i>, <i class="n">0</i>)</div>
+<div class="l e"></div>
+<div class="l code">encodeURIComponent(rawStr)</div>
+<div class="l code">decodeURIComponent(encodedStr)</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">const</i> now = <i class="k">new</i> Date()</div>
+<div class="l code">now.getFullYear()</div>
+<div class="l code">now.getMonth()</div>
+<div class="l code">now.getDate()</div>
+<div class="l code">now.getHours()</div>
+<div class="l code">now.getMinutes()</div>
+<div class="l code">now.getSeconds()</div>
+<div class="l e"></div>
+<div class="l">// 异常处理 try catch finally </div>
+<div class="l e"></div>
+<div class="l code"><i class="k">const</i> map = <i class="k">new</i> Map()</div>
+<div class="l code">map.get(<i class="s">"key"</i>)</div>
+<div class="l code">map.set(<i class="s">"key"</i>, <i class="s">"value"</i>)</div>
+<div class="l code">map.has(<i class="s">"key"</i>)</div>
+<div class="l code">map.delete(<i class="s">"key"</i>)</div>
+<div class="l code">map.clear()</div>
+<div class="l code">map.size </div>
+<div class="l e"></div>
+<div class="l code"><i class="k">const</i> set = <i class="k">new</i> Set(arr)</div>
+<div class="l code">Array.<i class="k">from</i>(set)</div>
+<div class="l code">set.add(<i class="n">0</i>)</div>
+<div class="l code">set.delete(<i class="n">0</i>)</div>
+<div class="l code">set.clear()</div>
+<div class="l code">set.size</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 冒号类型约束 type | any</div>
+<div class="l code"><i class="k">interface</i> User {</div>
+<div class="l code">    name: string </div>
+<div class="l code">    age: number </div>
+<div class="l code">    email?: string</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l">const user = ref&lt;User&gt;({name: "小翊", age: <i class="n">18</i>})</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="c">// IndexedDB</i></div>
+<div class="l code"><i class="k">const</i> DB_NAME = <i class="s">"dbName"</i></div>
+<div class="l code"><i class="k">const</i> DB_VERSION = <i class="n">1</i></div>
+<div class="l code"><i class="k">const</i> STORE_NAME = <i class="s">"documents"</i></div>
+<div class="l code"><i class="k">const</i> DOC_KEY = <i class="s">"currentDoc"</i></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">function</i> openDB() {</div>
+<div class="l code">    <i class="k">return</i> <i class="k">new</i> Promise((resolve, reject) <i class="a">=&gt;</i> {</div>
+<div class="l code">        <i class="k">const</i> req = indexedDB.open(DB_NAME, DB_VERSION)</div>
+<div class="l e"></div>
+<div class="l code">        req.onupgradeneeded = () <i class="a">=&gt;</i> {</div>
+<div class="l code">            <i class="k">const</i> db = req.result</div>
+<div class="l code">            <i class="k">if</i> (!db.objectStoreNames.contains(STORE_NAME)) {</div>
+<div class="l code">                db.createObjectStore(STORE_NAME, { keyPath: <i class="s">"id"</i> })</div>
+<div class="l code">            }</div>
+<div class="l code">        }</div>
+<div class="l e"></div>
+<div class="l code">        req.onsuccess = () <i class="a">=&gt;</i> resolve(req.result)</div>
+<div class="l code">        req.onerror = () <i class="a">=&gt;</i> reject(req.error)</div>
+<div class="l code">        req.onblocked = () <i class="a">=&gt;</i> reject(<i class="k">new</i> Error(<i class="s">"IndexedDB upgrade blocked"</i>))</div>
+<div class="l code">    })</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l">// 更新保存(新增或覆盖)</div>
+<div class="l code"><i class="k">async</i> <i class="k">function</i> saveToDB(json, html) {</div>
+<div class="l code">    <i class="k">const</i> db = <i class="k">await</i> openDB()</div>
+<div class="l code">    <i class="k">return</i> <i class="k">new</i> Promise((resolve, reject) <i class="a">=&gt;</i> {</div>
+<div class="l code">        <i class="k">const</i> tx = db.transaction(STORE_NAME, <i class="s">"readwrite"</i>)</div>
+<div class="l code">        <i class="k">const</i> store = tx.objectStore(STORE_NAME)</div>
+<div class="l code">        <i class="k">const</i> record = {</div>
+<div class="l code">            id: DOC_KEY,</div>
+<div class="l code">            json,</div>
+<div class="l code">            html,</div>
+<div class="l code">            updatedAt: <i class="k">new</i> Date().toISOString()</div>
+<div class="l code">        }</div>
+<div class="l code">        store.put(record)</div>
+<div class="l code">        tx.oncomplete = () <i class="a">=&gt;</i> {</div>
+<div class="l code">            db.close();</div>
+<div class="l code">            resolve();</div>
+<div class="l code">        }</div>
+<div class="l code">        tx.onerror = () <i class="a">=&gt;</i> {</div>
+<div class="l code">            db.close();</div>
+<div class="l code">            reject(tx.error);</div>
+<div class="l code">        }</div>
+<div class="l code">        tx.onabort = () <i class="a">=&gt;</i> {</div>
+<div class="l code">            db.close();</div>
+<div class="l code">            reject(tx.error ?? <i class="k">new</i> Error(<i class="s">"aborted"</i>))</div>
+<div class="l code">        }</div>
+<div class="l code">    })</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l">// 读取</div>
+<div class="l code"><i class="k">async</i> <i class="k">function</i> loadFromDB() {</div>
+<div class="l code">    <i class="k">const</i> db = <i class="k">await</i> openDB()</div>
+<div class="l code">    <i class="k">return</i> <i class="k">new</i> Promise((resolve, reject) <i class="a">=&gt;</i> {</div>
+<div class="l code">        <i class="k">const</i> tx = db.transaction(STORE_NAME, <i class="s">"readonly"</i>)</div>
+<div class="l code">        <i class="k">const</i> req = tx.objectStore(STORE_NAME).get(DOC_KEY)</div>
+<div class="l code">        req.onsuccess = () <i class="a">=&gt;</i> {</div>
+<div class="l code">            db.close();</div>
+<div class="l code">            resolve(req.result ?? <i class="k">null</i>);</div>
+<div class="l code">        }</div>
+<div class="l code">        req.onerror = () <i class="a">=&gt;</i> {</div>
+<div class="l code">            db.close();</div>
+<div class="l code">            reject(req.error)</div>
+<div class="l code">        }</div>
+<div class="l code">    })</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l">// 删除</div>
+<div class="l code"><i class="k">async</i> <i class="k">function</i> deleteFromDB() {</div>
+<div class="l code">    <i class="k">const</i> db = <i class="k">await</i> openDB()</div>
+<div class="l code">    <i class="k">return</i> <i class="k">new</i> Promise((resolve, reject) <i class="a">=&gt;</i> {</div>
+<div class="l code">        <i class="k">const</i> tx = db.transaction(STORE_NAME, <i class="s">"readwrite"</i>)</div>
+<div class="l code">        tx.objectStore(STORE_NAME).delete(DOC_KEY)</div>
+<div class="l code">        tx.oncomplete = () <i class="a">=&gt;</i> { db.close(); resolve(); }</div>
+<div class="l code">        tx.onerror = () <i class="a">=&gt;</i> { db.close(); reject(tx.error); }</div>
+<div class="l code">        tx.onabort = () <i class="a">=&gt;</i> { db.close(); reject(tx.error ?? <i class="k">new</i> Error(<i class="s">"aborted"</i>)) }</div>
+<div class="l code">    })</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="c">// axios</i></div>
+<div class="l code"><i class="k">import</i> axios <i class="k">from</i> <i class="s">'axios'</i></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">const</i> myAxios = axios.create({</div>
+<div class="l code">  baseURL: <i class="s">'/api'</i>,</div>
+<div class="l code">  timeout: <i class="n">10000</i>,</div>
+<div class="l">  // 如果你是token鉴权，直接删掉 withCredentials</div>
+<div class="l code">  <i class="c">// withCredentials: true</i></div>
+<div class="l code">})</div>
+<div class="l e"></div>
+<div class="l">let isRedirectingLogin = false // 防止多次跳转锁</div>
+<div class="l e"></div>
+<div class="l code">myAxios.interceptors.request.use((config) <i class="a">=&gt;</i> {</div>
+<div class="l code">  <i class="k">const</i> token = localStorage.getItem(<i class="s">'token'</i>)</div>
+<div class="l code">  <i class="k">if</i> (token) {</div>
+<div class="l code">    config.headers.Authorization = <i class="s">`Bearer ${token}`</i></div>
+<div class="l code">  }</div>
+<div class="l code">  <i class="k">return</i> config</div>
+<div class="l code">})</div>
+<div class="l e"></div>
+<div class="l code">myAxios.interceptors.response.use(</div>
+<div class="l code">  (response) <i class="a">=&gt;</i> {</div>
+<div class="l code">    <i class="k">const</i> data = response.data</div>
+<div class="l code">    <i class="k">if</i> (data.code === <i class="n">40100</i>) {</div>
+<div class="l">      // 避免并发多次跳转</div>
+<div class="l code">      <i class="k">if</i> (isRedirectingLogin) <i class="k">return</i> data</div>
+<div class="l code">      <i class="k">const</i> reqUrl = response.config.url ?? <i class="s">''</i></div>
+<div class="l code">      <i class="k">const</i> isCheckCurrent = reqUrl.includes(<i class="s">'user/current'</i>)</div>
+<div class="l code">      <i class="k">const</i> isLoginPage = <i class="k">window</i>.location.pathname.includes(<i class="s">'/user/login'</i>)</div>
+<div class="l code">      <i class="k">if</i> (!isCheckCurrent &amp;&amp; !isLoginPage) {</div>
+<div class="l code">        isRedirectingLogin = <i class="k">true</i></div>
+<div class="l code">        <i class="k">const</i> redirect = encodeURIComponent(<i class="k">window</i>.location.href)</div>
+<div class="l code">        <i class="k">window</i>.location.href = <i class="s">`/user/login?redirect=${redirect}`</i></div>
+<div class="l code">      }</div>
+<div class="l code">    }</div>
+<div class="l code">    <i class="k">return</i> data</div>
+<div class="l code">  },</div>
+<div class="l code">  (error) <i class="a">=&gt;</i> {</div>
+<div class="l">    // 统一错误提示在这里加</div>
+<div class="l code">    <i class="k">return</i> Promise.reject(error)</div>
+<div class="l code">  }</div>
+<div class="l code">)</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">export</i> <i class="k">default</i> myAxios</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="c">// sse</i></div>
+<div class="l code"><i class="k">const</i> eventSource = <i class="k">new</i> EventSource(<i class="s">"https://example.com/sse"</i>)</div>
+<div class="l e"></div>
+<div class="l code">eventSource.onmessage = (event) <i class="a">=&gt;</i> {</div>
+<div class="l code">  <i class="k">const</i> data = JSON.parse(event.data)</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l code">eventSource.<i class="k">addEventListener</i>(<i class="s">"customEvent"</i>, (event) <i class="a">=&gt;</i> {</div>
+<div class="l code">  <i class="k">const</i> data = JSON.parse(event.data)</div>
+<div class="l code">})</div>
+<div class="l e"></div>
+<div class="l code">eventSource.onerror = (err) <i class="a">=&gt;</i> {</div>
+<div class="l e"></div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">if</i> (eventSource) eventSource.close()</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="c">// socket.io</i></div>
+<div class="l code"><i class="k">import</i> { io } <i class="k">from</i> <i class="s">"socket.io-client"</i></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">const</i> socket = io(<i class="s">"http://example.com?token=TOKEN"</i>, {</div>
+<div class="l code">  reconnection: <i class="k">true</i>,</div>
+<div class="l code">  reconnectionDelay: <i class="n">1000</i>,</div>
+<div class="l code">  reconnectionAttempts: <i class="n">5</i>,</div>
+<div class="l code">  transports: [<i class="s">"websocket"</i>],</div>
+<div class="l code">  timeout: <i class="n">10000</i>,</div>
+<div class="l code">  auth: { token: <i class="s">"TOKEN"</i> }</div>
+<div class="l code">})</div>
+<div class="l e"></div>
+<div class="l code">socket.on(<i class="s">"connect"</i>, () <i class="a">=&gt;</i> console.log(socket.id))</div>
+<div class="l code">socket.on(<i class="s">"connect_error"</i>, (err) <i class="a">=&gt;</i> console.log(err.message))</div>
+<div class="l code">socket.on(<i class="s">"disconnect"</i>, (reason) <i class="a">=&gt;</i> console.log(reason))</div>
+<div class="l e"></div>
+<div class="l code">socket.emit(<i class="s">"customEvent"</i>, msg, (res) <i class="a">=&gt;</i> {})</div>
+<div class="l code">socket.on(<i class="s">"customEvent"</i>, (msg) <i class="a">=&gt;</i> {})</div>
+<div class="l code">socket.once(<i class="s">"customEvent"</i>, (msg) <i class="a">=&gt;</i> {})</div>
+<div class="l code">socket.off(<i class="s">"customEvent"</i>)</div>
+  </article>
+</main>
+<script>
+(function(){
+ var r=document.documentElement,b=document.querySelector('.tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.addEventListener('click',function(){
+   r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+   try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>

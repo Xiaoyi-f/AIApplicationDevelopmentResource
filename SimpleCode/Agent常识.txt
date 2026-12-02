@@ -1,0 +1,48 @@
+语言: Python
+
+# 0.AI编程和AI工具上手 - 模型 / AgentIDE / 个人智能体
+# 1.编程基础 
+# 2.大模型基础认知
+# 3.大模型API开发 - APIKey 申请与安全管理 / 生产级调用 / 多模态 - ASR TTS Files
+# 4.提示词和上下文 - 角色 任务 工具 背景 约束 格式 示例 样本 思维链 提示 历史
+# 5.RAG检索增强生成 - 权限过滤 增量更新 冲突与矛盾处理 GraphRAG 评估
+# 6.AIAgent智能体开发 - 代码沙箱 AgentLoop Runtime Harness 持久运作 Router+Worker
+# 7.评测、观测和安全 - 评测体系 可观测 AI安全 成本和性能优化
+# 8.模型部署、微调和原理进阶 - ollama
+
+Agent = Model + Harness = 感知 + 记忆 + 规划推理 + 工具调用 + 行动输出
+Bot -- 被动响应指令 / Agent -- 主动制定计划 
+
+# 路由系统
+1.负载均衡
+2.动态路由
+3.条件路由
+----------
+1.模型路由
+2.工具路由
+3.RAG路由
+4.工作流路由
+
+# FallBack 备用方案 
+
+# 能规则解决的别用向量, 能向量解决的别用大模型
+
+# RAG 搭建流程 
+1.需求分析
+2.数据收集与预处理
+3.文本切分与向量化
+4.向量数据库搭建
+5.检索模块
+6.生成与回答模块
+7.评估与优化
+8.部署与运维
+
+SKILL / MCP (uv pip install mcp) / A2A (uv pip install a2a)
+
+# AgentIDE 推荐
+1.CodeBuddy
+2.Cursor
+3.Cline
+4.Continue
+5.Claudecode
+6.Codex

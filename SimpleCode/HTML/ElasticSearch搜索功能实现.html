@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="Java">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>ElasticSearch搜索功能实现</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --bg:#f7f8fa;--fg:#1b2330;--fg2:#4a5566;--dim:#8b96a8;--line:#e6e9f0;--card:#fff;--acc:#2563eb;
+ --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+html[data-lang=Java]{--acc:#E36B1B}
+html[data-lang=Python]{--acc:#2F6FBF}
+html[data-lang=Frontend]{--acc:#7C4DFF}
+html[data-lang=DataBase]{--acc:#0E9A6E}
+html[data-lang=Linux]{--acc:#5A6880}
+html[data-lang=CICD]{--acc:#D93B3B}
+html[data-theme=dark][data-lang=Java]{--acc:#F0913F}
+html[data-theme=dark][data-lang=Python]{--acc:#71A9EC}
+html[data-theme=dark][data-lang=Frontend]{--acc:#A98BFF}
+html[data-theme=dark][data-lang=DataBase]{--acc:#3FC79B}
+html[data-theme=dark][data-lang=Linux]{--acc:#93A3BB}
+html[data-theme=dark][data-lang=CICD]{--acc:#F07A7A}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+ font-size:16px;line-height:1.9;letter-spacing:.1px;overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;
+ background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.5);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bar a.back{display:grid;place-items:center;width:34px;height:34px;margin-left:-6px;border-radius:10px;
+ color:var(--fg2);font-size:18px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bar a.back:active{background:var(--line)}
+.bar .tt{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.bar .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tg{border:0;background:none;color:var(--fg2);font-size:17px;width:34px;height:34px;border-radius:10px;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg:active{background:var(--line)}
+.doc{max-width:820px;margin:0 auto;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:26px 26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 10px 30px rgba(16,24,40,.05)}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;
+ margin:0;color:var(--fg2);font-size:.98em}
+.l.e{height:.72em}
+.l.code{font-family:var(--mono);font-size:.92em;line-height:1.8;color:var(--fg);
+ letter-spacing:0;font-feature-settings:"liga" 0}
+.l.h1{margin:30px 0 10px;padding:2px 0 2px 13px;font-size:1.16em;font-weight:800;color:var(--fg);
+ line-height:1.5;position:relative;letter-spacing:-.1px}
+.l.h1::before{content:"";position:absolute;left:0;top:.28em;bottom:.28em;width:4px;
+ border-radius:3px;background:var(--acc)}
+.l.h1:first-child{margin-top:2px}
+.l.h2{margin:24px 0 8px;font-size:1.05em;font-weight:800;color:var(--fg);line-height:1.5}
+.l.h3{margin:20px 0 6px;font-weight:700;color:var(--fg)}
+.l.h1+.l,.l.h2+.l,.l.h3+.l{margin-top:0}
+i{font-style:normal}
+.k{color:#8B3FD9;font-weight:600}
+.s{color:#0B7F63}
+.n{color:#B4651B}
+.c{color:var(--dim);font-style:italic}
+.b{color:color-mix(in srgb,var(--dim) 88%,transparent)}
+.a{color:var(--acc);font-weight:700}
+html[data-theme=dark] .k{color:#C89BFF}
+html[data-theme=dark] .s{color:#6FD3B0}
+html[data-theme=dark] .n{color:#E0A45F}
+html[data-theme=dark] .c{color:#5C6A7C}
+@media (max-width:640px){
+ .doc{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 44px)}
+ .sheet{border-radius:14px;padding:18px 16px 22px;border-color:transparent;
+  box-shadow:0 1px 0 rgba(16,24,40,.04)}
+ .l{font-size:1em;line-height:1.95}
+ .l.code{font-size:.9em}
+ .l.h1{font-size:1.12em;margin:26px 0 8px}
+}
+@media (min-width:641px){.l.code{font-size:.94em}}
+@media print{
+ .bar{display:none}.doc{max-width:none;padding:0}
+ .sheet{border:0;box-shadow:none;padding:0}
+ body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="tt">ElasticSearch搜索功能实现</div>
+  <div class="dot" title="Java"></div>
+  <button class="tg" aria-label="切换日夜">☾</button>
+</div>
+<main class="doc">
+  <article class="sheet">
+<div class="l">// 倒排索引</div>
+<div class="l e"></div>
+<div class="l h1"># 重置 elastic 用户密码</div>
+<div class="l code">docker exec -it es bin/elasticsearch-reset-password -u elastic</div>
+<div class="l h1"># 生成 Kibana 注册令牌（登录控制台用）</div>
+<div class="l code">docker exec -it es bin/elasticsearch-create-enrollment-token -s kibana</div>
+<div class="l"># 端口记牢: 9200 是 ES 服务端口(程序连的), 9300 是集群内部通信端口</div>
+<div class="l e"></div>
+<div class="l">IK中文分词器</div>
+<div class="l">分词器选项	    特点	          适用</div>
+<div class="l">standard	默认，按空格 / 标点	简单英文</div>
+<div class="l">ik_smart	粗粒度，最少切分	适合检索</div>
+<div class="l">ik_max_word	细粒度，穷举可能词	适合关键词提取</div>
+<div class="l e"></div>
+<div class="l">docker exec es bin/elasticsearch-plugin install &lt;IK 插件安装链接&gt;</div>
+<div class="l code">docker restart es</div>
+<div class="l">docker exec es bin/elasticsearch-plugin list   # 查看已装插件</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 创建索引库</div>
+<div class="l code">PUT /index_name</div>
+<div class="l code">{</div>
+<div class="l code">  <i class="s">"mappings"</i>: {</div>
+<div class="l code">    <i class="s">"properties"</i>: {</div>
+<div class="l code">      <i class="s">"id"</i>: { <i class="s">"type"</i>: <i class="s">"long"</i> },</div>
+<div class="l code">      <i class="s">"create_date"</i>: { <i class="s">"type"</i>: <i class="s">"date"</i> },</div>
+<div class="l code">      <i class="s">"target_obj"</i>: {</div>
+<div class="l code">        <i class="s">"type"</i>: <i class="s">"object"</i>,</div>
+<div class="l code">        <i class="s">"index"</i>: <i class="k">true</i>,</div>
+<div class="l code">        <i class="s">"properties"</i>: {</div>
+<div class="l code">          <i class="s">"sub_attr"</i>: { <i class="s">"type"</i>: <i class="s">"text"</i>, <i class="s">"index"</i>: <i class="k">true</i>, <i class="s">"analyzer"</i>: <i class="s">"ik_smart"</i> },</div>
+<div class="l code">          <i class="s">"other_sub_attr"</i>: { <i class="s">"type"</i>: <i class="s">"text"</i>, <i class="s">"index"</i>: <i class="k">false</i>, <i class="s">"analyzer"</i>: <i class="s">"ik_smart"</i> }</div>
+<div class="l code">        }</div>
+<div class="l code">      }</div>
+<div class="l code">    }</div>
+<div class="l code">  }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 查 / 改 / 删</div>
+<div class="l">GET /index_name                 # 查索引库</div>
+<div class="l">PUT /index_name/_mapping        # 增量更新 mapping（只能加字段/改 index，不能改已存在的字段类型）</div>
+<div class="l">DELETE /index_name              # 删索引库</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 文档CRUD</div>
+<div class="l">// 增（指定 id）</div>
+<div class="l code">POST /index_name/_doc/doc_id</div>
+<div class="l code">{</div>
+<div class="l code">  <i class="s">"key"</i>: <i class="s">"value"</i>,</div>
+<div class="l code">  <i class="s">"key2"</i>: { <i class="s">"sub_key"</i>: <i class="s">"sub_value"</i> }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l">// 删</div>
+<div class="l code">DELETE /index_name/_doc/doc_id</div>
+<div class="l e"></div>
+<div class="l">// 改（全量：先删再增，id 不存在则新增）</div>
+<div class="l code">PUT /index_name/_doc/doc_id</div>
+<div class="l code">{</div>
+<div class="l code">  <i class="s">"key"</i>: <i class="s">"new_value"</i></div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l">// 改（局部：只改指定字段）</div>
+<div class="l code">POST /index_name/_update/doc_id</div>
+<div class="l code">{</div>
+<div class="l code">  <i class="s">"doc"</i>: {</div>
+<div class="l code">    <i class="s">"key"</i>: <i class="s">"new_value"</i></div>
+<div class="l code">  }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l">// 查</div>
+<div class="l code">GET /index_name/_doc/doc_id</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 分词匹配</div>
+<div class="l code">GET /index_name/_search</div>
+<div class="l code">{</div>
+<div class="l code">  <i class="s">"query"</i>: {</div>
+<div class="l">    "match": { "key": "value" }   // 分词后匹配（text 字段用这个）</div>
+<div class="l code">  }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l">// 精确匹配</div>
+<div class="l code">GET /index_name/_search</div>
+<div class="l code">{</div>
+<div class="l code">  <i class="s">"query"</i>: {</div>
+<div class="l">    "term": { "id": <i class="n">1</i> }           // 精确匹配，不分词（keyword/数值用这个）</div>
+<div class="l code">  }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l">// 布尔查询</div>
+<div class="l code">{</div>
+<div class="l code">  <i class="s">"query"</i>: {</div>
+<div class="l code">    <i class="s">"bool"</i>: {</div>
+<div class="l">      "must":     [ { "match": { "title": "搜索词" } } ],   // 必须满足（算分）</div>
+<div class="l">      "should":   [ { "match": { "title": "搜索词" } } ],   // 最好满足（加分）</div>
+<div class="l">      "must_not": [ { "match": { "title": "搜索词" } } ],   // 必须不满足</div>
+<div class="l">      "filter":   [ { "range": { "create_date": { "gte": "start", "lte": "end" } } } ]  // 过滤（不算分，快）</div>
+<div class="l code">    }</div>
+<div class="l code">  }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l">// 高亮范围查询</div>
+<div class="l code">{</div>
+<div class="l code">  <i class="s">"query"</i>: {</div>
+<div class="l code">    <i class="s">"range"</i>: {</div>
+<div class="l code">      <i class="s">"create_time"</i>: { <i class="s">"gte"</i>: <i class="s">"2020-01-01"</i>, <i class="s">"lte"</i>: <i class="s">"2020-01-31"</i> }</div>
+<div class="l code">    }</div>
+<div class="l code">  },</div>
+<div class="l code">  <i class="s">"highlight"</i>: {</div>
+<div class="l code">    <i class="s">"fields"</i>: {</div>
+<div class="l code">      <i class="s">"key"</i>: {</div>
+<div class="l code">        <i class="s">"pre_tags"</i>: [<i class="s">"&lt;span style='color:red;'&gt;"</i>],</div>
+<div class="l code">        <i class="s">"post_tags"</i>: [<i class="s">"&lt;/span&gt;"</i>]</div>
+<div class="l code">      }</div>
+<div class="l code">    }</div>
+<div class="l code">  }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="c">// SpringDataElasticsearch</i></div>
+<div class="l e"></div>
+<div class="l code"><i class="c">// application.yml</i></div>
+<div class="l h3 code">spring:</div>
+<div class="l h3 code">  elasticsearch:</div>
+<div class="l code">    uris: https:<i class="c">//localhost:9200</i></div>
+<div class="l code">    username: elastic</div>
+<div class="l code">    password: &lt;password&gt;</div>
+<div class="l code">    connection-timeout: 5s</div>
+<div class="l code">    socket-timeout: 25s</div>
+<div class="l h3 code">    ssl:</div>
+<div class="l code">      verification-mode: none</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 实体类</div>
+<div class="l code">@Document(indexName = <i class="s">"index_name"</i>, createIndex = <i class="k">false</i>)</div>
+<div class="l code"><i class="k">public</i> <i class="k">class</i> Article {</div>
+<div class="l code">    @Id</div>
+<div class="l code">    <i class="k">private</i> Long id;</div>
+<div class="l code">    @Field(type = FieldType.Date, format = DateFormat.date_time)</div>
+<div class="l code">    <i class="k">private</i> Instant create_date;</div>
+<div class="l code">    @Field(type = FieldType.Object)</div>
+<div class="l code">    <i class="k">private</i> TargetObj target_obj;</div>
+<div class="l e"></div>
+<div class="l code">    <i class="k">public</i> <i class="k">static</i> <i class="k">class</i> TargetObj {</div>
+<div class="l code">        @Field(type = FieldType.Text, analyzer = <i class="s">"ik_smart"</i>)</div>
+<div class="l code">        <i class="k">private</i> String sub_attr;</div>
+<div class="l code">        @Field(type = FieldType.Text, analyzer = <i class="s">"ik_smart"</i>, index = <i class="k">false</i>)</div>
+<div class="l code">        <i class="k">private</i> String other_sub_attr;</div>
+<div class="l">        // getter &amp; setter 省略</div>
+<div class="l code">    }</div>
+<div class="l">    // getter &amp; setter 省略</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code">@Repository</div>
+<div class="l code"><i class="k">public</i> <i class="k">interface</i> ArticleRepository <i class="k">extends</i> ElasticsearchRepository&lt;Article, Long&gt; {</div>
+<div class="l">    // 方法名自动解析：按 target_obj.sub_attr 分页查</div>
+<div class="l code">    Page&lt;Article&gt; findByTargetObjSubAttr(String keyword, Pageable pageable);</div>
+<div class="l e"></div>
+<div class="l">    // 复杂查询用 @Query 注解，?<i class="n">0</i> ?<i class="n">1</i> ?<i class="n">2</i> 代表第 <i class="n">1</i>/<i class="n">2</i>/<i class="n">3</i> 个参数</div>
+<div class="l code">    @Query(<i class="s">""</i>"</div>
+<div class="l code">      { <i class="s">"bool"</i>: { <i class="s">"must"</i>: [ {<i class="s">"match"</i>: {<i class="s">"target_obj.sub_attr"</i>: <i class="s">"?0"</i>}} ],</div>
+<div class="l code">                  <i class="s">"filter"</i>: [ {<i class="s">"range"</i>: {<i class="s">"create_date"</i>: {<i class="s">"gte"</i>: <i class="s">"?1"</i>, <i class="s">"lte"</i>: <i class="s">"?2"</i>}}} ] } }</div>
+<div class="l code">    <i class="s">""</i>")</div>
+<div class="l code">    Page&lt;Article&gt; searchByKeywordAndDate(String keyword, String start_date, String end_date, Pageable pageable);</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code">@Service</div>
+<div class="l code">@RequiredArgsConstructor</div>
+<div class="l code"><i class="k">public</i> <i class="k">class</i> ArticleService {</div>
+<div class="l code">    <i class="k">private</i> <i class="k">final</i> ArticleRepository articleRepository;</div>
+<div class="l code">    <i class="k">private</i> <i class="k">final</i> ElasticsearchOperations elasticsearchOperations;</div>
+<div class="l code">    <i class="k">private</i> <i class="k">final</i> ElasticsearchClient esClient;</div>
+<div class="l e"></div>
+<div class="l">    // 新增：传新对象 save；修改：查出来改再 save</div>
+<div class="l code">    <i class="k">public</i> Article save(Article article) {</div>
+<div class="l code">        <i class="k">return</i> articleRepository.save(article);</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l code">    <i class="k">public</i> Article getById(Long id) {</div>
+<div class="l code">        <i class="k">return</i> articleRepository.findById(id).orElse(<i class="k">null</i>);</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l code">    <i class="k">public</i> <i class="k">void</i> delete(Long id) {</div>
+<div class="l code">        articleRepository.deleteById(id);</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l">    // 高亮 + 布尔 + 分页搜索</div>
+<div class="l code">    <i class="k">public</i> Page&lt;Article&gt; searchHighlight(String keyword, String startDate, String endDate, <i class="k">int</i> page, <i class="k">int</i> size) {</div>
+<div class="l code">        NativeQuery nativeQuery = NativeQuery.builder()</div>
+<div class="l code">                .withQuery(q <i class="a">-&gt;</i> q.bool(</div>
+<div class="l code">                        b <i class="a">-&gt;</i> b.must(m <i class="a">-&gt;</i> m.match(ma <i class="a">-&gt;</i> ma.field(<i class="s">"target_obj.sub_attr"</i>).query(keyword)))</div>
+<div class="l code">                                .filter(f <i class="a">-&gt;</i> f.range(r <i class="a">-&gt;</i> r.field(<i class="s">"create_date"</i>)</div>
+<div class="l code">                                        .gte(JsonData.of(startDate)).lte(JsonData.of(endDate))))</div>
+<div class="l code">                ))</div>
+<div class="l code">                .withPageable(PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, <i class="s">"create_date"</i>)))</div>
+<div class="l code">                .withHighlight(Highlight.builder().fields(<i class="s">"target_obj.sub_attr"</i>,</div>
+<div class="l code">                        HighlightField.builder().options(HighlightOptions.builder()</div>
+<div class="l code">                                .preTags(<i class="s">"&lt;span style='color:red;'&gt;"</i>).postTags(<i class="s">"&lt;/span&gt;"</i>).build()).build()).build())</div>
+<div class="l code">                .build();</div>
+<div class="l code">        SearchHits&lt;Article&gt; hits = elasticsearchOperations.search(nativeQuery, Article.<i class="k">class</i>);</div>
+<div class="l code">        List&lt;Article&gt; list = hits.stream().map(SearchHit::getContent).collect(Collectors.toList());</div>
+<div class="l code">        <i class="k">return</i> <i class="k">new</i> PageImpl&lt;&gt;(list, PageRequest.of(page, size), hits.getTotalHits());</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l">    // 局部更新</div>
+<div class="l code">    <i class="k">public</i> <i class="k">void</i> updatePart(Long id, Article updateDoc) <i class="k">throws</i> IOException {</div>
+<div class="l code">        UpdateRequest&lt;Article, Article&gt; req = UpdateRequest.of(</div>
+<div class="l code">                u <i class="a">-&gt;</i> u.index(<i class="s">"index_name"</i>).id(id.toString()).doc(updateDoc)</div>
+<div class="l code">        );</div>
+<div class="l code">        esClient.update(req, Article.<i class="k">class</i>);</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l">    // 高性能批量写入</div>
+<div class="l code">    <i class="k">public</i> <i class="k">void</i> bulkSave(List&lt;Article&gt; articleList) <i class="k">throws</i> IOException {</div>
+<div class="l code">        <i class="k">if</i> (CollectionUtils.isEmpty(articleList)) <i class="k">return</i>;</div>
+<div class="l code">        List&lt;BulkOperation&gt; ops = <i class="k">new</i> ArrayList&lt;&gt;();</div>
+<div class="l code">        <i class="k">for</i> (Article article : articleList) {</div>
+<div class="l code">            ops.add(BulkOperation.of(o <i class="a">-&gt;</i> o.index(</div>
+<div class="l code">                    i <i class="a">-&gt;</i> i.index(<i class="s">"index_name"</i>).id(article.getId().toString()).document(article)</div>
+<div class="l code">            )));</div>
+<div class="l code">        }</div>
+<div class="l code">        BulkResponse resp = esClient.bulk(BulkRequest.of(b <i class="a">-&gt;</i> b.operations(ops)));</div>
+<div class="l code">        <i class="k">if</i> (resp.errors()) {</div>
+<div class="l">            throw new RuntimeException("Bulk写入失败: " + resp.items());</div>
+<div class="l code">        }</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l">    // 精确匹配（term，不分词）</div>
+<div class="l code">    <i class="k">public</i> List&lt;Article&gt; termQuery(Long idVal) {</div>
+<div class="l code">        Criteria criteria = <i class="k">new</i> Criteria(<i class="s">"id"</i>).is(idVal);</div>
+<div class="l code">        CriteriaQuery criteriaQuery = <i class="k">new</i> CriteriaQuery(criteria);</div>
+<div class="l code">        <i class="k">return</i> elasticsearchOperations.search(criteriaQuery, Article.<i class="k">class</i>)</div>
+<div class="l code">                .stream().map(SearchHit::getContent).collect(Collectors.toList());</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l">    // 多字段同时检索</div>
+<div class="l code">    <i class="k">public</i> Page&lt;Article&gt; multiMatchSearch(String kw, <i class="k">int</i> page, <i class="k">int</i> size) {</div>
+<div class="l code">        NativeQuery q = NativeQuery.builder()</div>
+<div class="l code">                .withQuery(qb <i class="a">-&gt;</i> qb.multiMatch(m <i class="a">-&gt;</i> m</div>
+<div class="l code">                        .fields(<i class="s">"target_obj.sub_attr"</i>, <i class="s">"target_obj.other_sub_attr"</i>)</div>
+<div class="l code">                        .query(kw).analyzer(<i class="s">"ik_smart"</i>)))</div>
+<div class="l code">                .withPageable(PageRequest.of(page, size))</div>
+<div class="l code">                .build();</div>
+<div class="l code">        SearchHits&lt;Article&gt; hits = elasticsearchOperations.search(q, Article.<i class="k">class</i>);</div>
+<div class="l code">        List&lt;Article&gt; data = hits.stream().map(SearchHit::getContent).collect(Collectors.toList());</div>
+<div class="l code">        <i class="k">return</i> <i class="k">new</i> PageImpl&lt;&gt;(data, PageRequest.of(page, size), hits.getTotalHits());</div>
+<div class="l code">    }</div>
+<div class="l code">}</div>
+  </article>
+</main>
+<script>
+(function(){
+ var r=document.documentElement,b=document.querySelector('.tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.addEventListener('click',function(){
+   r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+   try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="Python">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>Langchain&amp;Langgraph</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --bg:#f7f8fa;--fg:#1b2330;--fg2:#4a5566;--dim:#8b96a8;--line:#e6e9f0;--card:#fff;--acc:#2563eb;
+ --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+html[data-lang=Java]{--acc:#E36B1B}
+html[data-lang=Python]{--acc:#2F6FBF}
+html[data-lang=Frontend]{--acc:#7C4DFF}
+html[data-lang=DataBase]{--acc:#0E9A6E}
+html[data-lang=Linux]{--acc:#5A6880}
+html[data-lang=CICD]{--acc:#D93B3B}
+html[data-theme=dark][data-lang=Java]{--acc:#F0913F}
+html[data-theme=dark][data-lang=Python]{--acc:#71A9EC}
+html[data-theme=dark][data-lang=Frontend]{--acc:#A98BFF}
+html[data-theme=dark][data-lang=DataBase]{--acc:#3FC79B}
+html[data-theme=dark][data-lang=Linux]{--acc:#93A3BB}
+html[data-theme=dark][data-lang=CICD]{--acc:#F07A7A}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+ font-size:16px;line-height:1.9;letter-spacing:.1px;overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;
+ background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.5);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bar a.back{display:grid;place-items:center;width:34px;height:34px;margin-left:-6px;border-radius:10px;
+ color:var(--fg2);font-size:18px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bar a.back:active{background:var(--line)}
+.bar .tt{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.bar .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tg{border:0;background:none;color:var(--fg2);font-size:17px;width:34px;height:34px;border-radius:10px;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg:active{background:var(--line)}
+.doc{max-width:820px;margin:0 auto;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:26px 26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 10px 30px rgba(16,24,40,.05)}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;
+ margin:0;color:var(--fg2);font-size:.98em}
+.l.e{height:.72em}
+.l.code{font-family:var(--mono);font-size:.92em;line-height:1.8;color:var(--fg);
+ letter-spacing:0;font-feature-settings:"liga" 0}
+.l.h1{margin:30px 0 10px;padding:2px 0 2px 13px;font-size:1.16em;font-weight:800;color:var(--fg);
+ line-height:1.5;position:relative;letter-spacing:-.1px}
+.l.h1::before{content:"";position:absolute;left:0;top:.28em;bottom:.28em;width:4px;
+ border-radius:3px;background:var(--acc)}
+.l.h1:first-child{margin-top:2px}
+.l.h2{margin:24px 0 8px;font-size:1.05em;font-weight:800;color:var(--fg);line-height:1.5}
+.l.h3{margin:20px 0 6px;font-weight:700;color:var(--fg)}
+.l.h1+.l,.l.h2+.l,.l.h3+.l{margin-top:0}
+i{font-style:normal}
+.k{color:#8B3FD9;font-weight:600}
+.s{color:#0B7F63}
+.n{color:#B4651B}
+.c{color:var(--dim);font-style:italic}
+.b{color:color-mix(in srgb,var(--dim) 88%,transparent)}
+.a{color:var(--acc);font-weight:700}
+html[data-theme=dark] .k{color:#C89BFF}
+html[data-theme=dark] .s{color:#6FD3B0}
+html[data-theme=dark] .n{color:#E0A45F}
+html[data-theme=dark] .c{color:#5C6A7C}
+@media (max-width:640px){
+ .doc{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 44px)}
+ .sheet{border-radius:14px;padding:18px 16px 22px;border-color:transparent;
+  box-shadow:0 1px 0 rgba(16,24,40,.04)}
+ .l{font-size:1em;line-height:1.95}
+ .l.code{font-size:.9em}
+ .l.h1{font-size:1.12em;margin:26px 0 8px}
+}
+@media (min-width:641px){.l.code{font-size:.94em}}
+@media print{
+ .bar{display:none}.doc{max-width:none;padding:0}
+ .sheet{border:0;box-shadow:none;padding:0}
+ body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="tt">Langchain&amp;Langgraph</div>
+  <div class="dot" title="Python"></div>
+  <button class="tg" aria-label="切换日夜">☾</button>
+</div>
+<main class="doc">
+  <article class="sheet">
+<div class="l code"><i class="s">""</i>"</div>
+<div class="l code">uv pip install -U langchain langgraph langchain-openai python-dotenv </div>
+<div class="l code">uv pip install -U langchain-community langchain-text-splitters</div>
+<div class="l code">uv pip install -U langchain-chroma langchain-huggingface sentence-transformers</div>
+<div class="l code">uv pip install -U langgraph-checkpoint-postgres <i class="s">"psycopg[binary, pool]"</i></div>
+<div class="l code"><i class="s">""</i>"</div>
+<div class="l e"></div>
+<div class="l h1 code"><i class="c"># .env </i></div>
+<div class="l code">LLM_API_KEY</div>
+<div class="l code">LLM_MODEL</div>
+<div class="l code">LLM_BASE_URL</div>
+<div class="l code">POSTGRES_URI=postgresql://user:password@<i class="n">127.0.0.1</i>:<i class="n">5432</i>/langgraph_checkpoint</div>
+<div class="l e"></div>
+<div class="l h1"># 沙盒环境实现 - 临时Docker</div>
+<div class="l h1"># 浏览器自动化 Agent 实现 - Playwright 工具</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">import</i> os</div>
+<div class="l code"><i class="k">from</i> langchain.chat_models <i class="k">import</i> init_chat_model</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">def</i> build_model():</div>
+<div class="l code">    <i class="k">return</i> init_chat_model(</div>
+<div class="l code">        model=os.getenv(<i class="s">"LLM_MODEL"</i>),</div>
+<div class="l code">        api_key=os.getenv(<i class="s">"LLM_API_KEY"</i>),</div>
+<div class="l code">        base_url=os.getenv(<i class="s">"LLM_BASE_URL"</i>),</div>
+<div class="l code">        model_provider=<i class="s">"openai"</i>, </div>
+<div class="l code">        temperature=<i class="n">0.7</i>,</div>
+<div class="l code">        max_tokens=<i class="n">1024</i>,</div>
+<div class="l code">        timeout=<i class="n">120</i>,</div>
+<div class="l code">        max_retries=<i class="n">3</i></div>
+<div class="l code">    )</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">from</i> langchain_core.messages <i class="k">import</i> HumanMessage, SystemMessage </div>
+<div class="l e"></div>
+<div class="l code"><i class="k">def</i> basic_example():</div>
+<div class="l code">    model = build_model()</div>
+<div class="l h1">    # invoke 阻塞式调用</div>
+<div class="l code">    response = model.invoke([</div>
+<div class="l h1 code">        <i class="c"># AIMessage      </i></div>
+<div class="l">        SystemMessage(content="你是编程助手, 请用简单中文解释"),</div>
+<div class="l">        HumanMessage(content="Python 列表是什么")</div>
+<div class="l code">    ])</div>
+<div class="l code">    <i class="k">print</i>(response.content)</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">from</i> langchain.tools <i class="k">import</i> tool </div>
+<div class="l e"></div>
+<div class="l">@tool("get_weather", description="查询天气")</div>
+<div class="l code"><i class="k">def</i> get_weather(location: <i class="k">str</i>) <i class="a">-&gt;</i> <i class="k">str</i>:</div>
+<div class="l code">    <i class="s">""</i>"</div>
+<div class="l h3 code">    parameters:</div>
+<div class="l">        location: 需要查询的对应地点</div>
+<div class="l">    return: 对应地点的天气描述字符串</div>
+<div class="l code">    <i class="s">""</i>"</div>
+<div class="l">    return f"{location}: 晴 25摄氏度"</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">from</i> langchain.agents <i class="k">import</i> create_agent </div>
+<div class="l code"><i class="k">from</i> langgraph.checkpoint.memory <i class="k">import</i> InMemorySaver</div>
+<div class="l h1"># 注意 InMemorySaver 不会自动清理内存 需要自己手动清理内存 </div>
+<div class="l e"></div>
+<div class="l code"><i class="k">def</i> build_agent(checkpointer):</div>
+<div class="l code">    <i class="k">return</i> create_agent(</div>
+<div class="l code">        model=build_model(),</div>
+<div class="l code">        tools=[get_weather],</div>
+<div class="l code">        system_prompt=(</div>
+<div class="l code">            <i class="s">""</i>"</div>
+<div class="l">            你是编程助手，用中文回答天气问题可以使用查询天气工具，</div>
+<div class="l">            工具给的是模拟数据，回答时必须说明，不要假装实时查询，</div>
+<div class="l">            写Python代码时候 变量名和方法函数名使用 snake_case 命名</div>
+<div class="l code">            <i class="s">""</i>"</div>
+<div class="l code">        ),</div>
+<div class="l">        checkpointer=checkpointer # 内存快照</div>
+<div class="l code">    )</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">import</i> asyncio </div>
+<div class="l code"><i class="k">from</i> langchain_core.message <i class="k">import</i> HumanMessage </div>
+<div class="l e"></div>
+<div class="l code"><i class="k">async</i> <i class="k">def</i> conversion_example():</div>
+<div class="l code">    saver = InMemorySaver()</div>
+<div class="l code">    agent = build_agent(saver)</div>
+<div class="l code">    config = {<i class="s">"configurable"</i>: {<i class="s">"thread_id"</i>: <i class="s">"user_1_chat_1"</i>}}</div>
+<div class="l e">    </div>
+<div class="l code">    result = <i class="k">await</i> agent.ainvoke(</div>
+<div class="l">        {"message":[HumanMessage(content="我叫小明，杭州天气怎么样？")]},</div>
+<div class="l code">        config=config</div>
+<div class="l code">    )</div>
+<div class="l e"></div>
+<div class="l code">    <i class="k">print</i>(result[<i class="s">"messages"</i>][-<i class="n">1</i>].content)</div>
+<div class="l e">    </div>
+<div class="l code">    result = <i class="k">await</i> agent.ainvoke(</div>
+<div class="l">        {"message": [HumanMessage(content="我叫什么名字？")]},</div>
+<div class="l code">        config=config</div>
+<div class="l code">    )</div>
+<div class="l e">    </div>
+<div class="l code">    <i class="k">print</i>(result[<i class="s">"message"</i>][-<i class="n">1</i>].content)</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l h1"># 查看和删除内存快照</div>
+<div class="l e"></div>
+<div class="l h1"># 上层封装 - 日常常用</div>
+<div class="l code">snapshot = <i class="k">await</i> agent.aget_state(config)</div>
+<div class="l code"><i class="k">print</i>(snapshot.values.get(<i class="s">"messages"</i>, []))</div>
+<div class="l e"></div>
+<div class="l h1"># 底层实现 - 检查点 </div>
+<div class="l code">checkpoint = <i class="k">await</i> saver.aget_tuple(config)</div>
+<div class="l code"><i class="k">if</i> checkpoint <i class="k">is</i> <i class="k">not</i> <i class="k">None</i>:</div>
+<div class="l code">    <i class="k">print</i>(checkpoint.checkpoint)</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">await</i> saver.adelete_thread(<i class="s">"user_1_chat_1"</i>)</div>
+<div class="l e"></div>
+<div class="l h1"># thread_id 只是会话标识, 不是密码, 也不会自动实现数据访问权限</div>
+<div class="l h1"># 后端必须检查会话属于当前用户</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l h1"># 普通调用没有思考过程 - 流式思考可以查看思考过程</div>
+<div class="l code"><i class="k">async</i> <i class="k">def</i> stream_example():</div>
+<div class="l code">    agent = build_agent(InMemorySaver())</div>
+<div class="l code">    config = {<i class="s">"configurable"</i>: {<i class="s">"thread_id"</i>: <i class="s">"stream_demo"</i>}}</div>
+<div class="l e">    </div>
+<div class="l h3 code">    <i class="k">try</i>:</div>
+<div class="l code">        <i class="k">async</i> <i class="k">for</i> chunk, metadata <i class="k">in</i> agent.astream(</div>
+<div class="l">            {"messages": [HumanMessage(content="用两句话介绍Python")]},</div>
+<div class="l code">            config=config,</div>
+<div class="l code">            stream_mode=<i class="s">"messages"</i></div>
+<div class="l code">        ):</div>
+<div class="l h1">            # model tools human 三大节点</div>
+<div class="l code">            <i class="k">if</i> metadata.get(<i class="s">"langgraph_node"</i>) == <i class="s">"model"</i>:</div>
+<div class="l code">                <i class="k">if</i> isinstance(chunk.content, <i class="k">str</i>):</div>
+<div class="l code">                    <i class="k">print</i>(chunk.content, end=<i class="s">""</i>, flush=<i class="k">True</i>)</div>
+<div class="l code">        <i class="k">print</i>()</div>
+<div class="l code">    <i class="k">except</i> asyncio.CancelledError:</div>
+<div class="l h1 code">        <i class="c"># raise </i></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">async</i> <i class="k">def</i> main():</div>
+<div class="l code">    task = asyncio.create_task(stream_example())</div>
+<div class="l code">    <i class="k">await</i> asyncio.sleep(<i class="n">2</i>)</div>
+<div class="l code">    task.cancel() </div>
+<div class="l e">    </div>
+<div class="l h3 code">    <i class="k">try</i>:</div>
+<div class="l code">        <i class="k">await</i> task </div>
+<div class="l code">    <i class="k">except</i> asyncio.CancelledError:</div>
+<div class="l">        print("外层感知任务被取消")</div>
+<div class="l e"></div>
+<div class="l code">asyncio.run(main())</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">from</i> pydantic <i class="k">import</i> BaseModel, Field</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">class</i> BaseFormat(BaseModel):</div>
+<div class="l">    name: str = Field(description="人物姓名")</div>
+<div class="l">    location: str = Field(description="所在城市")</div>
+<div class="l">    vibe: str = Field(description="心情描述")</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">async</i> <i class="k">def</i> structured_example():</div>
+<div class="l code">    agent = create_agent(</div>
+<div class="l code">        model=build_model(),</div>
+<div class="l code">        tools=[],</div>
+<div class="l">        system_prompt="从用户文字中提取人物信息",</div>
+<div class="l code">        response_format=BaseFormat</div>
+<div class="l code">    )</div>
+<div class="l e"></div>
+<div class="l code">    result = <i class="k">await</i> agent.ainvoke({</div>
+<div class="l">        "messages": [HumanMessage(content="我叫小翊，在杭州，今天很开心")]</div>
+<div class="l code">    })</div>
+<div class="l e"></div>
+<div class="l code">    data = result[<i class="s">"structured_response"</i>]</div>
+<div class="l code">    <i class="k">print</i>(data.name)</div>
+<div class="l code">    <i class="k">print</i>(data.model_dump())</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l h1"># 记忆持久化</div>
+<div class="l code"><i class="k">async</i> <i class="k">def</i> postgres_example(initialize_schema=<i class="k">True</i>):</div>
+<div class="l code">    <i class="k">from</i> psycopg.rows <i class="k">import</i> dict_dow </div>
+<div class="l code">    <i class="k">from</i> psycopg_pool <i class="k">import</i> AsyncConnectionPool</div>
+<div class="l code">    <i class="k">from</i> langgraph.checkpoint.postgres.aio <i class="k">import</i> AsyncPostgresSaver</div>
+<div class="l e">    </div>
+<div class="l code">    pool = AsyncConnectionPool(</div>
+<div class="l code">        conninfo=os.getenv(<i class="s">"POSTGRES_URI"</i>),</div>
+<div class="l code">        min_size=<i class="n">2</i>,</div>
+<div class="l code">        max_size=<i class="n">10</i>,</div>
+<div class="l code">        timeout=<i class="n">5</i>,</div>
+<div class="l code">        max_waiting=<i class="n">64</i>,</div>
+<div class="l code">        <i class="k">open</i>=<i class="k">False</i>,</div>
+<div class="l code">        check=AsyncConnectionPool.check_connection,</div>
+<div class="l code">        kwargs={</div>
+<div class="l code">            <i class="s">"autocommit"</i>: <i class="k">True</i>,</div>
+<div class="l code">            <i class="s">"row_factory"</i>: dict_row,</div>
+<div class="l code">            <i class="s">"connect_timeout"</i>: <i class="n">6</i>,</div>
+<div class="l h1">            # "prepare_threshold": None # 不使用代理不用写</div>
+<div class="l code">        }</div>
+<div class="l code">    )</div>
+<div class="l e"></div>
+<div class="l h3 code">    <i class="k">try</i>:</div>
+<div class="l code">        <i class="k">await</i> pool.<i class="k">open</i>()</div>
+<div class="l code">        <i class="k">await</i> pool.wait(timeout=<i class="n">10</i>)</div>
+<div class="l code">        saver = AsyncPostgresSaver(pool)</div>
+<div class="l e">        </div>
+<div class="l h3 code">        <i class="k">if</i> initialize_schema:</div>
+<div class="l">            """首次使用数据库或升级迁移时运行, 不用每次请求执行"""</div>
+<div class="l code">            <i class="k">await</i> saver.setup() </div>
+<div class="l e"></div>
+<div class="l code">        agent = build_agent(saver)</div>
+<div class="l e">        </div>
+<div class="l code">        result = <i class="k">await</i> agent.ainvoke(</div>
+<div class="l">            {"messages": [HumanMessage(content="记住我叫小翊，跟我打个招呼")]},</div>
+<div class="l code">            config={<i class="s">"configurable"</i>: {<i class="s">"thread_id"</i>: <i class="s">"persistent_chat_1"</i>}}</div>
+<div class="l code">        )</div>
+<div class="l e">        </div>
+<div class="l code">        <i class="k">print</i>(result[<i class="s">"message"</i>][-<i class="n">1</i>].content)</div>
+<div class="l e"></div>
+<div class="l code">        result = <i class="k">await</i> agent.ainvoke(</div>
+<div class="l">            {"messages": [HumanMessage(content="我叫什么名字？")]},</div>
+<div class="l code">            config={<i class="s">"configurable"</i>: {<i class="s">"thread_id"</i>: <i class="s">"persistent_chat_1"</i>}}</div>
+<div class="l h1">            # 这里配置 config 自动从库中取数据</div>
+<div class="l code">        )</div>
+<div class="l e"></div>
+<div class="l code">        <i class="k">print</i>(result[<i class="s">"message"</i>][-<i class="n">1</i>].content)</div>
+<div class="l e"></div>
+<div class="l">        print(pool.get_stats()) # 统计 运行指标</div>
+<div class="l h3 code">    <i class="k">finally</i>:</div>
+<div class="l code">        <i class="k">await</i> pool.close() </div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l"># 图片输入与Base64 - 需模型及集成支持图片输入 - 注意服务商支持图片大小限制</div>
+<div class="l h1"># 图片转码 - Base64 - Langchain/Langgraph 支持</div>
+<div class="l code"><i class="k">import</i> base64 </div>
+<div class="l e"></div>
+<div class="l code"><i class="k">def</i> image_file_to_base64(file_path: <i class="k">str</i>) <i class="a">-&gt;</i> <i class="k">str</i>:</div>
+<div class="l code">    <i class="k">with</i> <i class="k">open</i>(file_path, <i class="s">"rb"</i>) <i class="k">as</i> f:</div>
+<div class="l code">        data = f.read()</div>
+<div class="l code">    <i class="k">return</i> base64.b64encode(data).decode(<i class="s">"utf-8"</i>)</div>
+<div class="l e"></div>
+<div class="l code">img_path = <i class="s">"file.png"</i></div>
+<div class="l code">b64_data = image_file_to_base64(img_path)</div>
+<div class="l code">mime_type = <i class="s">"image/png"</i> <i class="c"># jpg -&gt; image/jpeg</i></div>
+<div class="l e"></div>
+<div class="l code">msg = HumanMessage(content=[</div>
+<div class="l">    {"type": "text", "text": "描述这张图片，提取里面的文字"},</div>
+<div class="l code">    {</div>
+<div class="l code">        <i class="s">"type"</i>: <i class="s">"image_url"</i>,</div>
+<div class="l code">        <i class="s">"image_url"</i>: {</div>
+<div class="l code">            <i class="s">"url"</i>: f<i class="s">"data:{mime_type};base64,{b64_data}"</i></div>
+<div class="l code">        }</div>
+<div class="l code">    }</div>
+<div class="l code">])</div>
+<div class="l e"></div>
+<div class="l code"><i class="c"># print((await llm.ainvoke([msg])).content)</i></div>
+<div class="l e"></div>
+<div class="l h1"># 支持远程访问图片版本</div>
+<div class="l code">msg_url = HumanMessage(content=[</div>
+<div class="l">    {"type": "text", "text": "图里有什么？"},</div>
+<div class="l code">    {</div>
+<div class="l code">        <i class="s">"type"</i>: <i class="s">"image_url"</i>,</div>
+<div class="l code">        <i class="s">"image_url"</i>: {</div>
+<div class="l code">            <i class="s">"url"</i>: <i class="s">"https://xxx.com/xxx.jpg"</i></div>
+<div class="l code">        }</div>
+<div class="l code">    }</div>
+<div class="l code">])</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l h1 code"><i class="c"># LCEL = LangChain Expression Language </i></div>
+<div class="l code"><i class="k">from</i> langchain_core.prompts <i class="k">import</i> ChatPromptTemplate </div>
+<div class="l code"><i class="k">from</i> langchain_core.output_parsers <i class="k">import</i> RunnableLambda </div>
+<div class="l e"></div>
+<div class="l code"><i class="k">def</i> chain_example():</div>
+<div class="l code">    model = build_model()</div>
+<div class="l">    prompt = ChatPromptTemplate.from_template("请用一句话解释：{topic}")</div>
+<div class="l code">    chain = prompt | model | StrOutputParser() </div>
+<div class="l">    print(chain.invoke({"topic": "什么是数据库？"}))</div>
+<div class="l e"></div>
+<div class="l">    add_prefix = RunnableLambda(lambda text: "小翊的回答：" + text)</div>
+<div class="l code">    decorated_chain = chain | add_prefix</div>
+<div class="l">    print(decorated_chain.invoke({"topic": "什么是缓存？"}))</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">from</i> langchain_core.prompts <i class="k">import</i> FewShotChatMessagePromptTemplate</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">def</i> few_shot_example():</div>
+<div class="l code">    example_list = [</div>
+<div class="l">        {"planet": "月球", "city_info": "月华城, 月球静海生态都城"},</div>
+<div class="l">        {"planet": "火星", "city_info": "赤焰城, 火星火山资源都市"}</div>
+<div class="l code">    ]</div>
+<div class="l e"></div>
+<div class="l code">    single_example = ChatPromptTemplate.from_messages([</div>
+<div class="l">        ("human", "请设计{planet}都城"),</div>
+<div class="l code">        (<i class="s">"ai"</i>, <i class="s">"{city_info}"</i>)</div>
+<div class="l code">    ])</div>
+<div class="l e"></div>
+<div class="l code">    few_chat_template = FewShotChatMessagePromptTemplate(</div>
+<div class="l code">        examples=example_list,</div>
+<div class="l code">        example_prompt=single_example</div>
+<div class="l code">    )</div>
+<div class="l e"></div>
+<div class="l code">    total_prompt = ChatPromptTemplate.from_messages([</div>
+<div class="l">        ("system", "严格遵循样例格式创作"),</div>
+<div class="l code">        few_chat_template,</div>
+<div class="l">        ("human", "请设计{planet}都城")</div>
+<div class="l code">    ])</div>
+  </article>
+</main>
+<script>
+(function(){
+ var r=document.documentElement,b=document.querySelector('.tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.addEventListener('click',function(){
+   r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+   try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>

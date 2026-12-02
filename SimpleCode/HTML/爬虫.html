@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="Python">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>爬虫</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --bg:#f7f8fa;--fg:#1b2330;--fg2:#4a5566;--dim:#8b96a8;--line:#e6e9f0;--card:#fff;--acc:#2563eb;
+ --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+html[data-lang=Java]{--acc:#E36B1B}
+html[data-lang=Python]{--acc:#2F6FBF}
+html[data-lang=Frontend]{--acc:#7C4DFF}
+html[data-lang=DataBase]{--acc:#0E9A6E}
+html[data-lang=Linux]{--acc:#5A6880}
+html[data-lang=CICD]{--acc:#D93B3B}
+html[data-theme=dark][data-lang=Java]{--acc:#F0913F}
+html[data-theme=dark][data-lang=Python]{--acc:#71A9EC}
+html[data-theme=dark][data-lang=Frontend]{--acc:#A98BFF}
+html[data-theme=dark][data-lang=DataBase]{--acc:#3FC79B}
+html[data-theme=dark][data-lang=Linux]{--acc:#93A3BB}
+html[data-theme=dark][data-lang=CICD]{--acc:#F07A7A}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+ font-size:16px;line-height:1.9;letter-spacing:.1px;overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;
+ background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.5);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bar a.back{display:grid;place-items:center;width:34px;height:34px;margin-left:-6px;border-radius:10px;
+ color:var(--fg2);font-size:18px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bar a.back:active{background:var(--line)}
+.bar .tt{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.bar .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tg{border:0;background:none;color:var(--fg2);font-size:17px;width:34px;height:34px;border-radius:10px;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg:active{background:var(--line)}
+.doc{max-width:820px;margin:0 auto;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:26px 26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 10px 30px rgba(16,24,40,.05)}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;
+ margin:0;color:var(--fg2);font-size:.98em}
+.l.e{height:.72em}
+.l.code{font-family:var(--mono);font-size:.92em;line-height:1.8;color:var(--fg);
+ letter-spacing:0;font-feature-settings:"liga" 0}
+.l.h1{margin:30px 0 10px;padding:2px 0 2px 13px;font-size:1.16em;font-weight:800;color:var(--fg);
+ line-height:1.5;position:relative;letter-spacing:-.1px}
+.l.h1::before{content:"";position:absolute;left:0;top:.28em;bottom:.28em;width:4px;
+ border-radius:3px;background:var(--acc)}
+.l.h1:first-child{margin-top:2px}
+.l.h2{margin:24px 0 8px;font-size:1.05em;font-weight:800;color:var(--fg);line-height:1.5}
+.l.h3{margin:20px 0 6px;font-weight:700;color:var(--fg)}
+.l.h1+.l,.l.h2+.l,.l.h3+.l{margin-top:0}
+i{font-style:normal}
+.k{color:#8B3FD9;font-weight:600}
+.s{color:#0B7F63}
+.n{color:#B4651B}
+.c{color:var(--dim);font-style:italic}
+.b{color:color-mix(in srgb,var(--dim) 88%,transparent)}
+.a{color:var(--acc);font-weight:700}
+html[data-theme=dark] .k{color:#C89BFF}
+html[data-theme=dark] .s{color:#6FD3B0}
+html[data-theme=dark] .n{color:#E0A45F}
+html[data-theme=dark] .c{color:#5C6A7C}
+@media (max-width:640px){
+ .doc{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 44px)}
+ .sheet{border-radius:14px;padding:18px 16px 22px;border-color:transparent;
+  box-shadow:0 1px 0 rgba(16,24,40,.04)}
+ .l{font-size:1em;line-height:1.95}
+ .l.code{font-size:.9em}
+ .l.h1{font-size:1.12em;margin:26px 0 8px}
+}
+@media (min-width:641px){.l.code{font-size:.94em}}
+@media print{
+ .bar{display:none}.doc{max-width:none;padding:0}
+ .sheet{border:0;box-shadow:none;padding:0}
+ body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="tt">爬虫</div>
+  <div class="dot" title="Python"></div>
+  <button class="tg" aria-label="切换日夜">☾</button>
+</div>
+<main class="doc">
+  <article class="sheet">
+<div class="l h1"># 浏览器抓取当前网站Cookie插件 - Cookie-Editor</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">import</i> requests</div>
+<div class="l code"><i class="k">from</i> bs4 <i class="k">import</i> BeautifulSoup</div>
+<div class="l code"><i class="k">from</i> retrying <i class="k">import</i> retry</div>
+<div class="l e"></div>
+<div class="l code">@retry(stop_max_attempt_number=<i class="n">3</i>)</div>
+<div class="l code"><i class="k">def</i> crawler(url, params, json, headers, cookies, proxies, verify, timeout, allow_redirects)</div>
+<div class="l code">    resp = requests.post(url, params, json, headers, cookies, proxies, verify, timeout, allow_redirects)</div>
+<div class="l code">    resp.raise_for_status()</div>
+<div class="l code">    resp.encoding = <i class="s">"utf-8"</i></div>
+<div class="l code">    resp.content.decode(<i class="s">"unicode-escape"</i>)</div>
+<div class="l e"></div>
+<div class="l code">    resp.request</div>
+<div class="l code">    resp.status_code</div>
+<div class="l e"></div>
+<div class="l code">    resp.text</div>
+<div class="l code">    resp.content</div>
+<div class="l code">    resp.json()</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">def</i> obtain_resource(html_text):</div>
+<div class="l code">    document = BeautifulSoup(html_text, <i class="s">"html.parser"</i>)</div>
+<div class="l code">    element = document.select_one(<i class="s">"selector"</i>)</div>
+<div class="l code">    elements = document.select(<i class="s">"selector"</i>)</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code">init_script = <i class="s">""</i>"</div>
+<div class="l code">  window.chrome = { runtime: {} };</div>
+<div class="l code">  Object.defineProperty(navigator, <i class="s">"webdriver"</i>, { get: () <i class="a">=&gt;</i> false });</div>
+<div class="l code">  Object.defineProperty(navigator, <i class="s">'languages'</i>, { get: () <i class="a">=&gt;</i> [<i class="s">'zh-CN'</i>,<i class="s">'zh'</i>,<i class="s">'en'</i>] });</div>
+<div class="l code">  Object.defineProperty(navigator, <i class="s">'plugins'</i>, {</div>
+<div class="l code">      get: () <i class="a">=&gt;</i> {</div>
+<div class="l code">          const pluginList = [</div>
+<div class="l code">              {</div>
+<div class="l code">                  name: <i class="s">"PDF Viewer"</i>,</div>
+<div class="l code">                  filename: <i class="s">"internal-pdf-viewer"</i>,</div>
+<div class="l code">                  description: <i class="s">"Portable Document Format"</i>,</div>
+<div class="l code">                  length: <i class="n">1</i>,</div>
+<div class="l code">                  <i class="n">0</i>: {</div>
+<div class="l code">                      type: <i class="s">"application/pdf"</i>,</div>
+<div class="l code">                      suffixes: <i class="s">"pdf"</i>,</div>
+<div class="l code">                      description: <i class="s">"PDF document"</i>,</div>
+<div class="l code">                      enabledPlugin: null</div>
+<div class="l code">                  }</div>
+<div class="l code">              },</div>
+<div class="l code">              {</div>
+<div class="l code">                  name: <i class="s">"Chrome PDF Viewer"</i>,</div>
+<div class="l code">                  filename: <i class="s">"mhjfbmdgcfjbbpaeojofohoefgiehjai"</i>,</div>
+<div class="l code">                  description: <i class="s">""</i>,</div>
+<div class="l code">                  length: <i class="n">1</i>,</div>
+<div class="l code">                  <i class="n">0</i>: {</div>
+<div class="l code">                      type: <i class="s">"application/pdf"</i>,</div>
+<div class="l code">                      suffixes: <i class="s">"pdf"</i>,</div>
+<div class="l code">                      description: <i class="s">"PDF document"</i>,</div>
+<div class="l code">                      enabledPlugin: null</div>
+<div class="l code">                  }</div>
+<div class="l code">              },</div>
+<div class="l code">              {</div>
+<div class="l code">                  name: <i class="s">"Chromium PDF Viewer"</i>,</div>
+<div class="l code">                  filename: <i class="s">"internal-pdf-viewer"</i>,</div>
+<div class="l code">                  description: <i class="s">"Portable Document Format"</i>,</div>
+<div class="l code">                  length: <i class="n">1</i>,</div>
+<div class="l code">                  <i class="n">0</i>: {</div>
+<div class="l code">                      type: <i class="s">"application/pdf"</i>,</div>
+<div class="l code">                      suffixes: <i class="s">"pdf"</i>,</div>
+<div class="l code">                      description: <i class="s">"PDF document"</i>,</div>
+<div class="l code">                      enabledPlugin: null</div>
+<div class="l code">                  }</div>
+<div class="l code">              },</div>
+<div class="l code">              {</div>
+<div class="l code">                  name: <i class="s">"Microsoft Edge PDF Viewer"</i>,</div>
+<div class="l code">                  filename: <i class="s">"internal-pdf-viewer"</i>,</div>
+<div class="l code">                  description: <i class="s">"Portable Document Format"</i>,</div>
+<div class="l code">                  length: <i class="n">1</i>,</div>
+<div class="l code">                  <i class="n">0</i>: {</div>
+<div class="l code">                      type: <i class="s">"application/pdf"</i>,</div>
+<div class="l code">                      suffixes: <i class="s">"pdf"</i>,</div>
+<div class="l code">                      description: <i class="s">"PDF document"</i>,</div>
+<div class="l code">                      enabledPlugin: null</div>
+<div class="l code">                  }</div>
+<div class="l code">              },</div>
+<div class="l code">              {</div>
+<div class="l code">                  name: <i class="s">"WebKit built-in PDF"</i>,</div>
+<div class="l code">                  filename: <i class="s">"internal-pdf-viewer"</i>,</div>
+<div class="l code">                  description: <i class="s">"Portable Document Format"</i>,</div>
+<div class="l code">                  length: <i class="n">1</i>,</div>
+<div class="l code">                  <i class="n">0</i>: {</div>
+<div class="l code">                      type: <i class="s">"application/pdf"</i>,</div>
+<div class="l code">                      suffixes: <i class="s">"pdf"</i>,</div>
+<div class="l code">                      description: <i class="s">"PDF document"</i>,</div>
+<div class="l code">                      enabledPlugin: null</div>
+<div class="l code">                  }</div>
+<div class="l code">              }</div>
+<div class="l code">          ]</div>
+<div class="l code">          pluginList.item = function (idx) { <i class="k">return</i> this[idx] || null }</div>
+<div class="l code">          pluginList.namedItem = function (name) {</div>
+<div class="l code">              <i class="k">return</i> this.find(p <i class="a">=&gt;</i> p.name === name) || null</div>
+<div class="l code">          }</div>
+<div class="l code">          <i class="k">return</i> pluginList</div>
+<div class="l code">      }</div>
+<div class="l code">  });</div>
+<div class="l code"><i class="s">""</i>"</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">from</i> playwright.sync_api <i class="k">import</i> sync_playwright</div>
+<div class="l e"></div>
+<div class="l code"><i class="c"># async with async_play() as pw -- asyncio.run(async_method)</i></div>
+<div class="l code"><i class="k">with</i> sync_playwright() <i class="k">as</i> pw:</div>
+<div class="l code">    browser = pw.chromium.launch(</div>
+<div class="l code">        headless=<i class="k">False</i>,</div>
+<div class="l code">        slow_mo=<i class="n">1200</i>,</div>
+<div class="l code">        args=[<i class="s">"--disable-blink-features=AutomationControlled"</i>]</div>
+<div class="l code">    )</div>
+<div class="l code">    context = browser.new_context(storage_state=<i class="s">"browser_state.json"</i>)</div>
+<div class="l code">    page = browser.new_page()</div>
+<div class="l code">    page.add_init_script(init_script)</div>
+<div class="l code">    page.goto(<i class="s">"https://www.baidu.com"</i>, wait_until=<i class="s">"networkidle"</i>)</div>
+<div class="l e"></div>
+<div class="l code">    cookies = context.cookies()</div>
+<div class="l code">    context.add_cookies(cookies)</div>
+<div class="l">    context.storage_state(path="browser_state.json") # 获取storage_state数据 - cookies + storage</div>
+<div class="l e"></div>
+<div class="l code">    element = page.query_selector(<i class="s">"selector"</i>)</div>
+<div class="l code">    elements = page.query_selector_all(<i class="s">"selector"</i>)</div>
+<div class="l">    attr = element.get_attribute("attr") # 校验非None</div>
+<div class="l e"></div>
+<div class="l">    location = page.get_by_text("文本").nth(<i class="n">0</i>)</div>
+<div class="l code">    location.evaluate(<i class="s">"element =&gt; element.click()"</i>)</div>
+<div class="l e"></div>
+<div class="l">    page.get_by_text("文本").nth(<i class="n">0</i>).click()</div>
+<div class="l code">    page.evaluate(<i class="s">"() =&gt; { window.open("</i>https://xxx.xx<i class="s">") }"</i>)</div>
+<div class="l e"></div>
+<div class="l">    page.keyboard.type("文本", delay=<i class="n">360</i>)</div>
+<div class="l code">    page.keyboard.press(<i class="s">"Enter"</i>)</div>
+<div class="l e"></div>
+<div class="l code">    page.set_input_files(<i class="s">"selector"</i>, <i class="s">"file_path"</i>)</div>
+<div class="l code">    page.screenshot(path=<i class="s">"screenshot.png"</i>, full_page=<i class="k">True</i>)</div>
+<div class="l e"></div>
+<div class="l code">    page.wait_for_selector(<i class="s">"selector"</i>, timeout=<i class="n">5000</i>)</div>
+<div class="l code">    page.wait_for_timeout(<i class="n">1000</i>)</div>
+<div class="l e"></div>
+<div class="l code">    html_text = page.content()</div>
+<div class="l code">    page.set_content(html_text)</div>
+<div class="l code">    page.pdf(path=<i class="s">"pdf_file.pdf"</i>, format=<i class="s">"A4"</i>)</div>
+<div class="l e"></div>
+<div class="l code">    <i class="k">with</i> page.expect_popup() <i class="k">as</i> popup_page:</div>
+<div class="l">        """监听弹出页面事件 - 事件触发"""</div>
+<div class="l code">        <i class="k">pass</i></div>
+<div class="l e"></div>
+<div class="l code">    new_page = popup_page.value</div>
+<div class="l e"></div>
+<div class="l">    input("暂停代码, 按回车键继续")</div>
+<div class="l">    page.pause() # 停止代码运行, 显示辅助工具</div>
+<div class="l code">    browser.close()</div>
+  </article>
+</main>
+<script>
+(function(){
+ var r=document.documentElement,b=document.querySelector('.tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.addEventListener('click',function(){
+   r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+   try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>

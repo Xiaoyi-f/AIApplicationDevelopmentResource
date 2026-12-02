@@ -1,0 +1,115 @@
+语言: DataBase
+
+// Canal 伪装成 MySQL 的「从库」, 骗主库把 binlog 推给它
+// 解析 binlog, 把二进制日志翻译成我们看得懂的: 哪张表、哪一行、是新增 / 修改 / 删除、变更前后的数据
+// MySQL(主库) → binlog → Canal-Server(伪装从库) → SpringBoot(消费) → Elasticsearch
+
+// 前置条件 - MySQL 开启 binlog 模式
+// docker-compose 里给 mysql 加
+command:
+  - --server-id=1           # 主库唯一 id
+  - --log-bin=mysql-bin     # 开启 binlog
+  - --binlog_format=ROW     # 必须 ROW 模式
+  - --binlog_row_image=FULL # 记录完整行数据
+
+// 创建 canal 账号并授权
+-- % 代表任意主机
+CREATE USER canal@'%' IDENTIFIED BY 'canal_password';
+-- 适配 canal 1.1.5（MySQL8 默认 caching_sha2_password 它不兼容，必须改回 mysql_native_password）
+ALTER USER canal@'%' IDENTIFIED WITH mysql_native_password BY 'canal_password';
+GRANT SELECT, REPLICATION SLAVE, REPLICATION CLIENT ON *.* TO canal@'%';
+FLUSH PRIVILEGES;
+
+-- 校验 binlog 是否开启
+SHOW VARIABLES LIKE 'log_bin';
+SHOW VARIABLES LIKE 'binlog_format';
+
+// 启动 canal-server
+canal-server:
+  image: canal/canal-server:v1.1.5
+  container_name: canal-server
+  environment:
+    canal.instance.master.address: mysql:3306     # 用容器名，别写 127.0.0.1
+    canal.instance.dbUsername: canal
+    canal.instance.dbPassword: canal_password
+    canal.instance.filter.regex: test_db\\.article  # 监听 test_db 库的 article 表
+    canal.instance.destination: example            # 实例名，Java 客户端连接要用
+-- filter.regex 监听 库名.表名
+-- 监听全库用 库名\\..*
+-- destination 默认 example, Java 客户端必须填这个
+
+// Springboot 消费端 核心代码 
+@Component
+public class CanalSyncListener {
+    @Value("${canal.host}")
+    private String host;
+    @Value("${canal.port}")
+    private int port;
+    @Value("${canal.destination}")
+    private String destination;
+
+    private CanalConnector connector;
+    private volatile boolean running = true;   // 多线程内存可见性
+
+    @PostConstruct   // 构造后立即启动监听线程
+    public void start() {
+        new Thread(this::run, "canal-sync-thread").start();
+    }
+
+    private void run() {
+        connector = CanalConnectors.newSingleConnector(
+                new InetSocketAddress(host, port), destination, "", "");
+        connector.connect();
+        connector.subscribe();
+        while (running) {
+            Message message = connector.getWithoutAck(1000); // 一次拉 1000 条 binlog
+            long batchId = message.getId();                   // 这批消息唯一批次号
+            int size = message.getEntries().size();
+            if (batchId == -1 || size == 0) {
+                try { Thread.sleep(200); } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                continue;
+            }
+            try {
+                for (CanalEntry.Entry entry : message.getEntries()) {
+                    if (entry.getEntryType() != CanalEntry.EntryType.ROWDATA) continue; // ROWDATA 才是增删改
+                    CanalEntry.RowChange rowChange = CanalEntry.RowChange.parseFrom(entry.getStoreValue());
+                    String table = entry.getHeader().getTableName();
+                    for (CanalEntry.RowData rowData : rowChange.getRowDatasList()) {
+                        CanalEntry.EventType eventType = rowChange.getEventType();
+                        switch (eventType) {
+                            case INSERT:
+                            case UPDATE:
+                                saveEs(rowData.getAfterColumnsList(), table);  // after = 新数据
+                                break;
+                            case DELETE:
+                                deleteEs(rowData.getBeforeColumnsList(), table); // before = 删除的数据
+                                break;
+                            default:
+                                break;
+                        }
+                    }
+                }
+                connector.ack(batchId);   // 确认成功，提交位点
+            } catch (Exception e) {
+                connector.rollback(batchId);  // 失败回滚，下次重新拉取
+                e.printStackTrace();
+            }
+        }
+        connector.disconnect();
+    }
+
+    private void saveEs(List<CanalEntry.Column> cols, String table) {
+        // 把 Column 列表组装成对象，用 ES 主键 id 调用 save（天然覆盖，实现幂等）
+    }
+
+    private void deleteEs(List<CanalEntry.Column> cols, String table) {
+        // 取主键 id，调用 deleteById 删除 ES 文档
+    }
+
+    @PreDestroy   // 容器销毁时停线程
+    public void stop() {
+        running = false;
+    }
+}

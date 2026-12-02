@@ -1,0 +1,47 @@
+语言: Java
+
+// Springboot3.x	Knife4j4.0+	knife4j-openapi3-jakarta-spring-boot-starter
+// 父POM 显示指定springdoc版本(如 2.8.9) 覆盖默认值 子POM无需再写版本号
+
+
+@Configuration
+@Profile({"dev", "test"})   // 只在 dev/test 环境启用，生产不暴露
+public class Knife4jConfig {
+
+    @Bean
+    public OpenAPI openAPI() {
+        return new OpenAPI()
+                .info(new Info()
+                        .title("接口文档")
+                        .description("接口文档描述")
+                        .contact(new Contact()
+                                .name("xiaoyi")
+                                .url("https://github.com/xiaoyi-f"))
+                        .version("1.0"));
+    }
+}
+
+
+@Tag(name = "接口分组")                          // 类级别
+public class ApiController {
+    @Operation(summary = "接口摘要", description = "接口描述")  // 方法级别
+    public Po api(@Parameter(description = "参数名称", required = true) Long id) { ... }
+}
+
+@Schema(description = "xxx请求")                  // DTO 类
+public class XxxDTO {
+    @Schema(description = "参数描述", example = "xxx")
+    private Long xxx;
+}
+
+
+// application.yml
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+knife4j:
+  enable: true
+
+

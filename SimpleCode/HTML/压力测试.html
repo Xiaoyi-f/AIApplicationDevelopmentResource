@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="CICD">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>压力测试</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --bg:#f7f8fa;--fg:#1b2330;--fg2:#4a5566;--dim:#8b96a8;--line:#e6e9f0;--card:#fff;--acc:#2563eb;
+ --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+html[data-lang=Java]{--acc:#E36B1B}
+html[data-lang=Python]{--acc:#2F6FBF}
+html[data-lang=Frontend]{--acc:#7C4DFF}
+html[data-lang=DataBase]{--acc:#0E9A6E}
+html[data-lang=Linux]{--acc:#5A6880}
+html[data-lang=CICD]{--acc:#D93B3B}
+html[data-theme=dark][data-lang=Java]{--acc:#F0913F}
+html[data-theme=dark][data-lang=Python]{--acc:#71A9EC}
+html[data-theme=dark][data-lang=Frontend]{--acc:#A98BFF}
+html[data-theme=dark][data-lang=DataBase]{--acc:#3FC79B}
+html[data-theme=dark][data-lang=Linux]{--acc:#93A3BB}
+html[data-theme=dark][data-lang=CICD]{--acc:#F07A7A}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+ font-size:16px;line-height:1.9;letter-spacing:.1px;overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;
+ background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.5);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bar a.back{display:grid;place-items:center;width:34px;height:34px;margin-left:-6px;border-radius:10px;
+ color:var(--fg2);font-size:18px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bar a.back:active{background:var(--line)}
+.bar .tt{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.bar .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tg{border:0;background:none;color:var(--fg2);font-size:17px;width:34px;height:34px;border-radius:10px;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg:active{background:var(--line)}
+.doc{max-width:820px;margin:0 auto;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:26px 26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 10px 30px rgba(16,24,40,.05)}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;
+ margin:0;color:var(--fg2);font-size:.98em}
+.l.e{height:.72em}
+.l.code{font-family:var(--mono);font-size:.92em;line-height:1.8;color:var(--fg);
+ letter-spacing:0;font-feature-settings:"liga" 0}
+.l.h1{margin:30px 0 10px;padding:2px 0 2px 13px;font-size:1.16em;font-weight:800;color:var(--fg);
+ line-height:1.5;position:relative;letter-spacing:-.1px}
+.l.h1::before{content:"";position:absolute;left:0;top:.28em;bottom:.28em;width:4px;
+ border-radius:3px;background:var(--acc)}
+.l.h1:first-child{margin-top:2px}
+.l.h2{margin:24px 0 8px;font-size:1.05em;font-weight:800;color:var(--fg);line-height:1.5}
+.l.h3{margin:20px 0 6px;font-weight:700;color:var(--fg)}
+.l.h1+.l,.l.h2+.l,.l.h3+.l{margin-top:0}
+i{font-style:normal}
+.k{color:#8B3FD9;font-weight:600}
+.s{color:#0B7F63}
+.n{color:#B4651B}
+.c{color:var(--dim);font-style:italic}
+.b{color:color-mix(in srgb,var(--dim) 88%,transparent)}
+.a{color:var(--acc);font-weight:700}
+html[data-theme=dark] .k{color:#C89BFF}
+html[data-theme=dark] .s{color:#6FD3B0}
+html[data-theme=dark] .n{color:#E0A45F}
+html[data-theme=dark] .c{color:#5C6A7C}
+@media (max-width:640px){
+ .doc{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 44px)}
+ .sheet{border-radius:14px;padding:18px 16px 22px;border-color:transparent;
+  box-shadow:0 1px 0 rgba(16,24,40,.04)}
+ .l{font-size:1em;line-height:1.95}
+ .l.code{font-size:.9em}
+ .l.h1{font-size:1.12em;margin:26px 0 8px}
+}
+@media (min-width:641px){.l.code{font-size:.94em}}
+@media print{
+ .bar{display:none}.doc{max-width:none;padding:0}
+ .sheet{border:0;box-shadow:none;padding:0}
+ body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="tt">压力测试</div>
+  <div class="dot" title="CICD"></div>
+  <button class="tg" aria-label="切换日夜">☾</button>
+</div>
+<main class="doc">
+  <article class="sheet">
+<div class="l h1"># 安装 JDK <i class="n">17</i>+</div>
+<div class="l h1"># 下载 JMeter</div>
+<div class="l h1"># 目录结构</div>
+<div class="l">/bin/jmeter.log 运行日志文件</div>
+<div class="l">/bin/jmeter.properties 系统配置文件 </div>
+<div class="l">/bin/jmeter-server.bat Windows分布式测试的服务端配置</div>
+<div class="l">/bin/jmeter-server Linux分布式测试的服务端配置</div>
+<div class="l e"></div>
+<div class="l">元件（Element）  ≈  类（Class）     —— 一类功能组件的「容器 / 分类」</div>
+<div class="l">组件（Component） ≈  方法（Method）  —— 实现「某一个独立功能」的具体东西</div>
+<div class="l e"></div>
+<div class="l h1"># 九大元件</div>
+<div class="l">取样器	    发送请求(核心)	                    主角，干活的</div>
+<div class="l">逻辑控制器	控制组件执行顺序(if / 循环 / 事务)	导演，排顺序</div>
+<div class="l">前置处理器	请求发送前的参数预处理	            上场前化妆</div>
+<div class="l">后置处理器	响应数据提取(正则 / JSON 提取)	    下场后总结</div>
+<div class="l">断言	    检查响应结果和预期是否一致	        裁判，判对错</div>
+<div class="l">定时器	    设置等待(思考时间 / 固定延时)	    中场休息</div>
+<div class="l">测试片段	封装公共代码（复用）	公共函数库</div>
+<div class="l">配置元件	数据初始化(HTTP 头 / CSV 数据源)	    道具组，准备道具</div>
+<div class="l">监听器	    查看脚本运行结果(结果树 / 汇总报告)	观众 / 计分板</div>
+<div class="l e"></div>
+<div class="l">线程组 = 一群虚拟用户 --- 一个线程 = 一个虚拟用户</div>
+<div class="l">setUp           线程组	最先运行, 在普通线程组启动之前	    前置准备</div>
+<div class="l">tearDown        线程组	最后运行, 所有普通线程组执行完之后	后置清理</div>
+<div class="l">普通线程组	    setUp 之后、tearDown 之前	标准主力, 默认类型</div>
+<div class="l">开放模型线程组	按需动态创建 / 销毁虚拟用户	模拟「用户来了又走」的真实场景</div>
+<div class="l e"></div>
+<div class="l">线程数、Ramp-Up 时间、循环次数</div>
+<div class="l e"></div>
+<div class="l h1"># 元件作用域</div>
+<div class="l"><i class="n">1</i>. 取样器</div>
+<div class="l">   <i class="a">→</i> 不和其他元件相互作用, 所以「不存在作用域」的问题</div>
+<div class="l e"></div>
+<div class="l"><i class="n">2</i>. 逻辑控制器</div>
+<div class="l">   <i class="a">→</i> 只对它「子节点」里的取样器和逻辑控制器起作用</div>
+<div class="l e"></div>
+<div class="l"><i class="n">3</i>. 其他六大元件 (前置/后置/断言/定时器/配置/监听器)</div>
+<div class="l">   <i class="a">→</i> 如果是某个取样器的「子节点」: 只对该取样器起作用</div>
+<div class="l">   <i class="a">→</i> 如果父节点「不是」取样器: 作用域 = 该元件父节点下的所有后代节点</div>
+<div class="l e"></div>
+<div class="l h1"># 元件执行顺序</div>
+<div class="l"><i class="n">1</i>. 配置元件（Config Elements）</div>
+<div class="l"><i class="n">2</i>. 前置处理器（Pre-processors）</div>
+<div class="l"><i class="n">3</i>. 定时器（Timers）</div>
+<div class="l"><i class="n">4</i>. 取样器（Sampler）        <i class="a">←</i> 真正发请求</div>
+<div class="l"><i class="n">5</i>. 后置处理器（Post-processors）</div>
+<div class="l"><i class="n">6</i>. 断言（Assertions）</div>
+<div class="l"><i class="n">7</i>. 监听器（Listeners）</div>
+<div class="l e"></div>
+<div class="l h1"># 重点组件 - 线程组、取样器、查看结果树 </div>
+<div class="l"># 分布式压测 - 配置 jmeter-server 添加机器 - 一台机器模拟并发有限</div>
+  </article>
+</main>
+<script>
+(function(){
+ var r=document.documentElement,b=document.querySelector('.tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.addEventListener('click',function(){
+   r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+   try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>

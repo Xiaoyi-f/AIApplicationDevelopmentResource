@@ -1,0 +1,97 @@
+语言: Java
+
+sa-token:
+  token-name: satoken      # token 名称 (也是 cookie 名, 默认 satoken)
+  timeout: 2592000         # token 有效期 (秒), 默认 30 天, -1 永久有效
+  active-timeout: -1       # 最低活跃频率, -1 不限制
+  is-concurrent: true      # 是否允许同一账号多地同时登录 (true 允许)
+  is-share: false          # 多人登录是否共用一个 token (false 每次登录新建)
+  token-style: random-32   # token 风格 (uuid / simple-uuid / random-32 / random-64 / tik)
+  is-log: true
+
+// 常用API
+StpUtil.login(userId);
+StpUtil.logout();
+StpUtil.isLogin(); // 是否登录过 true / false 
+StpUtil.checkLogin(); // 核查通行证 没证就下位
+StpUtil.getLoginIdAsLong(); // 查看当前登录获取通行证的是谁 -- userId
+StpUtil.getTokenValue(); // 读取通行证值
+StpUtil.kickout(userId);
+StpUtil.hasRole("admin"); // 执行 getRoleList 分析里面是否有目标值
+StpUtil.hasPermission("user:add"); // 执行 getPermissionList 分析
+
+// 标准RBAC五大表
+user(id,username,password)
+role(id,role_key,role_name)                 # role_key: admin / normal
+permission(id,perm_key,perm_name)           # perm_key: user:add / user:delete
+-- 用户多角色 角色多权限 外键关联
+user_role(id,user_id,role_id)               # 用户 ↔ 角色 中间表
+role_permission(id,role_id,perm_id)         # 角色 ↔ 权限 中间表
+
+
+@Component
+public class StpInterfaceImpl implements StpInterface {
+
+    @Autowired
+    private UserService userService;
+
+    @Autowired
+    private StringRedisTemplate redisTemplate;
+
+    private static final String ROLE_KEY_PREFIX = "sa:role:";
+    private static final String PERM_KEY_PREFIX = "sa:perm:";
+
+    @Override
+    public List<String> getPermissionList(Object loginId, String loginType) {
+        Long userId = Long.parseLong(loginId.toString());
+        String key = PERM_KEY_PREFIX + userId;
+        String cache = redisTemplate.opsForValue().get(key);
+        if (cache != null) {
+            return JSON.parseArray(cache, String.class);
+        }
+        List<String> list = userService.getPermissionListByUserId(userId);
+        redisTemplate.opsForValue().set(key, JSON.toJSONString(list), 30, TimeUnit.MINUTES);
+        return list;
+    }
+
+    @Override
+    public List<String> getRoleList(Object loginId, String loginType) {
+        Long userId = Long.parseLong(loginId.toString());
+        String key = ROLE_KEY_PREFIX + userId;
+        String cache = redisTemplate.opsForValue().get(key);
+        if (cache != null) {
+            return JSON.parseArray(cache, String.class);
+        }
+        List<String> list = userService.getRoleListByUserId(userId);
+        redisTemplate.opsForValue().set(key, JSON.toJSONString(list), 30, TimeUnit.MINUTES);
+        return list;
+    }
+}
+
+
+@SaCheckLogin 
+@SaCheckRole("admin")
+@SaCheckPermission("user:add")
+public BaseResponse<Void> method() {} 
+
+@Configuration
+public class SaTokenConfig implements WebMvcConfigurer {
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(new SaInterceptor(handle -> StpUtil.checkLogin()))
+                .addPathPatterns("/**")                          
+                .excludePathPatterns("/auth/login", "/auth/register");  
+    }
+}
+
+// 集成 Redis -- sa-token 自动把 token 和 session 存到 Redis
+<dependency>
+    <groupId>cn.dev33</groupId>
+    <artifactId>sa-token-redis-jackson</artifactId>
+    <version>1.44.0</version>
+</dependency>
+
+<dependency>
+    <groupId>org.apache.commons</groupId>
+    <artifactId>commons-pool2</artifactId>
+</dependency>

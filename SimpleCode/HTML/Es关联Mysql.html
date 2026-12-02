@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="DataBase">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>Es关联Mysql</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --bg:#f7f8fa;--fg:#1b2330;--fg2:#4a5566;--dim:#8b96a8;--line:#e6e9f0;--card:#fff;--acc:#2563eb;
+ --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+html[data-lang=Java]{--acc:#E36B1B}
+html[data-lang=Python]{--acc:#2F6FBF}
+html[data-lang=Frontend]{--acc:#7C4DFF}
+html[data-lang=DataBase]{--acc:#0E9A6E}
+html[data-lang=Linux]{--acc:#5A6880}
+html[data-lang=CICD]{--acc:#D93B3B}
+html[data-theme=dark][data-lang=Java]{--acc:#F0913F}
+html[data-theme=dark][data-lang=Python]{--acc:#71A9EC}
+html[data-theme=dark][data-lang=Frontend]{--acc:#A98BFF}
+html[data-theme=dark][data-lang=DataBase]{--acc:#3FC79B}
+html[data-theme=dark][data-lang=Linux]{--acc:#93A3BB}
+html[data-theme=dark][data-lang=CICD]{--acc:#F07A7A}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+ font-size:16px;line-height:1.9;letter-spacing:.1px;overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;
+ background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.5);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bar a.back{display:grid;place-items:center;width:34px;height:34px;margin-left:-6px;border-radius:10px;
+ color:var(--fg2);font-size:18px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bar a.back:active{background:var(--line)}
+.bar .tt{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.bar .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tg{border:0;background:none;color:var(--fg2);font-size:17px;width:34px;height:34px;border-radius:10px;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg:active{background:var(--line)}
+.doc{max-width:820px;margin:0 auto;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:26px 26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 10px 30px rgba(16,24,40,.05)}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;
+ margin:0;color:var(--fg2);font-size:.98em}
+.l.e{height:.72em}
+.l.code{font-family:var(--mono);font-size:.92em;line-height:1.8;color:var(--fg);
+ letter-spacing:0;font-feature-settings:"liga" 0}
+.l.h1{margin:30px 0 10px;padding:2px 0 2px 13px;font-size:1.16em;font-weight:800;color:var(--fg);
+ line-height:1.5;position:relative;letter-spacing:-.1px}
+.l.h1::before{content:"";position:absolute;left:0;top:.28em;bottom:.28em;width:4px;
+ border-radius:3px;background:var(--acc)}
+.l.h1:first-child{margin-top:2px}
+.l.h2{margin:24px 0 8px;font-size:1.05em;font-weight:800;color:var(--fg);line-height:1.5}
+.l.h3{margin:20px 0 6px;font-weight:700;color:var(--fg)}
+.l.h1+.l,.l.h2+.l,.l.h3+.l{margin-top:0}
+i{font-style:normal}
+.k{color:#8B3FD9;font-weight:600}
+.s{color:#0B7F63}
+.n{color:#B4651B}
+.c{color:var(--dim);font-style:italic}
+.b{color:color-mix(in srgb,var(--dim) 88%,transparent)}
+.a{color:var(--acc);font-weight:700}
+html[data-theme=dark] .k{color:#C89BFF}
+html[data-theme=dark] .s{color:#6FD3B0}
+html[data-theme=dark] .n{color:#E0A45F}
+html[data-theme=dark] .c{color:#5C6A7C}
+@media (max-width:640px){
+ .doc{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 44px)}
+ .sheet{border-radius:14px;padding:18px 16px 22px;border-color:transparent;
+  box-shadow:0 1px 0 rgba(16,24,40,.04)}
+ .l{font-size:1em;line-height:1.95}
+ .l.code{font-size:.9em}
+ .l.h1{font-size:1.12em;margin:26px 0 8px}
+}
+@media (min-width:641px){.l.code{font-size:.94em}}
+@media print{
+ .bar{display:none}.doc{max-width:none;padding:0}
+ .sheet{border:0;box-shadow:none;padding:0}
+ body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="tt">Es关联Mysql</div>
+  <div class="dot" title="DataBase"></div>
+  <button class="tg" aria-label="切换日夜">☾</button>
+</div>
+<main class="doc">
+  <article class="sheet">
+<div class="l">// Canal 伪装成 MySQL 的「从库」, 骗主库把 binlog 推给它</div>
+<div class="l">// 解析 binlog, 把二进制日志翻译成我们看得懂的: 哪张表、哪一行、是新增 / 修改 / 删除、变更前后的数据</div>
+<div class="l">// MySQL(主库) <i class="a">→</i> binlog <i class="a">→</i> Canal-Server(伪装从库) <i class="a">→</i> SpringBoot(消费) <i class="a">→</i> Elasticsearch</div>
+<div class="l e"></div>
+<div class="l">// 前置条件 - MySQL 开启 binlog 模式</div>
+<div class="l">// docker-compose 里给 mysql 加</div>
+<div class="l h3 code">command:</div>
+<div class="l">  - --server-id=<i class="n">1</i>           # 主库唯一 id</div>
+<div class="l">  - --log-bin=mysql-bin     # 开启 binlog</div>
+<div class="l">  - --binlog_format=ROW     # 必须 ROW 模式</div>
+<div class="l">  - --binlog_row_image=FULL # 记录完整行数据</div>
+<div class="l e"></div>
+<div class="l">// 创建 canal 账号并授权</div>
+<div class="l">-- % 代表任意主机</div>
+<div class="l code">CREATE USER canal@<i class="s">'%'</i> IDENTIFIED BY <i class="s">'canal_password'</i>;</div>
+<div class="l">-- 适配 canal <i class="n">1</i>.<i class="n">1</i>.<i class="n">5</i>（MySQL8 默认 caching_sha2_password 它不兼容，必须改回 mysql_native_password）</div>
+<div class="l code">ALTER USER canal@<i class="s">'%'</i> IDENTIFIED WITH mysql_native_password BY <i class="s">'canal_password'</i>;</div>
+<div class="l code">GRANT SELECT, REPLICATION SLAVE, REPLICATION CLIENT ON *.* TO canal@<i class="s">'%'</i>;</div>
+<div class="l code">FLUSH PRIVILEGES;</div>
+<div class="l e"></div>
+<div class="l">-- 校验 binlog 是否开启</div>
+<div class="l code">SHOW VARIABLES LIKE <i class="s">'log_bin'</i>;</div>
+<div class="l code">SHOW VARIABLES LIKE <i class="s">'binlog_format'</i>;</div>
+<div class="l e"></div>
+<div class="l">// 启动 canal-server</div>
+<div class="l h3 code">canal-server:</div>
+<div class="l code">  image: canal/canal-server:v1.<i class="n">1.5</i></div>
+<div class="l code">  container_name: canal-server</div>
+<div class="l h3 code">  environment:</div>
+<div class="l">    canal.instance.master.address: mysql:3306     # 用容器名，别写 <i class="n">127</i>.<i class="n">0</i>.<i class="n">0</i>.<i class="n">1</i></div>
+<div class="l code">    canal.instance.dbUsername: canal</div>
+<div class="l code">    canal.instance.dbPassword: canal_password</div>
+<div class="l">    canal.instance.filter.regex: test_db\\.article  # 监听 test_db 库的 article 表</div>
+<div class="l">    canal.instance.destination: example            # 实例名，Java 客户端连接要用</div>
+<div class="l">-- filter.regex 监听 库名.表名</div>
+<div class="l">-- 监听全库用 库名\\..*</div>
+<div class="l">-- destination 默认 example, Java 客户端必须填这个</div>
+<div class="l e"></div>
+<div class="l">// Springboot 消费端 核心代码 </div>
+<div class="l code">@Component</div>
+<div class="l code">public class CanalSyncListener {</div>
+<div class="l code">    @Value(<i class="s">"${canal.host}"</i>)</div>
+<div class="l code">    private String host;</div>
+<div class="l code">    @Value(<i class="s">"${canal.port}"</i>)</div>
+<div class="l code">    private int port;</div>
+<div class="l code">    @Value(<i class="s">"${canal.destination}"</i>)</div>
+<div class="l code">    private String destination;</div>
+<div class="l e"></div>
+<div class="l code">    private CanalConnector connector;</div>
+<div class="l">    private volatile boolean running = true;   // 多线程内存可见性</div>
+<div class="l e"></div>
+<div class="l">    @PostConstruct   // 构造后立即启动监听线程</div>
+<div class="l code">    public void start() {</div>
+<div class="l code">        new Thread(this::run, <i class="s">"canal-sync-thread"</i>).start();</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l code">    private void run() {</div>
+<div class="l code">        connector = CanalConnectors.newSingleConnector(</div>
+<div class="l code">                new InetSocketAddress(host, port), destination, <i class="s">""</i>, <i class="s">""</i>);</div>
+<div class="l code">        connector.connect();</div>
+<div class="l code">        connector.subscribe();</div>
+<div class="l code">        while (running) {</div>
+<div class="l">            Message message = connector.getWithoutAck(1000); // 一次拉 1000 条 binlog</div>
+<div class="l">            long batchId = message.getId();                   // 这批消息唯一批次号</div>
+<div class="l code">            int size = message.getEntries().size();</div>
+<div class="l code">            if (batchId == -<i class="n">1</i> || size == <i class="n">0</i>) {</div>
+<div class="l code">                try { Thread.sleep(<i class="n">200</i>); } catch (InterruptedException e) {</div>
+<div class="l code">                    Thread.currentThread().interrupt();</div>
+<div class="l code">                }</div>
+<div class="l code">                continue;</div>
+<div class="l code">            }</div>
+<div class="l code">            try {</div>
+<div class="l code">                for (CanalEntry.Entry entry : message.getEntries()) {</div>
+<div class="l">                    if (entry.getEntryType() != CanalEntry.EntryType.ROWDATA) continue; // ROWDATA 才是增删改</div>
+<div class="l code">                    CanalEntry.RowChange rowChange = CanalEntry.RowChange.parseFrom(entry.getStoreValue());</div>
+<div class="l code">                    String <i class="k">table</i> = entry.getHeader().getTableName();</div>
+<div class="l code">                    for (CanalEntry.RowData rowData : rowChange.getRowDatasList()) {</div>
+<div class="l code">                        CanalEntry.EventType eventType = rowChange.getEventType();</div>
+<div class="l code">                        switch (eventType) {</div>
+<div class="l h3 code">                            case INSERT:</div>
+<div class="l h3 code">                            case UPDATE:</div>
+<div class="l">                                saveEs(rowData.getAfterColumnsList(), table);  // after = 新数据</div>
+<div class="l code">                                break;</div>
+<div class="l h3 code">                            case DELETE:</div>
+<div class="l">                                deleteEs(rowData.getBeforeColumnsList(), table); // before = 删除的数据</div>
+<div class="l code">                                break;</div>
+<div class="l h3 code">                            <i class="k">default</i>:</div>
+<div class="l code">                                break;</div>
+<div class="l code">                        }</div>
+<div class="l code">                    }</div>
+<div class="l code">                }</div>
+<div class="l">                connector.ack(batchId);   // 确认成功，提交位点</div>
+<div class="l code">            } catch (Exception e) {</div>
+<div class="l">                connector.rollback(batchId);  // 失败回滚，下次重新拉取</div>
+<div class="l code">                e.printStackTrace();</div>
+<div class="l code">            }</div>
+<div class="l code">        }</div>
+<div class="l code">        connector.disconnect();</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l code">    private void saveEs(List&lt;CanalEntry.Column&gt; cols, String <i class="k">table</i>) {</div>
+<div class="l">        // 把 Column 列表组装成对象，用 ES 主键 id 调用 save（天然覆盖，实现幂等）</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l code">    private void deleteEs(List&lt;CanalEntry.Column&gt; cols, String <i class="k">table</i>) {</div>
+<div class="l">        // 取主键 id，调用 deleteById 删除 ES 文档</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l">    @PreDestroy   // 容器销毁时停线程</div>
+<div class="l code">    public void stop() {</div>
+<div class="l code">        running = false;</div>
+<div class="l code">    }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+  </article>
+</main>
+<script>
+(function(){
+ var r=document.documentElement,b=document.querySelector('.tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.addEventListener('click',function(){
+   r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+   try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+语言: Java
+
+// 版本对齐
+SpringBoot	    SpringCloud         Spring Cloud Alibaba
+3.2.x / 3.3.x	2023.0.x（Leyton）	2023.0.x
+3.0.x / 3.1.x	2022.0.x（Kilburn）	2022.0.x
+2.6.x / 2.7.x	2021.0.x（Jubilee）	2021.0.x
+
+
+// 注册中心 - 每个服务启动时把自己地址注册进去，调用方从里面查地址，服务挂了还能自动踢掉
+spring:
+  application:
+    name: user-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+
+Data ID 命名规则：{服务名}-{profile}.{后缀}，如 user-service-dev.yaml
+配合 @RefreshScope 或 @Value + 动态刷新，实现配置热更新
+
+
+
+// OpenFeign - 负载均衡 - 声明式 HTTP 客户端，写接口就像写本地方法一样调用远程服务，不用手写 RestTemplate 那堆样板代码
+@FeignClient(name = "user-service")   // 服务名，自动负载均衡
+public interface UserClient {
+    @GetMapping("/user/{id}")
+    User getUserById(@PathVariable("id") Long id);
+}
+
+
+
+// SpringCloudGateway - 网关 - 所有请求的唯一入口，统一做路由转发、鉴权、限流、跨域、日志
+@Bean
+public RouteLocator routes(RouteLocatorBuilder builder) {
+    return builder.routes()
+        .route("user-route", r -> r.path("/user/**")
+            .uri("lb://user-service"))   // lb 表示走负载均衡
+        .build();
+}
+
+// 网关 统一鉴权
+@Component
+public class AuthFilter implements GlobalFilter, Ordered {
+    @Override
+    public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+        String token = exchange.getRequest().getHeaders().getFirst("Authorization");
+        if (token == null || !JwtUtil.verify(token)) {
+            exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
+            return exchange.getResponse().setComplete();
+        }
+        return chain.filter(exchange);
+    }
+}
+
+
+// Sentinel - 熔断限流 - 防止「一个服务挂了，把调用它的服务也拖垮」，这是雪崩效应
+spring:
+  cloud:
+    sentinel:
+      transport:
+        dashboard: 127.0.0.1:8080   # 控制台
+
+
+// Seata - 分布式事务
+// 单体里一个事务能管一个库，微服务里「下单 + 扣库存 + 扣钱」跨了三个服务三个库，本地事务管不住了
+// 四种模式
+模式	  说明	                     场景
+AT	自动回滚（对业务无侵入，最常用）	默认首选
+TCC	Try-Confirm-Cancel，业务侵入强	高性能、强一致
+SAGA  长事务，补偿式	            长流程
+XA	  强一致，性能差	            银行等
+
+AT 模式原理
+一阶段：业务 SQL + 回滚日志一起提交（本地事务）
+二阶段：都成功 → 删除回滚日志；有失败 → 用回滚日志反向补偿
+三大角色：TC（事务协调者）、TM（事务发起者）、RM（资源参与者）
+
+
+// SkyWalking - 微服务调用链很长，一个请求穿过 N 个服务，链路追踪帮你把整条链路串起来，快速定位慢在哪、错在哪
+ 

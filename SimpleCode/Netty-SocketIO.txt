@@ -1,0 +1,209 @@
+语言: Java
+
+// 用 Netty 实现 Socket.IO 协议的服务端，专门对接前端的 socket.io-client
+
+netty-socketio	socket.io-client	 说明
+v2.x	            v4.x	       ✅ 推荐组合
+v1.x	            v2/v3	       老项目
+
+六大核心概念
+概念	             一句话理解	                   作用
+SocketIOClient	    一个客户端连接	    一个浏览器标签页就是一个 client，持有 sessionId 唯一标识
+Namespace（命名空间） 大业务隔离	        /chat、/notice 之间消息互不干扰
+Room（房间）	      业务内分组	    namespace 下的分组，用来做广播
+Event（事件）	      通信的最小单位	事件驱动，emit 发 / on 收
+Ack（回执）	          确认应答	        前端发消息传回调，后端处理完主动回复
+Transport（传输层）	  底层通道	        websocket / polling（轮询降级）
+
+
+import com.corundumstudio.socketio.Configuration;
+import com.corundumstudio.socketio.SocketIOServer;
+import org.springframework.context.annotation.Bean;
+  ​
+@org.springframework.context.annotation.Configuration
+public class SocketIOConfig {
+  ​
+    @Bean
+    public SocketIOServer socketIOServer() {
+        Configuration config = new Configuration();
+        config.setHostname("0.0.0.0");        // 允许外部访问（监听所有网卡）
+        config.setPort(9092);                 // socket.io 独立端口，不跟 HTTP 抢 8080
+        config.setAllowCustomRequests(true);  // 允许自定义请求（带自定义 header / CORS）
+        config.setPingTimeout(60000);         // 60s 没收到心跳就判定断开
+        config.setPingInterval(25000);        // 25s 发一次心跳包
+        config.setOrigin("https://xxx.xxx");  // 允许的来源（跨域白名单）
+  ​
+        SocketIOServer server = new SocketIOServer(config);
+  ​
+          // 连接事件
+        server.addConnectListener(client -> {
+            String sid = client.getSessionId().toString();   // ★ 这里定义 sid，之前漏了
+            String token = client.getHandshakeData().getSingleUrlParam("token");
+            if (token == null) {
+                client.disconnect();   // 没带 token，直接踢掉
+                return;
+            }
+            // 解析 token、校验登录态...
+            System.out.println("客户端上线 sid = " + sid);
+        });
+  ​
+        // 断开事件
+        server.addDisconnectListener(client -> {
+            String sid = client.getSessionId().toString();
+            System.out.println("客户端下线 sid = " + sid);
+        });
+  ​
+        // 监听 "chat" 事件
+        server.addEventListener("chat", String.class, (client, msg, ackSender) -> {
+            System.out.println("收到消息: " + msg);
+            // 房间广播给 room-id 里的所有人
+            server.getRoomOperations("room-id").sendEvent("chat", msg);
+            // ack 回执
+            if (ackSender != null) {
+                ackSender.sendAckData("服务端收到: " + msg);
+            }
+        });
+  ​
+        server.start();   // 同步启动
+        return server;
+    }
+}
+
+// 配置项逐个讲
+配置	                   含义	                说明
+setHostname("0.0.0.0")	监听所有网卡	这样才能从外部（手机/其他机器）访问
+setPort(9092)	          独立端口	Socket.IO 服务独立占一个端口，和 Web 服务（8080）分开
+setAllowCustomRequests(true)  允许自定义请求  要带自定义 header 或跨域时开
+setPingInterval(25000)	心跳间隔 25s	每 25s 发一次心跳
+setPingTimeout(60000)	心跳超时 60s	60s 收不到心跳就判定断线
+setOrigin(...)	        跨域白名单	    允许哪些来源连接，防止被陌生网站盗连
+
+
+// 认证鉴权
+server.addConnectListener(client -> {
+    String token = client.getHandshakeData().getSingleUrlParam("token");
+    if (token == null || token.isBlank()) {
+        client.disconnect();
+        return;
+    }
+    // 解析 token（可以复用你前面 JWT 章节的 JwtUtils）
+    try {
+        Claims claims = jwtUtils.parseToken(token);
+        client.set("uid", claims.get("uid"));   // 把用户信息存到连接上，后续事件里能取
+    } catch (RuntimeException e) {
+        client.disconnect();   // token 无效，踢掉
+    }
+});
+
+const socket = io("http://localhost:9092", {
+    query: { token: "eyJhbGciOi..." }
+})
+
+
+server.addEventListener("chat", String.class, (client, msg, ackSender) -> {
+    System.out.println("收到: " + msg);
+  ​
+    // 1. 只回复这个 client（私信）
+    client.sendEvent("chat", "服务端已收到");
+  ​
+    // 2. ack 回执：前端 emit 时传了回调，这里触发它
+    if (ackSender != null) {
+        ackSender.sendAckData("服务端回执: " + msg);
+    }
+});
+
+
+// 传自定义对象
+server.addEventListener("order", OrderDTO.class, (client, order, ackSender) -> {
+    // order 已经是反序列化好的对象
+});
+
+
+// 房间广播
+  
+// 加入房间
+server.addEventListener("join", String.class, (client, roomId, ackSender) -> {
+    client.joinRoom(roomId);   // 加入房间
+    // 广播给房间里所有人（含自己）
+    server.getRoomOperations(roomId).sendEvent("notice", "有新用户进入房间");
+});
+  ​
+// 离开房间
+server.addEventListener("leave", String.class, (client, roomId, ackSender) -> {
+    client.leaveRoom(roomId);  // 离开房间
+});
+  ​
+// 群聊广播
+server.addEventListener("chat", ChatMessage.class, (client, msg, ackSender) -> {
+    String roomId = msg.getRoomId();
+    // 广播给房间所有人（不含发送者自己，因为发送者已经通过 ack 收到回执了）
+    server.getRoomOperations(roomId).sendEvent("chat", msg);
+    if (ackSender != null) {
+        ackSender.sendAckData("ok");
+    }
+});
+
+
+// 房间相关常用API
+client.joinRoom("room-id");              // 加入房间
+client.leaveRoom("room-id");             // 离开房间
+client.getRooms();                       // 获取这个 client 加入的所有房间
+server.getRoomOperations("room-id")      // 拿到房间操作句柄，用于广播
+    .sendEvent("eventName", data);       // 给房间所有人广播
+
+
+// 命名空间
+// 创建命名空间，下面的监听都挂在 namespace 上，和默认 "/" 隔离
+SocketIONamespace chatNs = server.addNamespace("/chat");
+chatNs.addConnectListener(client -> { ... });
+chatNs.addEventListener("msg", String.class, (client, data, ack) -> {
+    // 只在 /chat 命名空间里生效
+});
+
+// 前端连接指定命名空间
+const chatSocket = io("http://localhost:9092/chat");     // 连 /chat
+const noticeSocket = io("http://localhost:9092/notice"); // 连 /notice
+
+
+// 注解式写法
+// 必须注册注解扫描器
+import com.corundumstudio.socketio.annotation.SpringAnnotationScanner;
+  ​
+@Bean
+public SpringAnnotationScanner springAnnotationScanner(SocketIOServer server) {
+    return new SpringAnnotationScanner(server);   // 扫描 @OnConnect / @OnEvent 等注解
+}
+
+
+import com.corundumstudio.socketio.annotation.OnConnect;
+import com.corundumstudio.socketio.annotation.OnDisconnect;
+import com.corundumstudio.socketio.annotation.OnEvent;
+import com.corundumstudio.socketio.SocketIOClient;
+import org.springframework.stereotype.Component;
+  ​
+@Component
+public class ChatHandler {
+  ​
+    @OnConnect
+    public void onConnect(SocketIOClient client) {
+        System.out.println("上线: " + client.getSessionId());
+    }
+  ​
+    @OnDisconnect
+    public void onDisconnect(SocketIOClient client) {
+        System.out.println("下线: " + client.getSessionId());
+    }
+  ​
+    @OnEvent("chat")   // 监听 chat 事件
+    public void onChat(SocketIOClient client, String msg) {
+        System.out.println("收到: " + msg);
+    }
+}
+
+
+// 房间是轻量的，只存在当前服务内存里，单机有效
+// 分布式广播 - 某个实例要广播时，通过 Redis 的发布订阅把消息发给所有实例，每个实例再转发给自己本地连着的 client
+import org.redisson.api.RedissonClient;
+  ​
+// 用 Redisson 作为分布式广播的底座
+config.setStoreFactory(new RedissonStoreFactory(redissonClient));

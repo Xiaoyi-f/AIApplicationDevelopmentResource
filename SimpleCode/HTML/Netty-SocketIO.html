@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="Java">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>Netty-SocketIO</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --bg:#f7f8fa;--fg:#1b2330;--fg2:#4a5566;--dim:#8b96a8;--line:#e6e9f0;--card:#fff;--acc:#2563eb;
+ --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+html[data-lang=Java]{--acc:#E36B1B}
+html[data-lang=Python]{--acc:#2F6FBF}
+html[data-lang=Frontend]{--acc:#7C4DFF}
+html[data-lang=DataBase]{--acc:#0E9A6E}
+html[data-lang=Linux]{--acc:#5A6880}
+html[data-lang=CICD]{--acc:#D93B3B}
+html[data-theme=dark][data-lang=Java]{--acc:#F0913F}
+html[data-theme=dark][data-lang=Python]{--acc:#71A9EC}
+html[data-theme=dark][data-lang=Frontend]{--acc:#A98BFF}
+html[data-theme=dark][data-lang=DataBase]{--acc:#3FC79B}
+html[data-theme=dark][data-lang=Linux]{--acc:#93A3BB}
+html[data-theme=dark][data-lang=CICD]{--acc:#F07A7A}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+ font-size:16px;line-height:1.9;letter-spacing:.1px;overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;
+ background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.5);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bar a.back{display:grid;place-items:center;width:34px;height:34px;margin-left:-6px;border-radius:10px;
+ color:var(--fg2);font-size:18px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bar a.back:active{background:var(--line)}
+.bar .tt{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.bar .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tg{border:0;background:none;color:var(--fg2);font-size:17px;width:34px;height:34px;border-radius:10px;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg:active{background:var(--line)}
+.doc{max-width:820px;margin:0 auto;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:26px 26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 10px 30px rgba(16,24,40,.05)}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;
+ margin:0;color:var(--fg2);font-size:.98em}
+.l.e{height:.72em}
+.l.code{font-family:var(--mono);font-size:.92em;line-height:1.8;color:var(--fg);
+ letter-spacing:0;font-feature-settings:"liga" 0}
+.l.h1{margin:30px 0 10px;padding:2px 0 2px 13px;font-size:1.16em;font-weight:800;color:var(--fg);
+ line-height:1.5;position:relative;letter-spacing:-.1px}
+.l.h1::before{content:"";position:absolute;left:0;top:.28em;bottom:.28em;width:4px;
+ border-radius:3px;background:var(--acc)}
+.l.h1:first-child{margin-top:2px}
+.l.h2{margin:24px 0 8px;font-size:1.05em;font-weight:800;color:var(--fg);line-height:1.5}
+.l.h3{margin:20px 0 6px;font-weight:700;color:var(--fg)}
+.l.h1+.l,.l.h2+.l,.l.h3+.l{margin-top:0}
+i{font-style:normal}
+.k{color:#8B3FD9;font-weight:600}
+.s{color:#0B7F63}
+.n{color:#B4651B}
+.c{color:var(--dim);font-style:italic}
+.b{color:color-mix(in srgb,var(--dim) 88%,transparent)}
+.a{color:var(--acc);font-weight:700}
+html[data-theme=dark] .k{color:#C89BFF}
+html[data-theme=dark] .s{color:#6FD3B0}
+html[data-theme=dark] .n{color:#E0A45F}
+html[data-theme=dark] .c{color:#5C6A7C}
+@media (max-width:640px){
+ .doc{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 44px)}
+ .sheet{border-radius:14px;padding:18px 16px 22px;border-color:transparent;
+  box-shadow:0 1px 0 rgba(16,24,40,.04)}
+ .l{font-size:1em;line-height:1.95}
+ .l.code{font-size:.9em}
+ .l.h1{font-size:1.12em;margin:26px 0 8px}
+}
+@media (min-width:641px){.l.code{font-size:.94em}}
+@media print{
+ .bar{display:none}.doc{max-width:none;padding:0}
+ .sheet{border:0;box-shadow:none;padding:0}
+ body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="tt">Netty-SocketIO</div>
+  <div class="dot" title="Java"></div>
+  <button class="tg" aria-label="切换日夜">☾</button>
+</div>
+<main class="doc">
+  <article class="sheet">
+<div class="l">// 用 Netty 实现 Socket.IO 协议的服务端，专门对接前端的 socket.io-client</div>
+<div class="l e"></div>
+<div class="l">netty-socketio	socket.io-client	 说明</div>
+<div class="l">v2.x	            v4.x	       ✅ 推荐组合</div>
+<div class="l">v1.x	            v2/v3	       老项目</div>
+<div class="l e"></div>
+<div class="l">六大核心概念</div>
+<div class="l">概念	             一句话理解	                   作用</div>
+<div class="l">SocketIOClient	    一个客户端连接	    一个浏览器标签页就是一个 client，持有 sessionId 唯一标识</div>
+<div class="l">Namespace（命名空间） 大业务隔离	        /chat、/notice 之间消息互不干扰</div>
+<div class="l">Room（房间）	      业务内分组	    namespace 下的分组，用来做广播</div>
+<div class="l">Event（事件）	      通信的最小单位	事件驱动，emit 发 / on 收</div>
+<div class="l">Ack（回执）	          确认应答	        前端发消息传回调，后端处理完主动回复</div>
+<div class="l">Transport（传输层）	  底层通道	        websocket / polling（轮询降级）</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">import</i> com.corundumstudio.socketio.Configuration;</div>
+<div class="l code"><i class="k">import</i> com.corundumstudio.socketio.SocketIOServer;</div>
+<div class="l code"><i class="k">import</i> org.springframework.context.annotation.Bean;</div>
+<div class="l code">  ​</div>
+<div class="l code">@org.springframework.context.annotation.Configuration</div>
+<div class="l code"><i class="k">public</i> <i class="k">class</i> SocketIOConfig {</div>
+<div class="l code">  ​</div>
+<div class="l code">    @Bean</div>
+<div class="l code">    <i class="k">public</i> SocketIOServer socketIOServer() {</div>
+<div class="l code">        Configuration config = <i class="k">new</i> Configuration();</div>
+<div class="l">        config.setHostname("<i class="n">0</i>.<i class="n">0</i>.<i class="n">0</i>.<i class="n">0</i>");        // 允许外部访问（监听所有网卡）</div>
+<div class="l">        config.setPort(9092);                 // socket.io 独立端口，不跟 HTTP 抢 8080</div>
+<div class="l">        config.setAllowCustomRequests(true);  // 允许自定义请求（带自定义 header / CORS）</div>
+<div class="l">        config.setPingTimeout(60000);         // 60s 没收到心跳就判定断开</div>
+<div class="l">        config.setPingInterval(25000);        // 25s 发一次心跳包</div>
+<div class="l">        config.setOrigin("https://xxx.xxx");  // 允许的来源（跨域白名单）</div>
+<div class="l code">  ​</div>
+<div class="l code">        SocketIOServer server = <i class="k">new</i> SocketIOServer(config);</div>
+<div class="l code">  ​</div>
+<div class="l">          // 连接事件</div>
+<div class="l code">        server.addConnectListener(client <i class="a">-&gt;</i> {</div>
+<div class="l">            String sid = client.getSessionId().toString();   // ★ 这里定义 sid，之前漏了</div>
+<div class="l code">            String token = client.getHandshakeData().getSingleUrlParam(<i class="s">"token"</i>);</div>
+<div class="l code">            <i class="k">if</i> (token == <i class="k">null</i>) {</div>
+<div class="l">                client.disconnect();   // 没带 token，直接踢掉</div>
+<div class="l code">                <i class="k">return</i>;</div>
+<div class="l code">            }</div>
+<div class="l">            // 解析 token、校验登录态...</div>
+<div class="l">            System.out.println("客户端上线 sid = " + sid);</div>
+<div class="l code">        });</div>
+<div class="l code">  ​</div>
+<div class="l">        // 断开事件</div>
+<div class="l code">        server.addDisconnectListener(client <i class="a">-&gt;</i> {</div>
+<div class="l code">            String sid = client.getSessionId().toString();</div>
+<div class="l">            System.out.println("客户端下线 sid = " + sid);</div>
+<div class="l code">        });</div>
+<div class="l code">  ​</div>
+<div class="l">        // 监听 "chat" 事件</div>
+<div class="l code">        server.addEventListener(<i class="s">"chat"</i>, String.<i class="k">class</i>, (client, msg, ackSender) <i class="a">-&gt;</i> {</div>
+<div class="l">            System.out.println("收到消息: " + msg);</div>
+<div class="l">            // 房间广播给 room-id 里的所有人</div>
+<div class="l code">            server.getRoomOperations(<i class="s">"room-id"</i>).sendEvent(<i class="s">"chat"</i>, msg);</div>
+<div class="l">            // ack 回执</div>
+<div class="l code">            <i class="k">if</i> (ackSender != <i class="k">null</i>) {</div>
+<div class="l">                ackSender.sendAckData("服务端收到: " + msg);</div>
+<div class="l code">            }</div>
+<div class="l code">        });</div>
+<div class="l code">  ​</div>
+<div class="l">        server.start();   // 同步启动</div>
+<div class="l code">        <i class="k">return</i> server;</div>
+<div class="l code">    }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l">// 配置项逐个讲</div>
+<div class="l">配置	                   含义	                说明</div>
+<div class="l">setHostname("<i class="n">0</i>.<i class="n">0</i>.<i class="n">0</i>.<i class="n">0</i>")	监听所有网卡	这样才能从外部（手机/其他机器）访问</div>
+<div class="l">setPort(9092)	          独立端口	Socket.IO 服务独立占一个端口，和 Web 服务（8080）分开</div>
+<div class="l">setAllowCustomRequests(true)  允许自定义请求  要带自定义 header 或跨域时开</div>
+<div class="l">setPingInterval(25000)	心跳间隔 25s	每 25s 发一次心跳</div>
+<div class="l">setPingTimeout(60000)	心跳超时 60s	60s 收不到心跳就判定断线</div>
+<div class="l">setOrigin(...)	        跨域白名单	    允许哪些来源连接，防止被陌生网站盗连</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 认证鉴权</div>
+<div class="l code">server.addConnectListener(client <i class="a">-&gt;</i> {</div>
+<div class="l code">    String token = client.getHandshakeData().getSingleUrlParam(<i class="s">"token"</i>);</div>
+<div class="l code">    <i class="k">if</i> (token == <i class="k">null</i> || token.isBlank()) {</div>
+<div class="l code">        client.disconnect();</div>
+<div class="l code">        <i class="k">return</i>;</div>
+<div class="l code">    }</div>
+<div class="l">    // 解析 token（可以复用你前面 JWT 章节的 JwtUtils）</div>
+<div class="l code">    <i class="k">try</i> {</div>
+<div class="l code">        Claims claims = jwtUtils.parseToken(token);</div>
+<div class="l">        client.set("uid", claims.get("uid"));   // 把用户信息存到连接上，后续事件里能取</div>
+<div class="l code">    } <i class="k">catch</i> (RuntimeException e) {</div>
+<div class="l">        client.disconnect();   // token 无效，踢掉</div>
+<div class="l code">    }</div>
+<div class="l code">});</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">const</i> socket = io(<i class="s">"http://localhost:9092"</i>, {</div>
+<div class="l code">    query: { token: <i class="s">"eyJhbGciOi..."</i> }</div>
+<div class="l code">})</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code">server.addEventListener(<i class="s">"chat"</i>, String.<i class="k">class</i>, (client, msg, ackSender) <i class="a">-&gt;</i> {</div>
+<div class="l">    System.out.println("收到: " + msg);</div>
+<div class="l code">  ​</div>
+<div class="l">    // <i class="n">1</i>. 只回复这个 client（私信）</div>
+<div class="l">    client.sendEvent("chat", "服务端已收到");</div>
+<div class="l code">  ​</div>
+<div class="l">    // <i class="n">2</i>. ack 回执：前端 emit 时传了回调，这里触发它</div>
+<div class="l code">    <i class="k">if</i> (ackSender != <i class="k">null</i>) {</div>
+<div class="l">        ackSender.sendAckData("服务端回执: " + msg);</div>
+<div class="l code">    }</div>
+<div class="l code">});</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 传自定义对象</div>
+<div class="l code">server.addEventListener(<i class="s">"order"</i>, OrderDTO.<i class="k">class</i>, (client, order, ackSender) <i class="a">-&gt;</i> {</div>
+<div class="l">    // order 已经是反序列化好的对象</div>
+<div class="l code">});</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 房间广播</div>
+<div class="l e">  </div>
+<div class="l">// 加入房间</div>
+<div class="l code">server.addEventListener(<i class="s">"join"</i>, String.<i class="k">class</i>, (client, roomId, ackSender) <i class="a">-&gt;</i> {</div>
+<div class="l">    client.joinRoom(roomId);   // 加入房间</div>
+<div class="l">    // 广播给房间里所有人（含自己）</div>
+<div class="l">    server.getRoomOperations(roomId).sendEvent("notice", "有新用户进入房间");</div>
+<div class="l code">});</div>
+<div class="l code">  ​</div>
+<div class="l">// 离开房间</div>
+<div class="l code">server.addEventListener(<i class="s">"leave"</i>, String.<i class="k">class</i>, (client, roomId, ackSender) <i class="a">-&gt;</i> {</div>
+<div class="l">    client.leaveRoom(roomId);  // 离开房间</div>
+<div class="l code">});</div>
+<div class="l code">  ​</div>
+<div class="l">// 群聊广播</div>
+<div class="l code">server.addEventListener(<i class="s">"chat"</i>, ChatMessage.<i class="k">class</i>, (client, msg, ackSender) <i class="a">-&gt;</i> {</div>
+<div class="l code">    String roomId = msg.getRoomId();</div>
+<div class="l">    // 广播给房间所有人（不含发送者自己，因为发送者已经通过 ack 收到回执了）</div>
+<div class="l code">    server.getRoomOperations(roomId).sendEvent(<i class="s">"chat"</i>, msg);</div>
+<div class="l code">    <i class="k">if</i> (ackSender != <i class="k">null</i>) {</div>
+<div class="l code">        ackSender.sendAckData(<i class="s">"ok"</i>);</div>
+<div class="l code">    }</div>
+<div class="l code">});</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 房间相关常用API</div>
+<div class="l">client.joinRoom("room-id");              // 加入房间</div>
+<div class="l">client.leaveRoom("room-id");             // 离开房间</div>
+<div class="l">client.getRooms();                       // 获取这个 client 加入的所有房间</div>
+<div class="l">server.getRoomOperations("room-id")      // 拿到房间操作句柄，用于广播</div>
+<div class="l">    .sendEvent("eventName", data);       // 给房间所有人广播</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 命名空间</div>
+<div class="l">// 创建命名空间，下面的监听都挂在 namespace 上，和默认 "/" 隔离</div>
+<div class="l code">SocketIONamespace chatNs = server.addNamespace(<i class="s">"/chat"</i>);</div>
+<div class="l code">chatNs.addConnectListener(client <i class="a">-&gt;</i> { ... });</div>
+<div class="l code">chatNs.addEventListener(<i class="s">"msg"</i>, String.<i class="k">class</i>, (client, data, ack) <i class="a">-&gt;</i> {</div>
+<div class="l">    // 只在 /chat 命名空间里生效</div>
+<div class="l code">});</div>
+<div class="l e"></div>
+<div class="l">// 前端连接指定命名空间</div>
+<div class="l">const chatSocket = io("http://localhost:9092/chat");     // 连 /chat</div>
+<div class="l">const noticeSocket = io("http://localhost:9092/notice"); // 连 /notice</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 注解式写法</div>
+<div class="l">// 必须注册注解扫描器</div>
+<div class="l code"><i class="k">import</i> com.corundumstudio.socketio.annotation.SpringAnnotationScanner;</div>
+<div class="l code">  ​</div>
+<div class="l code">@Bean</div>
+<div class="l code"><i class="k">public</i> SpringAnnotationScanner springAnnotationScanner(SocketIOServer server) {</div>
+<div class="l">    return new SpringAnnotationScanner(server);   // 扫描 @OnConnect / @OnEvent 等注解</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">import</i> com.corundumstudio.socketio.annotation.OnConnect;</div>
+<div class="l code"><i class="k">import</i> com.corundumstudio.socketio.annotation.OnDisconnect;</div>
+<div class="l code"><i class="k">import</i> com.corundumstudio.socketio.annotation.OnEvent;</div>
+<div class="l code"><i class="k">import</i> com.corundumstudio.socketio.SocketIOClient;</div>
+<div class="l code"><i class="k">import</i> org.springframework.stereotype.Component;</div>
+<div class="l code">  ​</div>
+<div class="l code">@Component</div>
+<div class="l code"><i class="k">public</i> <i class="k">class</i> ChatHandler {</div>
+<div class="l code">  ​</div>
+<div class="l code">    @OnConnect</div>
+<div class="l code">    <i class="k">public</i> <i class="k">void</i> onConnect(SocketIOClient client) {</div>
+<div class="l">        System.out.println("上线: " + client.getSessionId());</div>
+<div class="l code">    }</div>
+<div class="l code">  ​</div>
+<div class="l code">    @OnDisconnect</div>
+<div class="l code">    <i class="k">public</i> <i class="k">void</i> onDisconnect(SocketIOClient client) {</div>
+<div class="l">        System.out.println("下线: " + client.getSessionId());</div>
+<div class="l code">    }</div>
+<div class="l code">  ​</div>
+<div class="l">    @OnEvent("chat")   // 监听 chat 事件</div>
+<div class="l code">    <i class="k">public</i> <i class="k">void</i> onChat(SocketIOClient client, String msg) {</div>
+<div class="l">        System.out.println("收到: " + msg);</div>
+<div class="l code">    }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 房间是轻量的，只存在当前服务内存里，单机有效</div>
+<div class="l">// 分布式广播 - 某个实例要广播时，通过 Redis 的发布订阅把消息发给所有实例，每个实例再转发给自己本地连着的 client</div>
+<div class="l code"><i class="k">import</i> org.redisson.api.RedissonClient;</div>
+<div class="l code">  ​</div>
+<div class="l">// 用 Redisson 作为分布式广播的底座</div>
+<div class="l code">config.setStoreFactory(<i class="k">new</i> RedissonStoreFactory(redissonClient));</div>
+  </article>
+</main>
+<script>
+(function(){
+ var r=document.documentElement,b=document.querySelector('.tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.addEventListener('click',function(){
+   r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+   try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>

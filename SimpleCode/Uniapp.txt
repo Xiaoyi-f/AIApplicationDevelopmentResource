@@ -1,0 +1,202 @@
+语言: Frontend
+
+App.vue	        页面路由文件（应用的「根」，全局生命周期写这里）
+main.js	        项目入口文件
+manifest.json	应用配置文件（应用名称、图标、权限、AppID、各端配置）
+pages.json	    全局配置文件（页面注册、导航栏、tabBar、全局样式）
+{
+  "pages": [
+    {
+      "path": "pages/xxx/index",
+      "style": {
+        "navigationBarTextStyle": "black",      // 导航栏文字颜色 black/white
+        "navigationBarTitleText": "页面标题",
+        "navigationBarBackgroundColor": "#ddd", // 导航栏背景色
+        "navigationStyle": "default",           // default 默认导航栏 / custom 自定义
+        "disableScroll": false,                 // 是否禁止页面滚动
+        "backgroundColor": "#ddd",              // 页面背景色
+        "backgroundTextStyle": "dark",          // 下拉 loading 样式 dark/light
+        "enablePullDownRefresh": false,         // 是否开启下拉刷新
+        "onReachBottomDistance": 50,            // 触底距离（px），触发上拉加载
+        "pageOrientation": "auto",              // 屏幕方向 auto/portrait/landscape
+        "usingComponents": {                    // 手动注册组件
+          "component-name": "component-path"
+        }
+      }
+    }
+  ]
+}
+
+// 完整形式
+{
+  "pages": [
+    { "path": "pages/xxx/index", "style": {} }
+  ],
+  "tabBar": {
+    "backgroundColor": "#fafafa",              // tabBar 背景色
+    "list": [
+      {
+        "pagePath": "path",                    // 页面路径
+        "text": "首页",                        // 显示文字
+        "iconPath": "iconPath",                // 未选中图标
+        "selectedIconPath": "selectedIconPath" // 选中图标
+      }
+    ]
+  },
+  "globalStyle": {}                            // 全局样式（作用于所有页面）
+}
+
+
+// 小程序端专属特殊语法
+
+@tap 替代 @click
+
+<view hover-class="active">等价 div</view>
+
+<text selectable user-select="true">等价 span，可选中</text>
+
+<image src="path" mode="aspectFit"></image>
+
+<navigator url="path" open-type="navigate">等价 a</navigator>
+
+<picker :value="val" :range="options" @change="onChange"></picker>
+
+<radio-group @change="radioChange">
+  <label v-for="(item, index) in items" :key="item.name">
+    <radio :value="item.name" :checked="item.checked">{{ item.value }}</radio>
+  </label>
+</radio-group>
+
+// 单选数据
+const items = [
+  { name: "name", value: "value" },
+]
+
+function radioChange(e) {
+  console.log(e.detail.value)   // 选中的 name
+}
+
+
+// 引入外部样式
+<style>
+@import url("绝对路径");
+@import "相对路径";
+</style>
+
+
+.box {
+  width: 750rpx;   /* 永远等于屏幕宽度，自动适配所有机型 */
+}
+
+
+// 应用生命周期
+export default {
+  onLaunch() {
+    // 应用初始化，只跑一次
+  },
+  onShow() {
+    // 每次回到前台都触发
+  },
+  onHide() {
+    // 切到后台
+  },
+  onError(err) {
+    // 捕获全局报错
+  },
+}
+
+
+// 页面生命周期
+export default {
+  // options 是页面跳转时 URL 参数组装成的对象
+  onLoad(options) {
+    console.log(options.key);   // 接收 ?key=value
+  },
+
+  // 用户下拉时触发（需在 pages.json 开启 enablePullDownRefresh: true）
+  onPullDownRefresh() {
+    // 刷新数据...
+    setTimeout(() => {
+      uni.stopPullDownRefresh()   // 停止下拉刷新动画，必须调
+    }, 1000)
+  },
+}
+
+
+API	                                 说明	            能否跳 tabBar 能否带参
+uni.navigateTo({url})	新页面入栈，可返回（栈最多 10 层）	❌	       ✅
+uni.redirectTo({url})	替换当前页，旧页销毁，返回键回不去	❌	       ✅
+uni.reLaunch({url})	    重启，清空页面栈，返回键直接退出	    ✅	       ✅
+uni.switchTab({url})	只能跳 tabBar 页面	                ✅	       ❌
+uni.navigateBack({delta})  返回上 N 页，delta 是返回层数	
+
+
+// easycom 是 UniApp 内置的「组件自动扫描、自动引入、自动注册」机制——不用手动 import，直接用
+
+// pages.json 开启自动扫描
+{
+  "easycom": {
+    "autoscan": true
+  }
+}
+
+// 用正则匹配任意路径的组件，比如 uni-ui 组件库
+{
+  "easycom": {
+    "custom": {
+      "^uni-(.*)": "@/uni-ui/components/uni-$1/uni-$1.vue"
+    }
+  }
+}
+
+
+// 创建项目
+pnpm degit dcloudio/uni-preset-vue#vite my-app
+cd my-app
+pnpm install
+
+
+// 打包发布
+1.App（软件）
+登录 HBuilderX 账号
+manifest.json 里获取 AppID
+菜单「发行 → 云打包」（或其他方式）
+选「公共测试证书」快速出包
+2. 微信小程序
+HBuilderX 运行到小程序开发工具
+在微信开发者工具里「上传」，填版本号和项目备注
+到微信公众平台的小程序管理页「提交审核」
+审核通过后发布
+3. H5
+manifest.json 的 web 配置里，设置运行基础路径为 ./
+发行 H5，把生成的静态文件部署到服务器（Nginx）
+
+
+UniApp 要编译到小程序和 App，这两端没有浏览器 DOM，SVG / WebGL 也受限——所以 Web 端很多库（靠操作 DOM、画 SVG 的）在这里直接失效
+
+推荐Uniapp端组件库
+1.uni-ui
+2.uview-plus
+3.WotDesignUni
+4.VantWeapp
+
+CSS原子化 -- 平替TailwindCSS -- UnoCSS
+
+图表        ECharts        uCharts
+Markdown  md-editor-v3     mp-html
+Mermaid     Mermaid        mp-html
+图标    Iconfont/IconPark  Iconfont
+动画     Anime.js/Lottie   lottie-miniprogram
+3D          Three.js       
+打字        Typed.js       
+静态资源网站推荐 -- 爱给网 aigei.com
+
+// 条件编译
+
+#ifdef 平台
+#endif
+
+#ifndef 平台
+#endif
+
+平台 -> APP-PLUS H5 MP-WEIXIN MP-QQ MP-ALIPAY  

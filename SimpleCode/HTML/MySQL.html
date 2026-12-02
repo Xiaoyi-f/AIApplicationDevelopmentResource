@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="DataBase">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>MySQL</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --bg:#f7f8fa;--fg:#1b2330;--fg2:#4a5566;--dim:#8b96a8;--line:#e6e9f0;--card:#fff;--acc:#2563eb;
+ --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+html[data-lang=Java]{--acc:#E36B1B}
+html[data-lang=Python]{--acc:#2F6FBF}
+html[data-lang=Frontend]{--acc:#7C4DFF}
+html[data-lang=DataBase]{--acc:#0E9A6E}
+html[data-lang=Linux]{--acc:#5A6880}
+html[data-lang=CICD]{--acc:#D93B3B}
+html[data-theme=dark][data-lang=Java]{--acc:#F0913F}
+html[data-theme=dark][data-lang=Python]{--acc:#71A9EC}
+html[data-theme=dark][data-lang=Frontend]{--acc:#A98BFF}
+html[data-theme=dark][data-lang=DataBase]{--acc:#3FC79B}
+html[data-theme=dark][data-lang=Linux]{--acc:#93A3BB}
+html[data-theme=dark][data-lang=CICD]{--acc:#F07A7A}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+ font-size:16px;line-height:1.9;letter-spacing:.1px;overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;
+ background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.5);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bar a.back{display:grid;place-items:center;width:34px;height:34px;margin-left:-6px;border-radius:10px;
+ color:var(--fg2);font-size:18px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bar a.back:active{background:var(--line)}
+.bar .tt{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.bar .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tg{border:0;background:none;color:var(--fg2);font-size:17px;width:34px;height:34px;border-radius:10px;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg:active{background:var(--line)}
+.doc{max-width:820px;margin:0 auto;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:26px 26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 10px 30px rgba(16,24,40,.05)}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;
+ margin:0;color:var(--fg2);font-size:.98em}
+.l.e{height:.72em}
+.l.code{font-family:var(--mono);font-size:.92em;line-height:1.8;color:var(--fg);
+ letter-spacing:0;font-feature-settings:"liga" 0}
+.l.h1{margin:30px 0 10px;padding:2px 0 2px 13px;font-size:1.16em;font-weight:800;color:var(--fg);
+ line-height:1.5;position:relative;letter-spacing:-.1px}
+.l.h1::before{content:"";position:absolute;left:0;top:.28em;bottom:.28em;width:4px;
+ border-radius:3px;background:var(--acc)}
+.l.h1:first-child{margin-top:2px}
+.l.h2{margin:24px 0 8px;font-size:1.05em;font-weight:800;color:var(--fg);line-height:1.5}
+.l.h3{margin:20px 0 6px;font-weight:700;color:var(--fg)}
+.l.h1+.l,.l.h2+.l,.l.h3+.l{margin-top:0}
+i{font-style:normal}
+.k{color:#8B3FD9;font-weight:600}
+.s{color:#0B7F63}
+.n{color:#B4651B}
+.c{color:var(--dim);font-style:italic}
+.b{color:color-mix(in srgb,var(--dim) 88%,transparent)}
+.a{color:var(--acc);font-weight:700}
+html[data-theme=dark] .k{color:#C89BFF}
+html[data-theme=dark] .s{color:#6FD3B0}
+html[data-theme=dark] .n{color:#E0A45F}
+html[data-theme=dark] .c{color:#5C6A7C}
+@media (max-width:640px){
+ .doc{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 44px)}
+ .sheet{border-radius:14px;padding:18px 16px 22px;border-color:transparent;
+  box-shadow:0 1px 0 rgba(16,24,40,.04)}
+ .l{font-size:1em;line-height:1.95}
+ .l.code{font-size:.9em}
+ .l.h1{font-size:1.12em;margin:26px 0 8px}
+}
+@media (min-width:641px){.l.code{font-size:.94em}}
+@media print{
+ .bar{display:none}.doc{max-width:none;padding:0}
+ .sheet{border:0;box-shadow:none;padding:0}
+ body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="tt">MySQL</div>
+  <div class="dot" title="DataBase"></div>
+  <button class="tg" aria-label="切换日夜">☾</button>
+</div>
+<main class="doc">
+  <article class="sheet">
+<div class="l code">ALTER USER <i class="s">'root'</i>@<i class="s">'localhost'</i> IDENTIFIED BY <i class="s">'new_password'</i>; </div>
+<div class="l code">EXIT; </div>
+<div class="l e"></div>
+<div class="l code">mysql -uroot -p </div>
+<div class="l e"></div>
+<div class="l code">SET NAMES utf8mb4;</div>
+<div class="l code">USE <i class="s">`xxxdb`</i>;</div>
+<div class="l e"></div>
+<div class="l code">SOURCE xxx.sql; </div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code">CREATE DATABASE <i class="s">`xxxdb`</i>;</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code">CREATE TABLE <i class="s">`table_name`</i> (</div>
+<div class="l code">    <i class="s">`id`</i>         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,</div>
+<div class="l code">    <i class="s">`foreign_id`</i> BIGINT UNSIGNED NOT NULL,</div>
+<div class="l code">    <i class="s">`name`</i>       VARCHAR(<i class="n">50</i>) NULL,</div>
+<div class="l code">    <i class="s">`enable`</i>     TINYINT(<i class="n">1</i>) NOT NULL DEFAULT <i class="n">0</i>,</div>
+<div class="l code">    <i class="s">`city`</i>       VARCHAR(<i class="n">50</i>),</div>
+<div class="l code">    <i class="s">`age`</i>        INT,</div>
+<div class="l">    `salary`     DECIMAL(<i class="n">10</i>, <i class="n">2</i>), -- 最多10位 小数2位</div>
+<div class="l">    `descript`   TEXT NULL    COMMENT '描述',</div>
+<div class="l code">    <i class="s">`created_at`</i> DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,</div>
+<div class="l code">    <i class="s">`updated_at`</i> DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,</div>
+<div class="l e"></div>
+<div class="l">    -- KEY `idx_resume`  (`name`) UNIQUE KEY 和 普通 KEY 不可同时给同一个字段</div>
+<div class="l code">    PRIMARY KEY          (<i class="s">`id`</i>),</div>
+<div class="l code">    UNIQUE KEY <i class="s">`uk_name`</i> (<i class="s">`name`</i>),</div>
+<div class="l code">    CONSTRAINT <i class="s">`fk_table_other`</i> FOREIGN KEY (<i class="s">`foreign_id`</i>)</div>
+<div class="l code">        REFERENCES <i class="s">`other_table`</i>(<i class="s">`id`</i>)</div>
+<div class="l code">        ON DELETE CASCADE</div>
+<div class="l code">        ON UPDATE CASCADE</div>
+<div class="l">) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='表注释';</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">-- 分组 + 聚合 </div>
+<div class="l code"><i class="k">select</i> city, <i class="k">count</i>(*) <i class="k">as</i> <i class="k">count</i> <i class="k">from</i> table_name <i class="k">group</i> <i class="k">by</i> city;</div>
+<div class="l code"><i class="k">select</i> city, <i class="k">avg</i>(salary) <i class="k">as</i> avg_salary <i class="k">from</i> table_name <i class="k">group</i> <i class="k">by</i> city;</div>
+<div class="l code"><i class="c">-- min() max() sum()</i></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">select</i> city, <i class="k">count</i>(*) <i class="k">as</i> <i class="k">count</i></div>
+<div class="l code"><i class="k">from</i> table_name</div>
+<div class="l code"><i class="k">group</i> <i class="k">by</i> city</div>
+<div class="l code"><i class="k">having</i> <i class="k">count</i>(*) &gt; <i class="n">1</i>;</div>
+<div class="l">-- where 分组前筛选 / having 分组后筛选</div>
+<div class="l e"></div>
+<div class="l">-- 表连接 </div>
+<div class="l code"><i class="k">select</i> users.name, orders.amount</div>
+<div class="l code"><i class="k">from</i> orders</div>
+<div class="l code"><i class="k">inner</i> <i class="k">join</i> users <i class="k">on</i> orders.user_id = users.id;</div>
+<div class="l">-- inner join 内连接</div>
+<div class="l">-- left join 左连接</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">-- 备份与恢复</div>
+<div class="l code">mysqldump -h -uroot -p db_name [<i class="c">--database db_names] [--all-database] &gt; save.sql</i></div>
+<div class="l code">mysql -uroot -p db_name &lt; save.sql</div>
+<div class="l code">mysql -uroot -p &lt; save.sql</div>
+<div class="l e"></div>
+<div class="l">-- 定时备份</div>
+<div class="l">-- 创建 /data/mysql_backup.sh 脚本</div>
+<div class="l h1 code">#!/bin/bash</div>
+<div class="l code">CONTAINER_NAME=<i class="s">"mysql8"</i></div>
+<div class="l code">MYSQL_USER=<i class="s">"root"</i></div>
+<div class="l code">MYSQL_PASS=<i class="s">"password"</i></div>
+<div class="l code">BACKUP_DIR=<i class="s">"/data/mysql_backup"</i></div>
+<div class="l">RETENTION=<i class="n">7</i> # 保留7天备份</div>
+<div class="l e"></div>
+<div class="l code">DATE=$(date +%Y%m%d_%H%M%S)</div>
+<div class="l code">BACKUP_FILE=<i class="s">"${BACKUP_DIR}/db_backup_${DATE}.sql.gz"</i></div>
+<div class="l e"></div>
+<div class="l h1"># 创建目录</div>
+<div class="l code">mkdir -p ${BACKUP_DIR}</div>
+<div class="l e"></div>
+<div class="l h1"># 核心命令</div>
+<div class="l code">docker exec ${CONTAINER_NAME} mysqldump \</div>
+<div class="l code">    -u${MYSQL_USER} -p${MYSQL_PASS} \</div>
+<div class="l">    --single-transaction # 适配Innodb引擎</div>
+<div class="l h1"># --single-transaction 热备份</div>
+<div class="l"># - 备份期间，不能有 `ALTER TABLE` / `DROP` / `RENAME` 这类 DDL，会破坏快照，导致备份失败</div>
+<div class="l h1"># - 不适合超大表、长时间 dump 快照会持续占用事务</div>
+<div class="l code">| gzip &gt; ${BACKUP_FILE}</div>
+<div class="l e"></div>
+<div class="l h1"># 删除七天前旧备份</div>
+<div class="l code">find ${BACKUP_DIR} -name <i class="s">"db_backup_*.sql.gz"</i> -mtime +${RETENTION} -<i class="k">delete</i></div>
+<div class="l">echo "[$(date '+%Y-%m-%d %H:%M:%S')] 备份完成: ${BACKUP_FILE}"</div>
+<div class="l e"></div>
+<div class="l code"><i class="c">-- chmod +x /data/mysql_backup.sh</i></div>
+<div class="l">-- /data/mysql_backup.sh 执行</div>
+<div class="l code">crontab -e</div>
+<div class="l code"><i class="n">0</i> <i class="n">2</i> * * * /data/mysql_backup.sh &gt;&gt; /data/mysql_backup/backup.log <i class="n">2</i>&gt;&amp;<i class="n">1</i></div>
+<div class="l e"></div>
+<div class="l code">crontab -l</div>
+<div class="l e"></div>
+<div class="l">-- 解压执行恢复</div>
+<div class="l code">mysql gunzip -c /data/mysql_backup/db_backup_xxx.sql.gz | docker exec -i mysql8 mysql -uroot -ppassword</div>
+  </article>
+</main>
+<script>
+(function(){
+ var r=document.documentElement,b=document.querySelector('.tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.addEventListener('click',function(){
+   r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+   try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>

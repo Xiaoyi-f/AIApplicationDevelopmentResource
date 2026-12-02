@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="DataBase">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>Neo4j</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --bg:#f7f8fa;--fg:#1b2330;--fg2:#4a5566;--dim:#8b96a8;--line:#e6e9f0;--card:#fff;--acc:#2563eb;
+ --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+html[data-lang=Java]{--acc:#E36B1B}
+html[data-lang=Python]{--acc:#2F6FBF}
+html[data-lang=Frontend]{--acc:#7C4DFF}
+html[data-lang=DataBase]{--acc:#0E9A6E}
+html[data-lang=Linux]{--acc:#5A6880}
+html[data-lang=CICD]{--acc:#D93B3B}
+html[data-theme=dark][data-lang=Java]{--acc:#F0913F}
+html[data-theme=dark][data-lang=Python]{--acc:#71A9EC}
+html[data-theme=dark][data-lang=Frontend]{--acc:#A98BFF}
+html[data-theme=dark][data-lang=DataBase]{--acc:#3FC79B}
+html[data-theme=dark][data-lang=Linux]{--acc:#93A3BB}
+html[data-theme=dark][data-lang=CICD]{--acc:#F07A7A}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+ font-size:16px;line-height:1.9;letter-spacing:.1px;overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;
+ background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.5);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bar a.back{display:grid;place-items:center;width:34px;height:34px;margin-left:-6px;border-radius:10px;
+ color:var(--fg2);font-size:18px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bar a.back:active{background:var(--line)}
+.bar .tt{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.bar .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tg{border:0;background:none;color:var(--fg2);font-size:17px;width:34px;height:34px;border-radius:10px;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg:active{background:var(--line)}
+.doc{max-width:820px;margin:0 auto;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:26px 26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 10px 30px rgba(16,24,40,.05)}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;
+ margin:0;color:var(--fg2);font-size:.98em}
+.l.e{height:.72em}
+.l.code{font-family:var(--mono);font-size:.92em;line-height:1.8;color:var(--fg);
+ letter-spacing:0;font-feature-settings:"liga" 0}
+.l.h1{margin:30px 0 10px;padding:2px 0 2px 13px;font-size:1.16em;font-weight:800;color:var(--fg);
+ line-height:1.5;position:relative;letter-spacing:-.1px}
+.l.h1::before{content:"";position:absolute;left:0;top:.28em;bottom:.28em;width:4px;
+ border-radius:3px;background:var(--acc)}
+.l.h1:first-child{margin-top:2px}
+.l.h2{margin:24px 0 8px;font-size:1.05em;font-weight:800;color:var(--fg);line-height:1.5}
+.l.h3{margin:20px 0 6px;font-weight:700;color:var(--fg)}
+.l.h1+.l,.l.h2+.l,.l.h3+.l{margin-top:0}
+i{font-style:normal}
+.k{color:#8B3FD9;font-weight:600}
+.s{color:#0B7F63}
+.n{color:#B4651B}
+.c{color:var(--dim);font-style:italic}
+.b{color:color-mix(in srgb,var(--dim) 88%,transparent)}
+.a{color:var(--acc);font-weight:700}
+html[data-theme=dark] .k{color:#C89BFF}
+html[data-theme=dark] .s{color:#6FD3B0}
+html[data-theme=dark] .n{color:#E0A45F}
+html[data-theme=dark] .c{color:#5C6A7C}
+@media (max-width:640px){
+ .doc{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 44px)}
+ .sheet{border-radius:14px;padding:18px 16px 22px;border-color:transparent;
+  box-shadow:0 1px 0 rgba(16,24,40,.04)}
+ .l{font-size:1em;line-height:1.95}
+ .l.code{font-size:.9em}
+ .l.h1{font-size:1.12em;margin:26px 0 8px}
+}
+@media (min-width:641px){.l.code{font-size:.94em}}
+@media print{
+ .bar{display:none}.doc{max-width:none;padding:0}
+ .sheet{border:0;box-shadow:none;padding:0}
+ body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="tt">Neo4j</div>
+  <div class="dot" title="DataBase"></div>
+  <button class="tg" aria-label="切换日夜">☾</button>
+</div>
+<main class="doc">
+  <article class="sheet">
+<div class="l code">// cypher-shell -u neo4j -p password -d db_name -f xxx.cypher</div>
+<div class="l">// (变量:标签 {属性键: 属性值})-[变量:关系类型]<i class="a">-&gt;</i>(变量:标签 {属性键: 属性值})</div>
+<div class="l e"></div>
+<div class="l">// 查一个具体人</div>
+<div class="l">MATCH (node:Person {name: "小明"}) RETURN node</div>
+<div class="l e"></div>
+<div class="l">// 查所有人</div>
+<div class="l code">MATCH (n) OPTIONAL MATCH (n)-[r]<i class="a">-&gt;</i>(m) RETURN n, r, m</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 年龄大于 <i class="n">18</i> 且 名字包含 聂</div>
+<div class="l">MATCH (n) WHERE n.age &gt; <i class="n">18</i> AND n.name CONTAINS "聂" RETURN n</div>
+<div class="l e"></div>
+<div class="l">// 正则</div>
+<div class="l">MATCH (n) WHERE n.name =~ "^聂.*" RETURN n</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 创建一个结点</div>
+<div class="l">CREATE (n:Person {name: "聂宝"})</div>
+<div class="l e"></div>
+<div class="l">// MERGE 存在就匹配 不存在就创建</div>
+<div class="l">MERGE (n:Person {name: "聂宝"}) RETURN n</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 赋值 / 追加属性</div>
+<div class="l code">MATCH (n) SET n.age = <i class="n">20</i></div>
+<div class="l e"></div>
+<div class="l">// MERGE + 条件设置: 新建时设一套, 已存在时设另一套</div>
+<div class="l code">MERGE (n:Person)</div>
+<div class="l">ON CREATE SET n += {from: "文档"} // 新建时执行</div>
+<div class="l">ON MATCH SET n += {update_time: date()} // 已存在时执行</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 删节点 + 它的所有关系 (DETACH 必须先切断关系才能删除节点 而 DETACH DELETE 可直接删)</div>
+<div class="l code">MATCH (n) DETACH DELETE n</div>
+<div class="l e"></div>
+<div class="l">// 只删标签 / 只删属性</div>
+<div class="l">MATCH (n) REMOVE n:Tag // 删除标签</div>
+<div class="l">MATCH (n) REMOVE n.attr // 删除属性</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code">CREATE CONSTRAINT person_name_unique IF NOT EXISTS</div>
+<div class="l code">FOR (n:Person)</div>
+<div class="l code">REQUIRE n.name IS UNIQUE;</div>
+<div class="l e"></div>
+<div class="l code">DROP CONSTRAINT person_name_unique IF EXISTS;</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code">CREATE INDEX person_name_index IF NOT EXISTS</div>
+<div class="l code">FOR (n:Person)</div>
+<div class="l code">ON (n.name);</div>
+<div class="l e"></div>
+<div class="l">SHOW INDEXES; -- 查看所有索引</div>
+<div class="l e"></div>
+<div class="l code">DROP INDEX person_name_index IF EXISTS;</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code">CREATE DATABASE db_name;</div>
+<div class="l code">:USE db_name;</div>
+<div class="l code">DROP DATABASE db_name;</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code">:BEGIN</div>
+<div class="l">// 这里写若干条 CQL 语句</div>
+<div class="l code">:ROLLBACK</div>
+<div class="l code">:COMMIT</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// CSV 必须是 UTF-<i class="n">8</i> 无 BOM 头 读出来数据默认为字符串类型</div>
+<div class="l code">LOAD CSV WITH HEADERS FROM <i class="s">"file://data.csv"</i> AS row</div>
+<div class="l code">MERGE (n:Person {name: row.name})</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l h3 code">neo4j:</div>
+<div class="l code">  image: neo4j:<i class="n">5</i></div>
+<div class="l h3 code">  environment:</div>
+<div class="l code">    NEO4J_AUTH: neo4j/neo4j</div>
+<div class="l code">    NEO4J_dbms_security_procedures_allowlist: gds.*</div>
+<div class="l code">    NEO4J_dbms_security_procedures_unrestricted: gds.*</div>
+<div class="l h3 code">  ports:</div>
+<div class="l">    - "7474:7474" # 浏览器</div>
+<div class="l">    - "7687:7687" # Bolt 协议 (程序)</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l h1 code"># uv pip install graphdatascience</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">from</i> graphdatascience import GraphDataScience</div>
+<div class="l e"></div>
+<div class="l code">gds = GraphDataScience(<i class="s">"bolt://localhost:7687"</i>, auth=(<i class="s">"neo4j"</i>, <i class="s">"password"</i>))</div>
+<div class="l e"></div>
+<div class="l code">G, res = gds.graph.project(<i class="s">"graph_name"</i>, <i class="s">"*"</i>, <i class="s">"*"</i>, {<i class="s">"orientation"</i>: <i class="s">"UNDIRECTED"</i>})</div>
+<div class="l code"># res <i class="a">-&gt;</i> res.nodeCount res.relationshipCount</div>
+<div class="l e"></div>
+<div class="l code">ret = gds.louvain.write(G, writeProperty=<i class="s">"community_id"</i>)</div>
+<div class="l"># ret["communityCount"] 社区数量 / ret["modularity"] 模块度, 越接近 <i class="n">1</i> 聚类效果越好</div>
+<div class="l e"></div>
+<div class="l">G.drop() # 释放内存投影图</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">from</i> neo4j import GraphDatabase</div>
+<div class="l e"></div>
+<div class="l code">URI = <i class="s">"neo4j://localhost:7687"</i></div>
+<div class="l code">AUTH = (<i class="s">"neo4j"</i>, <i class="s">"password"</i>)</div>
+<div class="l code">DB_NAME = <i class="s">"neo4j"</i></div>
+<div class="l e"></div>
+<div class="l code">def operate():</div>
+<div class="l">    # records 查询结果列表 / summary.query 执行的语句/summary.database 数据库名 / keys 字段</div>
+<div class="l code">    with GraphDatabase.driver(URI, auth=AUTH) <i class="k">as</i> driver:</div>
+<div class="l code">        records, summary, keys = driver.executor_query(</div>
+<div class="l code">            <i class="s">""</i>"</div>
+<div class="l code">            MATCH (n:Person {name: $name}) RETURN n.name AS name</div>
+<div class="l code">            <i class="s">""</i>"</div>
+<div class="l code">            name=<i class="s">"XiaoYi"</i>,</div>
+<div class="l code">            database=DB_NAME</div>
+<div class="l code">        )</div>
+<div class="l e"></div>
+<div class="l code">        def read_tx(tx):</div>
+<div class="l code">            return tx.run(<i class="s">"MATCH (n) RETURN n LIMIT 5"</i>).data()</div>
+<div class="l e"></div>
+<div class="l code">        def write_tx(tx):</div>
+<div class="l">            return tx.run("MERGE (n:Person {name: $name})", name="测试").data()</div>
+<div class="l e"></div>
+<div class="l code">        with driver.session(database=DB_NAME) <i class="k">as</i> session:</div>
+<div class="l code">            read_data = session.execute_read(read_tx)</div>
+<div class="l code">            write_data = session.execute_write(write_tx)</div>
+  </article>
+</main>
+<script>
+(function(){
+ var r=document.documentElement,b=document.querySelector('.tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.addEventListener('click',function(){
+   r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+   try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>

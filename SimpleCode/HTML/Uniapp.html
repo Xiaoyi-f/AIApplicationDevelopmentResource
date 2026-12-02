@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="Frontend">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>Uniapp</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --bg:#f7f8fa;--fg:#1b2330;--fg2:#4a5566;--dim:#8b96a8;--line:#e6e9f0;--card:#fff;--acc:#2563eb;
+ --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+html[data-lang=Java]{--acc:#E36B1B}
+html[data-lang=Python]{--acc:#2F6FBF}
+html[data-lang=Frontend]{--acc:#7C4DFF}
+html[data-lang=DataBase]{--acc:#0E9A6E}
+html[data-lang=Linux]{--acc:#5A6880}
+html[data-lang=CICD]{--acc:#D93B3B}
+html[data-theme=dark][data-lang=Java]{--acc:#F0913F}
+html[data-theme=dark][data-lang=Python]{--acc:#71A9EC}
+html[data-theme=dark][data-lang=Frontend]{--acc:#A98BFF}
+html[data-theme=dark][data-lang=DataBase]{--acc:#3FC79B}
+html[data-theme=dark][data-lang=Linux]{--acc:#93A3BB}
+html[data-theme=dark][data-lang=CICD]{--acc:#F07A7A}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+ font-size:16px;line-height:1.9;letter-spacing:.1px;overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;
+ background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.5);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bar a.back{display:grid;place-items:center;width:34px;height:34px;margin-left:-6px;border-radius:10px;
+ color:var(--fg2);font-size:18px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bar a.back:active{background:var(--line)}
+.bar .tt{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.bar .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tg{border:0;background:none;color:var(--fg2);font-size:17px;width:34px;height:34px;border-radius:10px;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg:active{background:var(--line)}
+.doc{max-width:820px;margin:0 auto;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:26px 26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 10px 30px rgba(16,24,40,.05)}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;
+ margin:0;color:var(--fg2);font-size:.98em}
+.l.e{height:.72em}
+.l.code{font-family:var(--mono);font-size:.92em;line-height:1.8;color:var(--fg);
+ letter-spacing:0;font-feature-settings:"liga" 0}
+.l.h1{margin:30px 0 10px;padding:2px 0 2px 13px;font-size:1.16em;font-weight:800;color:var(--fg);
+ line-height:1.5;position:relative;letter-spacing:-.1px}
+.l.h1::before{content:"";position:absolute;left:0;top:.28em;bottom:.28em;width:4px;
+ border-radius:3px;background:var(--acc)}
+.l.h1:first-child{margin-top:2px}
+.l.h2{margin:24px 0 8px;font-size:1.05em;font-weight:800;color:var(--fg);line-height:1.5}
+.l.h3{margin:20px 0 6px;font-weight:700;color:var(--fg)}
+.l.h1+.l,.l.h2+.l,.l.h3+.l{margin-top:0}
+i{font-style:normal}
+.k{color:#8B3FD9;font-weight:600}
+.s{color:#0B7F63}
+.n{color:#B4651B}
+.c{color:var(--dim);font-style:italic}
+.b{color:color-mix(in srgb,var(--dim) 88%,transparent)}
+.a{color:var(--acc);font-weight:700}
+html[data-theme=dark] .k{color:#C89BFF}
+html[data-theme=dark] .s{color:#6FD3B0}
+html[data-theme=dark] .n{color:#E0A45F}
+html[data-theme=dark] .c{color:#5C6A7C}
+@media (max-width:640px){
+ .doc{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 44px)}
+ .sheet{border-radius:14px;padding:18px 16px 22px;border-color:transparent;
+  box-shadow:0 1px 0 rgba(16,24,40,.04)}
+ .l{font-size:1em;line-height:1.95}
+ .l.code{font-size:.9em}
+ .l.h1{font-size:1.12em;margin:26px 0 8px}
+}
+@media (min-width:641px){.l.code{font-size:.94em}}
+@media print{
+ .bar{display:none}.doc{max-width:none;padding:0}
+ .sheet{border:0;box-shadow:none;padding:0}
+ body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="tt">Uniapp</div>
+  <div class="dot" title="Frontend"></div>
+  <button class="tg" aria-label="切换日夜">☾</button>
+</div>
+<main class="doc">
+  <article class="sheet">
+<div class="l">App.vue	        页面路由文件（应用的「根」，全局生命周期写这里）</div>
+<div class="l">main.js	        项目入口文件</div>
+<div class="l">manifest.json	应用配置文件（应用名称、图标、权限、AppID、各端配置）</div>
+<div class="l">pages.json	    全局配置文件（页面注册、导航栏、tabBar、全局样式）</div>
+<div class="l code">{</div>
+<div class="l code">  <i class="s">"pages"</i>: [</div>
+<div class="l code">    {</div>
+<div class="l code">      <i class="s">"path"</i>: <i class="s">"pages/xxx/index"</i>,</div>
+<div class="l code">      <i class="s">"style"</i>: {</div>
+<div class="l">        "navigationBarTextStyle": "black",      // 导航栏文字颜色 black/white</div>
+<div class="l">        "navigationBarTitleText": "页面标题",</div>
+<div class="l">        "navigationBarBackgroundColor": "#ddd", // 导航栏背景色</div>
+<div class="l">        "navigationStyle": "default",           // default 默认导航栏 / custom 自定义</div>
+<div class="l">        "disableScroll": false,                 // 是否禁止页面滚动</div>
+<div class="l">        "backgroundColor": "#ddd",              // 页面背景色</div>
+<div class="l">        "backgroundTextStyle": "dark",          // 下拉 loading 样式 dark/light</div>
+<div class="l">        "enablePullDownRefresh": false,         // 是否开启下拉刷新</div>
+<div class="l">        "onReachBottomDistance": <i class="n">50</i>,            // 触底距离（px），触发上拉加载</div>
+<div class="l">        "pageOrientation": "auto",              // 屏幕方向 auto/portrait/landscape</div>
+<div class="l">        "usingComponents": {                    // 手动注册组件</div>
+<div class="l code">          <i class="s">"component-name"</i>: <i class="s">"component-path"</i></div>
+<div class="l code">        }</div>
+<div class="l code">      }</div>
+<div class="l code">    }</div>
+<div class="l code">  ]</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l">// 完整形式</div>
+<div class="l code">{</div>
+<div class="l code">  <i class="s">"pages"</i>: [</div>
+<div class="l code">    { <i class="s">"path"</i>: <i class="s">"pages/xxx/index"</i>, <i class="s">"style"</i>: {} }</div>
+<div class="l code">  ],</div>
+<div class="l code">  <i class="s">"tabBar"</i>: {</div>
+<div class="l">    "backgroundColor": "#fafafa",              // tabBar 背景色</div>
+<div class="l code">    <i class="s">"list"</i>: [</div>
+<div class="l code">      {</div>
+<div class="l">        "pagePath": "path",                    // 页面路径</div>
+<div class="l">        "text": "首页",                        // 显示文字</div>
+<div class="l">        "iconPath": "iconPath",                // 未选中图标</div>
+<div class="l">        "selectedIconPath": "selectedIconPath" // 选中图标</div>
+<div class="l code">      }</div>
+<div class="l code">    ]</div>
+<div class="l code">  },</div>
+<div class="l">  "globalStyle": {}                            // 全局样式（作用于所有页面）</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 小程序端专属特殊语法</div>
+<div class="l e"></div>
+<div class="l">@tap 替代 @click</div>
+<div class="l e"></div>
+<div class="l">&lt;view hover-class="active"&gt;等价 div&lt;/view&gt;</div>
+<div class="l e"></div>
+<div class="l">&lt;text selectable user-select="true"&gt;等价 span，可选中&lt;/text&gt;</div>
+<div class="l e"></div>
+<div class="l code">&lt;image src=<i class="s">"path"</i> mode=<i class="s">"aspectFit"</i>&gt;&lt;/image&gt;</div>
+<div class="l e"></div>
+<div class="l">&lt;navigator url="path" open-type="navigate"&gt;等价 a&lt;/navigator&gt;</div>
+<div class="l e"></div>
+<div class="l code">&lt;picker :value=<i class="s">"val"</i> :range=<i class="s">"options"</i> @change=<i class="s">"onChange"</i>&gt;&lt;/picker&gt;</div>
+<div class="l e"></div>
+<div class="l code">&lt;radio-group @change=<i class="s">"radioChange"</i>&gt;</div>
+<div class="l code">  &lt;label v-<i class="k">for</i>=<i class="s">"(item, index) in items"</i> :key=<i class="s">"item.name"</i>&gt;</div>
+<div class="l code">    &lt;radio :value=<i class="s">"item.name"</i> :checked=<i class="s">"item.checked"</i>&gt;{{ item.value }}&lt;/radio&gt;</div>
+<div class="l code">  &lt;/label&gt;</div>
+<div class="l code">&lt;/radio-group&gt;</div>
+<div class="l e"></div>
+<div class="l">// 单选数据</div>
+<div class="l code"><i class="k">const</i> items = [</div>
+<div class="l code">  { name: <i class="s">"name"</i>, value: <i class="s">"value"</i> },</div>
+<div class="l code">]</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">function</i> radioChange(e) {</div>
+<div class="l">  console.log(e.detail.value)   // 选中的 name</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 引入外部样式</div>
+<div class="l code">&lt;style&gt;</div>
+<div class="l">@import url("绝对路径");</div>
+<div class="l">@import "相对路径";</div>
+<div class="l code">&lt;/style&gt;</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code">.box {</div>
+<div class="l">  width: 750rpx;   /* 永远等于屏幕宽度，自动适配所有机型 */</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 应用生命周期</div>
+<div class="l code"><i class="k">export</i> <i class="k">default</i> {</div>
+<div class="l code">  onLaunch() {</div>
+<div class="l">    // 应用初始化，只跑一次</div>
+<div class="l code">  },</div>
+<div class="l code">  onShow() {</div>
+<div class="l">    // 每次回到前台都触发</div>
+<div class="l code">  },</div>
+<div class="l code">  onHide() {</div>
+<div class="l">    // 切到后台</div>
+<div class="l code">  },</div>
+<div class="l code">  onError(err) {</div>
+<div class="l">    // 捕获全局报错</div>
+<div class="l code">  },</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 页面生命周期</div>
+<div class="l code"><i class="k">export</i> <i class="k">default</i> {</div>
+<div class="l">  // options 是页面跳转时 URL 参数组装成的对象</div>
+<div class="l code">  onLoad(options) {</div>
+<div class="l">    console.log(options.key);   // 接收 ?key=value</div>
+<div class="l code">  },</div>
+<div class="l e"></div>
+<div class="l">  // 用户下拉时触发（需在 pages.json 开启 enablePullDownRefresh: true）</div>
+<div class="l code">  onPullDownRefresh() {</div>
+<div class="l">    // 刷新数据...</div>
+<div class="l code">    setTimeout(() <i class="a">=&gt;</i> {</div>
+<div class="l">      uni.stopPullDownRefresh()   // 停止下拉刷新动画，必须调</div>
+<div class="l code">    }, <i class="n">1000</i>)</div>
+<div class="l code">  },</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">API	                                 说明	            能否跳 tabBar 能否带参</div>
+<div class="l">uni.navigateTo({url})	新页面入栈，可返回（栈最多 <i class="n">10</i> 层）	❌	       ✅</div>
+<div class="l">uni.redirectTo({url})	替换当前页，旧页销毁，返回键回不去	❌	       ✅</div>
+<div class="l">uni.reLaunch({url})	    重启，清空页面栈，返回键直接退出	    ✅	       ✅</div>
+<div class="l">uni.switchTab({url})	只能跳 tabBar 页面	                ✅	       ❌</div>
+<div class="l">uni.navigateBack({delta})  返回上 N 页，delta 是返回层数	</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// easycom 是 UniApp 内置的「组件自动扫描、自动引入、自动注册」机制——不用手动 import，直接用</div>
+<div class="l e"></div>
+<div class="l">// pages.json 开启自动扫描</div>
+<div class="l code">{</div>
+<div class="l code">  <i class="s">"easycom"</i>: {</div>
+<div class="l code">    <i class="s">"autoscan"</i>: <i class="k">true</i></div>
+<div class="l code">  }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l">// 用正则匹配任意路径的组件，比如 uni-ui 组件库</div>
+<div class="l code">{</div>
+<div class="l code">  <i class="s">"easycom"</i>: {</div>
+<div class="l code">    <i class="s">"custom"</i>: {</div>
+<div class="l code">      <i class="s">"^uni-(.*)"</i>: <i class="s">"@/uni-ui/components/uni-$1/uni-$1.vue"</i></div>
+<div class="l code">    }</div>
+<div class="l code">  }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 创建项目</div>
+<div class="l code">pnpm degit dcloudio/uni-preset-vue#vite my-app</div>
+<div class="l code">cd my-app</div>
+<div class="l code">pnpm install</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 打包发布</div>
+<div class="l"><i class="n">1</i>.App（软件）</div>
+<div class="l">登录 HBuilderX 账号</div>
+<div class="l">manifest.json 里获取 AppID</div>
+<div class="l">菜单「发行 <i class="a">→</i> 云打包」（或其他方式）</div>
+<div class="l">选「公共测试证书」快速出包</div>
+<div class="l"><i class="n">2</i>. 微信小程序</div>
+<div class="l">HBuilderX 运行到小程序开发工具</div>
+<div class="l">在微信开发者工具里「上传」，填版本号和项目备注</div>
+<div class="l">到微信公众平台的小程序管理页「提交审核」</div>
+<div class="l">审核通过后发布</div>
+<div class="l code"><i class="n">3</i>. H5</div>
+<div class="l">manifest.json 的 web 配置里，设置运行基础路径为 ./</div>
+<div class="l">发行 H5，把生成的静态文件部署到服务器（Nginx）</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">UniApp 要编译到小程序和 App，这两端没有浏览器 DOM，SVG / WebGL 也受限——所以 Web 端很多库（靠操作 DOM、画 SVG 的）在这里直接失效</div>
+<div class="l e"></div>
+<div class="l">推荐Uniapp端组件库</div>
+<div class="l code"><i class="n">1</i>.uni-ui</div>
+<div class="l code"><i class="n">2</i>.uview-plus</div>
+<div class="l code"><i class="n">3</i>.WotDesignUni</div>
+<div class="l code"><i class="n">4</i>.VantWeapp</div>
+<div class="l e"></div>
+<div class="l">CSS原子化 -- 平替TailwindCSS -- UnoCSS</div>
+<div class="l e"></div>
+<div class="l">图表        ECharts        uCharts</div>
+<div class="l code">Markdown  md-editor-v3     mp-html</div>
+<div class="l code">Mermaid     Mermaid        mp-html</div>
+<div class="l">图标    Iconfont/IconPark  Iconfont</div>
+<div class="l">动画     Anime.js/Lottie   lottie-miniprogram</div>
+<div class="l code">3D          Three.js       </div>
+<div class="l">打字        Typed.js       </div>
+<div class="l">静态资源网站推荐 -- 爱给网 aigei.com</div>
+<div class="l e"></div>
+<div class="l">// 条件编译</div>
+<div class="l e"></div>
+<div class="l h1">#ifdef 平台</div>
+<div class="l h1 code">#endif</div>
+<div class="l e"></div>
+<div class="l h1">#ifndef 平台</div>
+<div class="l h1 code">#endif</div>
+<div class="l e"></div>
+<div class="l">平台 <i class="a">-&gt;</i> APP-PLUS H5 MP-WEIXIN MP-QQ MP-ALIPAY  </div>
+<div class="l e"></div>
+  </article>
+</main>
+<script>
+(function(){
+ var r=document.documentElement,b=document.querySelector('.tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.addEventListener('click',function(){
+   r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+   try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+语言: Java
+
+// 三种线程开启方式 
+class MyThread extends Thread {
+    @Override
+    public void run() {
+        for (int i = 0; i < 100; i++) {
+            System.out.println("线程任务执行" + i);
+        }
+    }
+}
+// 启动
+MyThread mt = new MyThread();
+mt.start();
+
+
+class MyRunnable implements Runnable {
+    @Override
+    public void run() {
+        for (int i = 0; i < 100; i++) {
+            System.out.println("自己的线程任务" + i);
+        }
+    }
+}
+// 启动（共用同一个 Runnable 实例，容易发生线程安全竞争）
+MyRunnable mr = new MyRunnable();
+new Thread(mr, "threadName").start();
+
+
+class MyCallable implements Callable<Integer> {
+    @Override
+    public Integer call() throws Exception {
+        int sum = 0;
+        for (int i = 0; i <= 99; i++) sum += i;
+        return sum;
+    }
+}
+// 启动
+FutureTask<Integer> task = new FutureTask<>(new MyCallable());
+new Thread(task, "threadName").start();
+Integer result = task.get();   // 阻塞方法，拿到返回值前会卡住
+
+
+// 线程常用API
+thread.getName();                 // 获取线程名
+thread.setName("threadName");     // 设置线程名
+Thread.currentThread();           // 获取当前线程（静态方法）
+Thread.sleep(1000);               // 休眠 1000ms（静态方法）
+thread.setPriority(10);           // 设置优先级 1~10（默认 5，越大抢到 CPU 概率越大）
+thread.setDaemon(true);           // 设为守护线程
+
+
+// 中断机制
+thread.interrupt();                        // 打中断标记（协作式，不是强杀）
+boolean wasInterrupted = Thread.interrupted(); // 静态：返回并清除当前线程的中断标记
+Thread.currentThread().isInterrupted();    // 实例：查询当前线程是否被中断
+thread.isInterrupted();                    // 查询指定线程的中断标记
+
+
+// ThreadLocal: 线程局部变量，每个线程一份，互不干扰
+ThreadLocal<String> threadLocal = new ThreadLocal<>();
+threadLocal.set("value");
+String value = threadLocal.get();
+threadLocal.remove();                      // 用完记得 remove，防内存泄漏
+
+
+// 同步代码块
+class TicketTask1 implements Runnable {
+    int tickets = 100;
+
+    @Override
+    public void run() {
+        while (true) {
+            synchronized (TicketTask1.class) {   // 同步代码块，锁 = 类字节码对象
+                if (tickets == 0) break;
+                System.out.println(Thread.currentThread().getName() + "卖出第" + tickets + "张票");
+                tickets--;
+            }
+        }
+    }
+}
+// 同步方法：static 锁类对象，非 static 锁 this
+// static synchronized void method() {}
+// private synchronized void method() {}
+
+
+// ReentrantLock 可重入锁
+class TicketTask2 implements Runnable {
+    int tickets = 100;
+    ReentrantLock lock = new ReentrantLock();
+
+    @Override
+    public void run() {
+        while (true) {
+            try {
+                lock.lock();                 // 上锁
+                if (tickets == 0) break;
+                System.out.println(Thread.currentThread().getName() + "卖出第" + tickets + "张票");
+                tickets--;
+            } finally {
+                lock.unlock();               // 必须在 finally 里解锁
+            }
+        }
+    }
+}
+
+
+// 线程池 
+ThreadPoolExecutor pool = new ThreadPoolExecutor(
+        2,                                    // 核心线程数（正式员工）
+        5,                                    // 最大线程数（正式 + 临时工）
+        60, TimeUnit.SECONDS,                 // 空闲时间 + 单位
+        new ArrayBlockingQueue<>(10),         // 任务队列（有界，指定排队人数）
+        Executors.defaultThreadFactory(),     // 线程工厂
+        new ThreadPoolExecutor.CallerRunsPolicy() // 拒绝策略
+);
+
+for (int i = 1; i <= 16; i++) {
+    pool.submit(() -> System.out.println(Thread.currentThread().getName() + " 提交了任务"));
+}
+
+// 拒绝策略
+策略	            行为
+AbortPolicy（默认）	丢弃任务并抛 RejectedExecutionException
+DiscardPolicy	    丢弃任务，不抛异常（不推荐）
+DiscardOldestPolicy	抛弃队列里等最久的任务，再收当前任务
+CallerRunsPolicy	由调用线程自己执行，绕过线程池，到主线程里面执行
+
+// 自定义拒绝策略示例
+new ThreadPoolExecutor.AbortPolicy() {
+    @Override
+    public void rejectedExecution(Runnable r, ThreadPoolExecutor e) {
+        log.error("线程池饱和, 任务被拒绝");
+        super.rejectedExecution(r, e);
+    }
+}
+
+
+// volatile 保证全局可见性
+static volatile boolean running = true;

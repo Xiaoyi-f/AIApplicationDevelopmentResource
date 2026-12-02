@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="Frontend">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>HTML+Sass+TailwindCSS</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --bg:#f7f8fa;--fg:#1b2330;--fg2:#4a5566;--dim:#8b96a8;--line:#e6e9f0;--card:#fff;--acc:#2563eb;
+ --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+html[data-lang=Java]{--acc:#E36B1B}
+html[data-lang=Python]{--acc:#2F6FBF}
+html[data-lang=Frontend]{--acc:#7C4DFF}
+html[data-lang=DataBase]{--acc:#0E9A6E}
+html[data-lang=Linux]{--acc:#5A6880}
+html[data-lang=CICD]{--acc:#D93B3B}
+html[data-theme=dark][data-lang=Java]{--acc:#F0913F}
+html[data-theme=dark][data-lang=Python]{--acc:#71A9EC}
+html[data-theme=dark][data-lang=Frontend]{--acc:#A98BFF}
+html[data-theme=dark][data-lang=DataBase]{--acc:#3FC79B}
+html[data-theme=dark][data-lang=Linux]{--acc:#93A3BB}
+html[data-theme=dark][data-lang=CICD]{--acc:#F07A7A}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+ font-size:16px;line-height:1.9;letter-spacing:.1px;overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;
+ background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.5);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bar a.back{display:grid;place-items:center;width:34px;height:34px;margin-left:-6px;border-radius:10px;
+ color:var(--fg2);font-size:18px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bar a.back:active{background:var(--line)}
+.bar .tt{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.bar .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tg{border:0;background:none;color:var(--fg2);font-size:17px;width:34px;height:34px;border-radius:10px;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg:active{background:var(--line)}
+.doc{max-width:820px;margin:0 auto;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:26px 26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 10px 30px rgba(16,24,40,.05)}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;
+ margin:0;color:var(--fg2);font-size:.98em}
+.l.e{height:.72em}
+.l.code{font-family:var(--mono);font-size:.92em;line-height:1.8;color:var(--fg);
+ letter-spacing:0;font-feature-settings:"liga" 0}
+.l.h1{margin:30px 0 10px;padding:2px 0 2px 13px;font-size:1.16em;font-weight:800;color:var(--fg);
+ line-height:1.5;position:relative;letter-spacing:-.1px}
+.l.h1::before{content:"";position:absolute;left:0;top:.28em;bottom:.28em;width:4px;
+ border-radius:3px;background:var(--acc)}
+.l.h1:first-child{margin-top:2px}
+.l.h2{margin:24px 0 8px;font-size:1.05em;font-weight:800;color:var(--fg);line-height:1.5}
+.l.h3{margin:20px 0 6px;font-weight:700;color:var(--fg)}
+.l.h1+.l,.l.h2+.l,.l.h3+.l{margin-top:0}
+i{font-style:normal}
+.k{color:#8B3FD9;font-weight:600}
+.s{color:#0B7F63}
+.n{color:#B4651B}
+.c{color:var(--dim);font-style:italic}
+.b{color:color-mix(in srgb,var(--dim) 88%,transparent)}
+.a{color:var(--acc);font-weight:700}
+html[data-theme=dark] .k{color:#C89BFF}
+html[data-theme=dark] .s{color:#6FD3B0}
+html[data-theme=dark] .n{color:#E0A45F}
+html[data-theme=dark] .c{color:#5C6A7C}
+@media (max-width:640px){
+ .doc{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 44px)}
+ .sheet{border-radius:14px;padding:18px 16px 22px;border-color:transparent;
+  box-shadow:0 1px 0 rgba(16,24,40,.04)}
+ .l{font-size:1em;line-height:1.95}
+ .l.code{font-size:.9em}
+ .l.h1{font-size:1.12em;margin:26px 0 8px}
+}
+@media (min-width:641px){.l.code{font-size:.94em}}
+@media print{
+ .bar{display:none}.doc{max-width:none;padding:0}
+ .sheet{border:0;box-shadow:none;padding:0}
+ body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="tt">HTML+Sass+TailwindCSS</div>
+  <div class="dot" title="Frontend"></div>
+  <button class="tg" aria-label="切换日夜">☾</button>
+</div>
+<main class="doc">
+  <article class="sheet">
+<div class="l h1 code"># HTML</div>
+<div class="l code">h p </div>
+<div class="l code">b i u s </div>
+<div class="l code">br hr </div>
+<div class="l code">ul ol li</div>
+<div class="l code">a href / img src / video src / audio src</div>
+<div class="l code">div span / button <i class="k">type</i>[reset/submit] data-*</div>
+<div class="l code">header nav main section article aside footer </div>
+<div class="l code">table border=<i class="s">"1"</i> tr th td </div>
+<div class="l code">form action method - label <i class="k">for</i>-id - input <i class="k">type</i> name - textarea rows placeholder</div>
+<div class="l code">text password email number date checkbox radio file-multiple-webkitdirectory </div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="c">// pnpm add -D sass </i></div>
+<div class="l">// 定义一次，到处用</div>
+<div class="l code">$primary: #4f6bff;</div>
+<div class="l code">$spacing: 16px;</div>
+<div class="l code">  ​</div>
+<div class="l code">.button {</div>
+<div class="l code">    background: $primary;</div>
+<div class="l code">    padding: $spacing;</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l code">.card {</div>
+<div class="l code">    padding: 20px;</div>
+<div class="l code">  ​</div>
+<div class="l">    .title {            // 相当于 .card .title</div>
+<div class="l code">        font-size: 18px;</div>
+<div class="l code">    }</div>
+<div class="l code">  ​</div>
+<div class="l">    &amp;:hover {           // &amp; 代表父级，相当于 .card:hover</div>
+<div class="l code">        box-shadow: <i class="n">0</i> <i class="n">0</i> 10px rgba(<i class="n">0</i>,<i class="n">0</i>,<i class="n">0</i>,<i class="n">0.2</i>);</div>
+<div class="l code">    }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l code">@mixin flex-center {</div>
+<div class="l code">    display: flex;</div>
+<div class="l code">    align-items: center;</div>
+<div class="l code">    justify-content: center;</div>
+<div class="l code">}</div>
+<div class="l code">  ​</div>
+<div class="l code">.box {</div>
+<div class="l">    @include flex-center;   // 引入</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="c">// pnpm add -D tailwindcss postcss autoprefixer</i></div>
+<div class="l code"><i class="c">// pnpm exec tailwindcss init -p </i></div>
+<div class="l code"><i class="c">// https://tailwindcss.com/</i></div>
+<div class="l">// sass 与 tailwindcss 一起使用</div>
+<div class="l e"></div>
+<div class="l">// flex 默认自动拉伸</div>
+<div class="l code"><i class="k">class</i>=<i class="s">"flex justify-center justify-between justify-around justify-evenly justify-start justify-end items-start items-center items-start items-end gap-3"</i></div>
+<div class="l code"><i class="k">class</i>=<i class="s">"self-center self-start self-end"</i></div>
+<div class="l e"></div>
+<div class="l">// grid 默认自动拉伸</div>
+<div class="l code"><i class="k">class</i>=<i class="s">"grid justify-items-center justify-items-start justify-items-end items-center items-start items-end place-items-center gap-3"</i></div>
+<div class="l code"><i class="k">class</i>=<i class="s">"justify-self-center justify-self-start justify-self-end self-center self-start self-end place-self-center"</i></div>
+<div class="l e"></div>
+<div class="l">// 定位 </div>
+<div class="l code"><i class="k">class</i>=<i class="s">"relative absolute fixed sticky"</i></div>
+<div class="l code"><i class="k">class</i>=<i class="s">"top-1/2 right-1/2 bottom-1/2 left-1/2 z-0 -translate-x-1/2 -translate-y-1/2"</i></div>
+<div class="l e"></div>
+<div class="l">// 尺寸与间距 </div>
+<div class="l code"><i class="k">class</i>=<i class="s">"w-full w-1/2 h-screen max-w-[500px]"</i></div>
+<div class="l code"><i class="k">class</i>=<i class="s">"p-0 px-0 py-0 m-0 mr-0 mb-0 ml-0"</i></div>
+<div class="l code"><i class="k">class</i>=<i class="s">"border border-red-0 border-t-0 border-none border-solid rounded-none rounded-[10px] rounded-t-[10px] rounded-tl-[10px]"</i></div>
+<div class="l code"><i class="k">class</i>=<i class="s">"mx-auto"</i></div>
+<div class="l e"></div>
+<div class="l">// 颜色 - 斜杠后面是透明度</div>
+<div class="l code"><i class="k">class</i>=<i class="s">"bg-red-100/60 text-red-100/60 border-red-100/60"</i></div>
+<div class="l e"></div>
+<div class="l">// 文字</div>
+<div class="l code"><i class="k">class</i>=<i class="s">"font-bold font-medium text-center text-[10px] leading-none leading-relaxed leading-[1.8]"</i></div>
+<div class="l e"></div>
+<div class="l">// 阴影</div>
+<div class="l code"><i class="k">class</i>=<i class="s">"shadow-none shadow-sm shadow shadow-md shadow-lg text-shadow-none"</i></div>
+<div class="l e"></div>
+<div class="l">// 响应式前缀 默认(手机) <i class="a">-&gt;</i> sm: <i class="a">-&gt;</i> md: <i class="a">-&gt;</i> lg: <i class="a">-&gt;</i> xl: </div>
+<div class="l e"></div>
+<div class="l">// 暗黑模式 dark: 前缀</div>
+<div class="l code">&lt;html <i class="k">class</i>=<i class="s">"dark"</i>&gt;</div>
+<div class="l">// 配置tailwind.config.js</div>
+<div class="l code">module.exports = {</div>
+<div class="l code">    darkMode: <i class="s">"class"</i>,</div>
+<div class="l code">    content: [<i class="s">"./index.html"</i>, <i class="s">"./src/**/*.{vue,js,ts}"</i>]</div>
+<div class="l code">}</div>
+<div class="l">// 模式切换</div>
+<div class="l code"><i class="k">if</i> (localStorage.getItem(<i class="s">"theme"</i>) === <i class="s">"dark"</i>) {</div>
+<div class="l code">    <i class="k">document</i>.documentElement.classList.add(<i class="s">"dark"</i>)</div>
+<div class="l code">}</div>
+<div class="l code"><i class="k">function</i> toggleDark() {</div>
+<div class="l code">    <i class="k">const</i> html = <i class="k">document</i>.documentElement</div>
+<div class="l code">    html.classList.toggle(<i class="s">"dark"</i>)</div>
+<div class="l code">    <i class="k">if</i> (html.classList.contains(<i class="s">"dark"</i>)) {</div>
+<div class="l code">        localStorage.setItem(<i class="s">"theme"</i>, <i class="s">"dark"</i>)</div>
+<div class="l code">    } <i class="k">else</i> {</div>
+<div class="l code">        localStorage.setItem(<i class="s">"theme"</i>, <i class="s">"light"</i>)</div>
+<div class="l code">    }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l">// 交互态前缀 hover: active: visited: focus: 配合 transition duration-<i class="n">300</i></div>
+<div class="l e"></div>
+<div class="l">// 滤镜: 模糊/毛玻璃 - 配合带透明度的颜色使用</div>
+<div class="l code"><i class="k">class</i>=<i class="s">"blur-sm blur blur-md blur-lg backdrop-blur-sm backdrop-blur backdrop-blur-md backdrop-blur-lg"</i></div>
+<div class="l e"></div>
+  </article>
+</main>
+<script>
+(function(){
+ var r=document.documentElement,b=document.querySelector('.tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.addEventListener('click',function(){
+   r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+   try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>

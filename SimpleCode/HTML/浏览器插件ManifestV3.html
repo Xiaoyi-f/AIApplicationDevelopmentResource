@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="Frontend">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>浏览器插件ManifestV3</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --bg:#f7f8fa;--fg:#1b2330;--fg2:#4a5566;--dim:#8b96a8;--line:#e6e9f0;--card:#fff;--acc:#2563eb;
+ --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+html[data-lang=Java]{--acc:#E36B1B}
+html[data-lang=Python]{--acc:#2F6FBF}
+html[data-lang=Frontend]{--acc:#7C4DFF}
+html[data-lang=DataBase]{--acc:#0E9A6E}
+html[data-lang=Linux]{--acc:#5A6880}
+html[data-lang=CICD]{--acc:#D93B3B}
+html[data-theme=dark][data-lang=Java]{--acc:#F0913F}
+html[data-theme=dark][data-lang=Python]{--acc:#71A9EC}
+html[data-theme=dark][data-lang=Frontend]{--acc:#A98BFF}
+html[data-theme=dark][data-lang=DataBase]{--acc:#3FC79B}
+html[data-theme=dark][data-lang=Linux]{--acc:#93A3BB}
+html[data-theme=dark][data-lang=CICD]{--acc:#F07A7A}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+ font-size:16px;line-height:1.9;letter-spacing:.1px;overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;
+ background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.5);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bar a.back{display:grid;place-items:center;width:34px;height:34px;margin-left:-6px;border-radius:10px;
+ color:var(--fg2);font-size:18px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bar a.back:active{background:var(--line)}
+.bar .tt{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.bar .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tg{border:0;background:none;color:var(--fg2);font-size:17px;width:34px;height:34px;border-radius:10px;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg:active{background:var(--line)}
+.doc{max-width:820px;margin:0 auto;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:26px 26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 10px 30px rgba(16,24,40,.05)}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;
+ margin:0;color:var(--fg2);font-size:.98em}
+.l.e{height:.72em}
+.l.code{font-family:var(--mono);font-size:.92em;line-height:1.8;color:var(--fg);
+ letter-spacing:0;font-feature-settings:"liga" 0}
+.l.h1{margin:30px 0 10px;padding:2px 0 2px 13px;font-size:1.16em;font-weight:800;color:var(--fg);
+ line-height:1.5;position:relative;letter-spacing:-.1px}
+.l.h1::before{content:"";position:absolute;left:0;top:.28em;bottom:.28em;width:4px;
+ border-radius:3px;background:var(--acc)}
+.l.h1:first-child{margin-top:2px}
+.l.h2{margin:24px 0 8px;font-size:1.05em;font-weight:800;color:var(--fg);line-height:1.5}
+.l.h3{margin:20px 0 6px;font-weight:700;color:var(--fg)}
+.l.h1+.l,.l.h2+.l,.l.h3+.l{margin-top:0}
+i{font-style:normal}
+.k{color:#8B3FD9;font-weight:600}
+.s{color:#0B7F63}
+.n{color:#B4651B}
+.c{color:var(--dim);font-style:italic}
+.b{color:color-mix(in srgb,var(--dim) 88%,transparent)}
+.a{color:var(--acc);font-weight:700}
+html[data-theme=dark] .k{color:#C89BFF}
+html[data-theme=dark] .s{color:#6FD3B0}
+html[data-theme=dark] .n{color:#E0A45F}
+html[data-theme=dark] .c{color:#5C6A7C}
+@media (max-width:640px){
+ .doc{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 44px)}
+ .sheet{border-radius:14px;padding:18px 16px 22px;border-color:transparent;
+  box-shadow:0 1px 0 rgba(16,24,40,.04)}
+ .l{font-size:1em;line-height:1.95}
+ .l.code{font-size:.9em}
+ .l.h1{font-size:1.12em;margin:26px 0 8px}
+}
+@media (min-width:641px){.l.code{font-size:.94em}}
+@media print{
+ .bar{display:none}.doc{max-width:none;padding:0}
+ .sheet{border:0;box-shadow:none;padding:0}
+ body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="tt">浏览器插件ManifestV3</div>
+  <div class="dot" title="Frontend"></div>
+  <button class="tg" aria-label="切换日夜">☾</button>
+</div>
+<main class="doc">
+  <article class="sheet">
+<div class="l code">  my-extension/</div>
+<div class="l">  <i class="b">├─</i> manifest.json           # 声明一切（入口）</div>
+<div class="l">  <i class="b">├─</i> popup.html              # 工具栏弹窗页</div>
+<div class="l">  <i class="b">├─</i> popup.css               # 弹窗样式</div>
+<div class="l">  <i class="b">├─</i> popup.js                # 弹窗逻辑</div>
+<div class="l">  <i class="b">├─</i> background.js           # 后台服务（service worker）</div>
+<div class="l">  <i class="b">├─</i> content.js              # 注入网页的脚本</div>
+<div class="l code">  <i class="b">└─</i> icons/</div>
+<div class="l code">     <i class="b">├─</i> icon16.png</div>
+<div class="l code">     <i class="b">├─</i> icon48.png</div>
+<div class="l code">     <i class="b">└─</i> icon128.png</div>
+<div class="l e"></div>
+<div class="l code"><i class="c">// manifest.json</i></div>
+<div class="l code">{</div>
+<div class="l code">    <i class="s">"manifest_version"</i>: <i class="n">3</i>,</div>
+<div class="l code">    <i class="s">"name"</i>: <i class="s">"extension"</i>,</div>
+<div class="l code">    <i class="s">"version"</i>: <i class="s">"1.0.0"</i>,</div>
+<div class="l code">    <i class="s">"description"</i>: <i class="s">"description"</i>,</div>
+<div class="l code">    <i class="s">"icons"</i>: {</div>
+<div class="l code">        <i class="s">"16"</i>: <i class="s">"icons/icon16.png"</i>,</div>
+<div class="l code">        <i class="s">"48"</i>: <i class="s">"icons/icon48.png"</i>,</div>
+<div class="l code">        <i class="s">"128"</i>: <i class="s">"icons/icon128.png"</i></div>
+<div class="l code">    },</div>
+<div class="l code">    <i class="s">"action"</i>: {</div>
+<div class="l">        "default_title": "打开插件设置",</div>
+<div class="l code">        <i class="s">"default_popup"</i>: <i class="s">"popup.html"</i></div>
+<div class="l code">    },</div>
+<div class="l code">    <i class="s">"background"</i>: {</div>
+<div class="l code">        <i class="s">"service_worker"</i>: <i class="s">"background.js"</i></div>
+<div class="l code">    },</div>
+<div class="l code">    <i class="s">"content_scripts"</i>: [</div>
+<div class="l code">        {</div>
+<div class="l code">            <i class="s">"matches"</i>: [<i class="s">"https://*/*"</i>, <i class="s">"http://*/*"</i>],</div>
+<div class="l code">            <i class="s">"js"</i>: [<i class="s">"content.js"</i>]</div>
+<div class="l code">        }</div>
+<div class="l code">    ],</div>
+<div class="l code">    <i class="s">"permissions"</i>: [<i class="s">"storage"</i>, <i class="s">"activeTab"</i>, <i class="s">"scripting"</i>],</div>
+<div class="l code">    <i class="s">"host_permissions"</i>: [<i class="s">"https://*/*"</i>, <i class="s">"http://*/*"</i>]</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l">字段	                              作用</div>
+<div class="l">manifest_version	              版本，必须是 <i class="n">3</i></div>
+<div class="l">name / version / description	名称、版本号、描述</div>
+<div class="l">icons	                     图标（<i class="n">16</i>/<i class="n">48</i>/<i class="n">128</i> 三个尺寸）</div>
+<div class="l">action	              工具栏按钮配置：default_popup 指定弹窗页</div>
+<div class="l">background	            后台：service_worker 指定后台脚本</div>
+<div class="l">content_scripts	          注入网页的脚本（我补充的，核心）</div>
+<div class="l">permissions	             API 权限（storage、scripting 等）</div>
+<div class="l">host_permissions	         站点权限（能访问哪些网站）</div>
+<div class="l e"></div>
+<div class="l code"><i class="c">// popup.html</i></div>
+<div class="l code">&lt;!DOCTYPE html&gt;</div>
+<div class="l code">&lt;html&gt;</div>
+<div class="l code">&lt;head&gt;</div>
+<div class="l code">    &lt;meta charset=<i class="s">"UTF-8"</i>&gt;</div>
+<div class="l code">    &lt;link rel=<i class="s">"stylesheet"</i> href=<i class="s">"popup.css"</i>&gt;</div>
+<div class="l code">&lt;/head&gt;</div>
+<div class="l code">&lt;body&gt;</div>
+<div class="l">    &lt;h3&gt;我的插件&lt;/h3&gt;</div>
+<div class="l">    &lt;button id="btn"&gt;切换背景色&lt;/button&gt;</div>
+<div class="l code">    &lt;script src=<i class="s">"popup.js"</i>&gt;&lt;/script&gt;</div>
+<div class="l code">&lt;/body&gt;</div>
+<div class="l code">&lt;/html&gt;</div>
+<div class="l e"></div>
+<div class="l code"><i class="c">// popup.js</i></div>
+<div class="l code"><i class="k">document</i>.getElementById(<i class="s">'btn'</i>).<i class="k">addEventListener</i>(<i class="s">'click'</i>, <i class="k">async</i> () <i class="a">=&gt;</i> {</div>
+<div class="l">    // 向 background 发消息</div>
+<div class="l code">    <i class="k">const</i> res = <i class="k">await</i> chrome.runtime.sendMessage({ <i class="k">type</i>: <i class="s">'toggle-bg'</i> })</div>
+<div class="l">    console.log('background 返回:', res)</div>
+<div class="l code">})</div>
+<div class="l e"></div>
+<div class="l code"><i class="c">// background.js</i></div>
+<div class="l">// 插件安装/更新时触发</div>
+<div class="l code">chrome.runtime.onInstalled.addListener(() <i class="a">=&gt;</i> {</div>
+<div class="l">    console.log('插件安装成功')</div>
+<div class="l code">    chrome.storage.local.set({ enabled: <i class="k">true</i> })</div>
+<div class="l code">})</div>
+<div class="l code">  ​</div>
+<div class="l">// 读取存储</div>
+<div class="l code"><i class="k">async</i> <i class="k">function</i> getKey() {</div>
+<div class="l code">    <i class="k">const</i> res = <i class="k">await</i> chrome.storage.local.get(<i class="s">'enabled'</i>)</div>
+<div class="l code">    <i class="k">return</i> res.enabled</div>
+<div class="l code">}</div>
+<div class="l code">  ​</div>
+<div class="l">// 监听来自 popup / content script 的消息</div>
+<div class="l code">chrome.runtime.onMessage.addListener((msg, sender, sendResponse) <i class="a">=&gt;</i> {</div>
+<div class="l code">    <i class="k">if</i> (msg.<i class="k">type</i> === <i class="s">'toggle-bg'</i>) {</div>
+<div class="l">        // 转发给当前标签页的 content script</div>
+<div class="l code">        chrome.tabs.query({ active: <i class="k">true</i>, currentWindow: <i class="k">true</i> }, (tabs) <i class="a">=&gt;</i> {</div>
+<div class="l code">            chrome.tabs.sendMessage(tabs[<i class="n">0</i>].id, { <i class="k">type</i>: <i class="s">'toggle-bg'</i> })</div>
+<div class="l code">        })</div>
+<div class="l code">        sendResponse(<i class="s">'ok'</i>)</div>
+<div class="l code">    }</div>
+<div class="l">    return true   // ★ 异步 sendResponse 必须 return true</div>
+<div class="l code">})</div>
+<div class="l e"></div>
+<div class="l">// content.js (注入到网页运行)</div>
+<div class="l code">chrome.runtime.onMessage.addListener((msg, sender, sendResponse) <i class="a">=&gt;</i> {</div>
+<div class="l code">    <i class="k">if</i> (msg.<i class="k">type</i> === <i class="s">'toggle-bg'</i>) {</div>
+<div class="l">        document.body.style.background = 'pink'   // 改网页背景色</div>
+<div class="l">        sendResponse('已修改背景')</div>
+<div class="l code">    }</div>
+<div class="l code">})</div>
+<div class="l e"></div>
+<div class="l code">popup  <i class="a">←</i><i class="a">→</i>  background  <i class="a">←</i><i class="a">→</i>  content script</div>
+<div class="l code">   chrome.runtime        chrome.tabs</div>
+<div class="l code">   .sendMessage          .sendMessage</div>
+<div class="l e"></div>
+<div class="l">通信方向	                       API	                    说明</div>
+<div class="l">popup <i class="a">→</i> background	    chrome.runtime.sendMessage()	都走 runtime</div>
+<div class="l">content <i class="a">→</i> background	chrome.runtime.sendMessage()	都走 runtime</div>
+<div class="l">background <i class="a">→</i> popup	    通过sendResponse返回	        popup发的消息能拿到返回</div>
+<div class="l">background <i class="a">→</i> content	chrome.tabs.sendMessage(tabId, msg)	需要指定 tabId</div>
+<div class="l e"></div>
+<div class="l"> ① popup.js：点击按钮 <i class="a">→</i> chrome.runtime.sendMessage({ type: 'toggle-bg' })</div>
+<div class="l"> ② background.js：onMessage 收到 <i class="a">→</i> 查当前标签页 <i class="a">→</i> chrome.tabs.sendMessage(tabId, {type:'toggle-bg'})</div>
+<div class="l"> ③ content.js：onMessage 收到 <i class="a">→</i> 改 document.body 背景色</div>
+<div class="l"> ④ content.js：sendResponse('已修改') <i class="a">→</i> 返回给 background</div>
+<div class="l"> ⑤ background.js：sendResponse('ok') <i class="a">→</i> 返回给 popup</div>
+<div class="l e"></div>
+<div class="l">runtime 管「自己人」（popup/background）</div>
+<div class="l">tabs 管「网页」（content script）</div>
+<div class="l">background 是中转站，两头都能连</div>
+<div class="l e"></div>
+<div class="l code"><i class="c">// storage</i></div>
+<div class="l e"></div>
+<div class="l">// 存（异步）</div>
+<div class="l code"><i class="k">await</i> chrome.storage.local.set({ key: <i class="s">'value'</i> })</div>
+<div class="l code">  ​</div>
+<div class="l">// 取（异步，返回对象）</div>
+<div class="l code"><i class="k">const</i> res = <i class="k">await</i> chrome.storage.local.get(<i class="s">'key'</i>)</div>
+<div class="l code">console.log(res.key)   <i class="c">// 'value'</i></div>
+<div class="l code">  ​</div>
+<div class="l">// 删</div>
+<div class="l code"><i class="k">await</i> chrome.storage.local.remove(<i class="s">'key'</i>)</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">本地加载（开发调试）</div>
+<div class="l">打开 chrome://extensions（Edge 是 edge://extensions）</div>
+<div class="l">右上角打开「开发者模式」</div>
+<div class="l">点「加载已解压的扩展程序」</div>
+<div class="l">选择你的插件文件夹</div>
+<div class="l">改代码后，点插件卡片上的刷新按钮重新加载即可</div>
+<div class="l e"></div>
+<div class="l">// 休眠问题</div>
+<div class="l e">  </div>
+<div class="l">// ❌ 错误：依赖全局变量，休眠后丢失</div>
+<div class="l code"><i class="k">let</i> count = <i class="n">0</i></div>
+<div class="l code">  ​</div>
+<div class="l">// ✅ 正确：存 storage，休眠也不丢</div>
+<div class="l code"><i class="k">await</i> chrome.storage.local.set({ count: <i class="n">0</i> })</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="c">// return true</i></div>
+<div class="l code">chrome.runtime.onMessage.addListener((msg, sender, sendResponse) <i class="a">=&gt;</i> {</div>
+<div class="l">    // 同步处理，可以不用 return true</div>
+<div class="l">    // 但如果是异步（比如 await 了），必须 return true 才能 sendResponse</div>
+<div class="l">    setTimeout(() <i class="a">=&gt;</i> sendResponse('异步返回'), <i class="n">100</i>)</div>
+<div class="l">    return true   // ★ 不写这行，sendResponse 会失效</div>
+<div class="l code">})</div>
+<div class="l e"></div>
+<div class="l e"></div>
+  </article>
+</main>
+<script>
+(function(){
+ var r=document.documentElement,b=document.querySelector('.tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.addEventListener('click',function(){
+   r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+   try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+语言: Python
+
+# pandas
+import pandas as pd
+
+df = pd.read_csv("data.csv")
+# pd.read_excel("data.csv")
+
+# df.head(n) df.tail(n) 查看前n条数据或者后n条数据
+
+df.info() # 每列类型 + 有没有缺失
+df.describe() # 统计
+
+
+df.isnull().sum() # 查每列缺少多少数据
+df.dropna() # 把有缺失的行整个删除
+df.fillna(0) # 给缺失数据填充0
+df["col"].fillna(df["col"].mean()) # 用特定列均值填写特定列的缺失数据
+
+
+df.drop_duplicates() # 删除整行完全一样的, 仅仅保留第一次出现的一行
+df.drop_duplicates(subset=["col"]) # 按某列去重
+
+
+df["col"] = df["col"].astype(int)
+df["col"] = pd.to_datetime(df["date"]) # 文本转日期
+
+
+df[(df["age"] > 100) & (df["city"] == "北京")] # 布尔抽取
+
+
+df.sort_values("salary", ascending=False) # 按照工资从高到低排
+df.groupby("city")["salary"].mean() # 每个城市平均工资
+
+# 合并
+pd.concat([df1, df2]) # 上下拼接
+pd.merge(df1, df2, on="id", how="left") # 按id左连接 / right / inner / outer
+
+
+len(df) # 查看总条数
+job_count = df["col"].value_counts() # 统计对应字段出现次数
+
+def apply_func(col):
+    if pd.isna(col):
+        return "未知"
+    return col.split(',')[0]
+df["col"].apply(apply_func)
+
+
+# numpy
+import numpy as np
+
+arr = np.array([1, 2, 3])
+
+arr.mean() # 均值
+arr.max()
+arr.min()
+arr.sum()
+
+arr = np.arange(10) # 快速生成 0-9
+
+arr2 = arr * 2 # 每个元素操作 宏操作
+
+
+# matplotlib
+import matplotlib.pyplot as plt
+
+# 折线图
+plt.plot(df["col"], df["col"])
+plt.show()
+
+# 柱状图
+plt.bar(df["col"], df["col"])
+plt.show()
+
+# 直方图
+plt.hist(df["col"], bins=20) # bins 表示均分段数
+plt.show()
+
+# 散点图
+plt.scatter(df["col"], df["col"])
+plt.show()

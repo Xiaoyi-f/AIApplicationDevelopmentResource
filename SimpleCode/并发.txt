@@ -1,0 +1,25 @@
+语言: Python
+
+from threading import Lock as ThreadLock 
+from multiprocessing import Manager 
+from concurrent import futures 
+import asyncio 
+
+def worker(arg, lock):
+    with lock:
+        return arg 
+
+args = [1, 2, 3, 4, 5, 6]
+with Manager() as manager:
+    lock = manager.Lock()
+    with futures.ProcessPoolExecutor(max_workers=3) as executor:
+        futures_list = [executor.submit(worker, arg, lock) for arg in args] 
+    
+        for future in futures.as_completed(futures_list):
+            print(future.result())
+
+
+async def main(*args, **kwargs):
+    pass 
+
+asyncio.run(main())

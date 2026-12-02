@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="CICD">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>SEO优化</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --bg:#f7f8fa;--fg:#1b2330;--fg2:#4a5566;--dim:#8b96a8;--line:#e6e9f0;--card:#fff;--acc:#2563eb;
+ --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+html[data-lang=Java]{--acc:#E36B1B}
+html[data-lang=Python]{--acc:#2F6FBF}
+html[data-lang=Frontend]{--acc:#7C4DFF}
+html[data-lang=DataBase]{--acc:#0E9A6E}
+html[data-lang=Linux]{--acc:#5A6880}
+html[data-lang=CICD]{--acc:#D93B3B}
+html[data-theme=dark][data-lang=Java]{--acc:#F0913F}
+html[data-theme=dark][data-lang=Python]{--acc:#71A9EC}
+html[data-theme=dark][data-lang=Frontend]{--acc:#A98BFF}
+html[data-theme=dark][data-lang=DataBase]{--acc:#3FC79B}
+html[data-theme=dark][data-lang=Linux]{--acc:#93A3BB}
+html[data-theme=dark][data-lang=CICD]{--acc:#F07A7A}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+ font-size:16px;line-height:1.9;letter-spacing:.1px;overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;
+ background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.5);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bar a.back{display:grid;place-items:center;width:34px;height:34px;margin-left:-6px;border-radius:10px;
+ color:var(--fg2);font-size:18px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bar a.back:active{background:var(--line)}
+.bar .tt{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.bar .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tg{border:0;background:none;color:var(--fg2);font-size:17px;width:34px;height:34px;border-radius:10px;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg:active{background:var(--line)}
+.doc{max-width:820px;margin:0 auto;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:26px 26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 10px 30px rgba(16,24,40,.05)}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;
+ margin:0;color:var(--fg2);font-size:.98em}
+.l.e{height:.72em}
+.l.code{font-family:var(--mono);font-size:.92em;line-height:1.8;color:var(--fg);
+ letter-spacing:0;font-feature-settings:"liga" 0}
+.l.h1{margin:30px 0 10px;padding:2px 0 2px 13px;font-size:1.16em;font-weight:800;color:var(--fg);
+ line-height:1.5;position:relative;letter-spacing:-.1px}
+.l.h1::before{content:"";position:absolute;left:0;top:.28em;bottom:.28em;width:4px;
+ border-radius:3px;background:var(--acc)}
+.l.h1:first-child{margin-top:2px}
+.l.h2{margin:24px 0 8px;font-size:1.05em;font-weight:800;color:var(--fg);line-height:1.5}
+.l.h3{margin:20px 0 6px;font-weight:700;color:var(--fg)}
+.l.h1+.l,.l.h2+.l,.l.h3+.l{margin-top:0}
+i{font-style:normal}
+.k{color:#8B3FD9;font-weight:600}
+.s{color:#0B7F63}
+.n{color:#B4651B}
+.c{color:var(--dim);font-style:italic}
+.b{color:color-mix(in srgb,var(--dim) 88%,transparent)}
+.a{color:var(--acc);font-weight:700}
+html[data-theme=dark] .k{color:#C89BFF}
+html[data-theme=dark] .s{color:#6FD3B0}
+html[data-theme=dark] .n{color:#E0A45F}
+html[data-theme=dark] .c{color:#5C6A7C}
+@media (max-width:640px){
+ .doc{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 44px)}
+ .sheet{border-radius:14px;padding:18px 16px 22px;border-color:transparent;
+  box-shadow:0 1px 0 rgba(16,24,40,.04)}
+ .l{font-size:1em;line-height:1.95}
+ .l.code{font-size:.9em}
+ .l.h1{font-size:1.12em;margin:26px 0 8px}
+}
+@media (min-width:641px){.l.code{font-size:.94em}}
+@media print{
+ .bar{display:none}.doc{max-width:none;padding:0}
+ .sheet{border:0;box-shadow:none;padding:0}
+ body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="tt">SEO优化</div>
+  <div class="dot" title="CICD"></div>
+  <button class="tg" aria-label="切换日夜">☾</button>
+</div>
+<main class="doc">
+  <article class="sheet">
+<div class="l h1"># SEO 流程: 抓取 <i class="a">-&gt;</i> 收录 <i class="a">-&gt;</i> 索引 <i class="a">-&gt;</i> 排名</div>
+<div class="l"><i class="n">1</i>.关键词优化</div>
+<div class="l">关键词是指用户在搜索引擎中输入的词汇，可以通过在网站的 HTML 头信息中设置关键词（Keywords）和描述（Description）等信息，来增加网站的索引、并提高网页在相关搜索中的排名 - (keywords + description)</div>
+<div class="l e"></div>
+<div class="l"><i class="n">2</i>.网站结构优化</div>
+<div class="l">对于你想更快被搜索引擎发现的重要页面, 应该尽可能缩短跳转到该网站的路径, 并且适当多增加一些跳转到该页面的入口</div>
+<div class="l">对于每个页面, 应当有明确的层次结构, 可以使用合理的标题标签(如一级标题 &lt;h1&gt;)使页面内容更加易于索引</div>
+<div class="l e"></div>
+<div class="l"><i class="n">3</i>.友情链接</div>
+<div class="l">操作方法很简单, 你的网站上添加别人网站的链接, 别人的网站添加你的网站的链接, 你们双方的网站互相推荐, 就更容易提升在搜索引擎中的排名</div>
+<div class="l e"></div>
+<div class="l"><i class="n">4</i>.Sitemap 文件</div>
+<div class="l">Sitemap 网站地图是一个列出了你网站所有页面的文件, 通常放在网站的根目录下, 或者通过 robots.txt 文件指定其位置</div>
+<div class="l">它可以帮助搜索引擎更快速地了解你网站的结构, 并抓取你希望优先收录的页面</div>
+<div class="l">利用程序自动生成动态的 Sitemap, 比如把每天新增的题目生成为一个 Sitemap 文件, 便于让爬虫更快发现最新的内容</div>
+<div class="l e"></div>
+<div class="l"><i class="n">5</i>.SSG 静态站点生成</div>
+<div class="l">多博客站点生成器(比如Hugo、VuePress、Hexo)都是将写好的文章打包生成为静态 HTML 后, 再部署到服务器上</div>
+<div class="l e"></div>
+<div class="l"><i class="n">6</i>.内容高价值</div>
+<div class="l">标注作者、更新时间、参考资料</div>
+<div class="l">不要直接复制网上内容</div>
+<div class="l">搜索引擎优先给有价值、能解决用户问题的页面更高排名</div>
+<div class="l e"></div>
+<div class="l"><i class="n">7</i>.配套说明</div>
+<div class="l">图片加 alt 属性 (图片描述, 爬虫看不懂图片, 靠 alt 识别): 给代码块、表格、配图配套说明 增加页面停留时长</div>
+<div class="l e"></div>
+<div class="l"><i class="n">8</i>.内容去重</div>
+<div class="l">站内不要出现大量重复内容</div>
+<div class="l">不同文章不要高度相似</div>
+<div class="l">避免同一个内容多个 URL</div>
+<div class="l e"></div>
+<div class="l"><i class="n">9</i>.URL规范化</div>
+<div class="l">URL 简短、英文小写、横线分隔, 不要中文、乱码、长参数</div>
+<div class="l e"></div>
+<div class="l"><i class="n">10</i>.品牌曝光 + 引流信号</div>
+<div class="l">知乎、掘金、CSDN 等技术社区合理引流(不要硬广告), 带来真实访问、停留、点击, 搜索引擎会判定站点有价值</div>
+<div class="l e"></div>
+<div class="l"><i class="n">11</i>.移动端适配</div>
+<div class="l">移动端优先索引, 做好移动端适配有利于提升索引排名</div>
+<div class="l e"></div>
+<div class="l"><i class="n">12</i>.搜索引擎站长平台提交</div>
+<div class="l e"></div>
+  </article>
+</main>
+<script>
+(function(){
+ var r=document.documentElement,b=document.querySelector('.tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.addEventListener('click',function(){
+   r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+   try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="Python">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>FastAPI框架</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --bg:#f7f8fa;--fg:#1b2330;--fg2:#4a5566;--dim:#8b96a8;--line:#e6e9f0;--card:#fff;--acc:#2563eb;
+ --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+html[data-lang=Java]{--acc:#E36B1B}
+html[data-lang=Python]{--acc:#2F6FBF}
+html[data-lang=Frontend]{--acc:#7C4DFF}
+html[data-lang=DataBase]{--acc:#0E9A6E}
+html[data-lang=Linux]{--acc:#5A6880}
+html[data-lang=CICD]{--acc:#D93B3B}
+html[data-theme=dark][data-lang=Java]{--acc:#F0913F}
+html[data-theme=dark][data-lang=Python]{--acc:#71A9EC}
+html[data-theme=dark][data-lang=Frontend]{--acc:#A98BFF}
+html[data-theme=dark][data-lang=DataBase]{--acc:#3FC79B}
+html[data-theme=dark][data-lang=Linux]{--acc:#93A3BB}
+html[data-theme=dark][data-lang=CICD]{--acc:#F07A7A}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+ font-size:16px;line-height:1.9;letter-spacing:.1px;overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;
+ background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.5);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bar a.back{display:grid;place-items:center;width:34px;height:34px;margin-left:-6px;border-radius:10px;
+ color:var(--fg2);font-size:18px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bar a.back:active{background:var(--line)}
+.bar .tt{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.bar .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tg{border:0;background:none;color:var(--fg2);font-size:17px;width:34px;height:34px;border-radius:10px;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg:active{background:var(--line)}
+.doc{max-width:820px;margin:0 auto;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:26px 26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 10px 30px rgba(16,24,40,.05)}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;
+ margin:0;color:var(--fg2);font-size:.98em}
+.l.e{height:.72em}
+.l.code{font-family:var(--mono);font-size:.92em;line-height:1.8;color:var(--fg);
+ letter-spacing:0;font-feature-settings:"liga" 0}
+.l.h1{margin:30px 0 10px;padding:2px 0 2px 13px;font-size:1.16em;font-weight:800;color:var(--fg);
+ line-height:1.5;position:relative;letter-spacing:-.1px}
+.l.h1::before{content:"";position:absolute;left:0;top:.28em;bottom:.28em;width:4px;
+ border-radius:3px;background:var(--acc)}
+.l.h1:first-child{margin-top:2px}
+.l.h2{margin:24px 0 8px;font-size:1.05em;font-weight:800;color:var(--fg);line-height:1.5}
+.l.h3{margin:20px 0 6px;font-weight:700;color:var(--fg)}
+.l.h1+.l,.l.h2+.l,.l.h3+.l{margin-top:0}
+i{font-style:normal}
+.k{color:#8B3FD9;font-weight:600}
+.s{color:#0B7F63}
+.n{color:#B4651B}
+.c{color:var(--dim);font-style:italic}
+.b{color:color-mix(in srgb,var(--dim) 88%,transparent)}
+.a{color:var(--acc);font-weight:700}
+html[data-theme=dark] .k{color:#C89BFF}
+html[data-theme=dark] .s{color:#6FD3B0}
+html[data-theme=dark] .n{color:#E0A45F}
+html[data-theme=dark] .c{color:#5C6A7C}
+@media (max-width:640px){
+ .doc{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 44px)}
+ .sheet{border-radius:14px;padding:18px 16px 22px;border-color:transparent;
+  box-shadow:0 1px 0 rgba(16,24,40,.04)}
+ .l{font-size:1em;line-height:1.95}
+ .l.code{font-size:.9em}
+ .l.h1{font-size:1.12em;margin:26px 0 8px}
+}
+@media (min-width:641px){.l.code{font-size:.94em}}
+@media print{
+ .bar{display:none}.doc{max-width:none;padding:0}
+ .sheet{border:0;box-shadow:none;padding:0}
+ body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="tt">FastAPI框架</div>
+  <div class="dot" title="Python"></div>
+  <button class="tg" aria-label="切换日夜">☾</button>
+</div>
+<main class="doc">
+  <article class="sheet">
+<div class="l code"><i class="c"># uv pip install "fastapi[standard]" uvicorn </i></div>
+<div class="l"># uvicorn main:app --reload --port 8080 --workers <i class="n">4</i> [--reload开发用, 生产守护]</div>
+<div class="l h1"># /docs Swagger 界面接口文档 </div>
+<div class="l e"></div>
+<div class="l code"><i class="k">from</i> fastapi <i class="k">import</i> FastAPI, APIRouter</div>
+<div class="l code"><i class="k">from</i> fastapi <i class="k">import</i> FastAPI, Header, Cookie, Query</div>
+<div class="l code"><i class="k">from</i> fastapi.responses <i class="k">import</i> RedirectResponse, JSONResponse, StreamingResponse</div>
+<div class="l code"><i class="k">from</i> fastapi.middleware.cors <i class="k">import</i> CORSMiddleware </div>
+<div class="l code"><i class="k">from</i> fastapi <i class="k">import</i> UploadFile, File </div>
+<div class="l code"><i class="k">from</i> pydantic <i class="k">import</i> BaseModel, Field, EmailStr</div>
+<div class="l code"><i class="k">import</i> shutil, json </div>
+<div class="l e"></div>
+<div class="l code">app = FastAPI(</div>
+<div class="l code">    title=<i class="s">"FastAPI-Project"</i>,</div>
+<div class="l">    description="描述",</div>
+<div class="l code">    version=<i class="s">"1.0.0"</i>,</div>
+<div class="l code">    terms_of_service=<i class="s">"https://xxx.xx"</i>,</div>
+<div class="l code">    contact={</div>
+<div class="l code">        <i class="s">"name"</i>: <i class="s">"XiaoYi"</i>,</div>
+<div class="l code">        <i class="s">"url"</i>: <i class="s">"https://xxx.xx"</i>,</div>
+<div class="l code">        <i class="s">"email"</i>: <i class="s">"dev@example.com"</i></div>
+<div class="l code">    }</div>
+<div class="l code">) </div>
+<div class="l e"></div>
+<div class="l code">app.add_middleware(</div>
+<div class="l code">    CORSMiddleware,</div>
+<div class="l code">    allow_origins=[<i class="s">"http://xxx.xx:5173"</i>],</div>
+<div class="l code">    allow_credentials=<i class="k">True</i>, </div>
+<div class="l code">    allow_methods=[<i class="s">"*"</i>],</div>
+<div class="l code">    allow_headers=[<i class="s">"*"</i>],</div>
+<div class="l code">    max_age=<i class="n">604800</i></div>
+<div class="l code">)</div>
+<div class="l e"></div>
+<div class="l">router_group = APIRouter(prefix="/group", tags=["路由分组"])</div>
+<div class="l h1 code"><i class="c"># @router_group.get("/group")</i></div>
+<div class="l e"></div>
+<div class="l code">@app.get(<i class="s">"/item/{item_id}"</i>) <i class="c"># ge gt lt le </i></div>
+<div class="l code"><i class="k">async</i> <i class="k">def</i> api(item_id: <i class="k">int</i>, q: <i class="k">str</i> = Query(default=<i class="s">"0"</i>, ge=<i class="n">0</i>), user_agent: <i class="k">str</i> = Header(<i class="k">None</i>), token: <i class="k">str</i> = Cookie(<i class="k">None</i>)):</div>
+<div class="l code">    <i class="k">return</i> <i class="s">"api"</i></div>
+<div class="l e"></div>
+<div class="l code">@app.get(<i class="s">"/redirect"</i>)</div>
+<div class="l code"><i class="k">async</i> <i class="k">def</i> redirect():</div>
+<div class="l code">    <i class="k">return</i> RedirectResponse(url=<i class="s">"/item"</i>)</div>
+<div class="l e"></div>
+<div class="l code">@app.get(<i class="s">"/login"</i>)</div>
+<div class="l code"><i class="k">async</i> <i class="k">def</i> login():</div>
+<div class="l code">    resp = JSONResponse(content={<i class="s">"code"</i>: <i class="n">0</i>, <i class="s">"data"</i>: <i class="s">"ok"</i>})</div>
+<div class="l code">    resp.set_cookie(</div>
+<div class="l code">        key=<i class="s">"token_key"</i>,</div>
+<div class="l code">        value=<i class="s">"token_value"</i>,</div>
+<div class="l">        max_age=604800, # 单位: 秒 </div>
+<div class="l code">        httponly=<i class="k">True</i>,</div>
+<div class="l code">        secure=<i class="k">False</i>,</div>
+<div class="l code">        path=<i class="s">"/"</i></div>
+<div class="l code">    )</div>
+<div class="l code">    <i class="k">return</i> resp </div>
+<div class="l e"></div>
+<div class="l">@app.post("/files") # File(...) 表示必须上传multipart/form-data形式文件</div>
+<div class="l code"><i class="k">async</i> <i class="k">def</i> upload(files: <i class="k">list</i>[UploadFile] = File(...)):</div>
+<div class="l code">    <i class="k">with</i> <i class="k">open</i>(f<i class="s">"uploads/{files[0].filename}"</i>, <i class="s">"wb"</i>) <i class="k">as</i> buffer:</div>
+<div class="l code">        shutil.copyfileobj(files[<i class="n">0</i>].file, buffer)</div>
+<div class="l code">    <i class="k">return</i> {<i class="s">"Content-Type"</i>: files[<i class="n">0</i>].content_type, <i class="s">"Size"</i>: files[<i class="n">0</i>].size}</div>
+<div class="l e"></div>
+<div class="l code">@app.get(<i class="s">"/sse"</i>)</div>
+<div class="l code"><i class="k">async</i> <i class="k">def</i> sse():</div>
+<div class="l">    """流式输出"""</div>
+<div class="l code">    <i class="k">async</i> <i class="k">def</i> gen():</div>
+<div class="l code">        <i class="k">yield</i> f<i class="s">"data: {json.dumps({"</i>status<i class="s">": "</i>connected<i class="s">"})}\n\n"</i></div>
+<div class="l code">        <i class="k">yield</i> f<i class="s">"event: event_name\ndata: {json.dumps({"</i>data<i class="s">": "</i>data<i class="s">"})}\n\n"</i></div>
+<div class="l code">    <i class="k">return</i> StreamingResponse(gen(), media_type=<i class="s">"text/event-stream"</i>, headers={</div>
+<div class="l code">        <i class="s">"Cache-Control"</i>: <i class="s">"no_cache"</i>,</div>
+<div class="l code">        <i class="s">"X-Accel-Buffering"</i>: <i class="s">"no"</i></div>
+<div class="l code">    })</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">class</i> DTO(BaseModel):</div>
+<div class="l e">    </div>
+<div class="l">    name: str | None = Field(default=None, min_length=<i class="n">0</i>, max_length=<i class="n">10</i>, description="用户名")</div>
+<div class="l">    age: int = Field(ge=<i class="n">0</i>, description="年龄")</div>
+<div class="l code">    email: EmailStr </div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l h1 code"><i class="c"># uv pip install sqlmodel aiomysql </i></div>
+<div class="l code"><i class="k">from</i> sqlalchemy.ext.asyncio <i class="k">import</i> create_async_engine </div>
+<div class="l code"><i class="k">from</i> sqlmodel.ext.asyncio.session <i class="k">import</i> AsyncSession </div>
+<div class="l code"><i class="k">from</i> sqlmodel <i class="k">import</i> SQLModel </div>
+<div class="l e"></div>
+<div class="l code">engine = create_async_engine(<i class="s">"mysql+aiomysql://root:password@127.0.0.1:3306/dbname"</i>)</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">async</i> <i class="k">def</i> init_db():</div>
+<div class="l code">    <i class="k">async</i> <i class="k">with</i> engine.begin() <i class="k">as</i> conn:</div>
+<div class="l code">        <i class="k">await</i> conn.run_sync(SQLModel.metadata.create_all)</div>
+<div class="l e"></div>
+<div class="l h1 code"><i class="c"># bool int Decimal str </i></div>
+<div class="l code"><i class="k">from</i> sqlmodel <i class="k">import</i> Field, Column, BigInteger </div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">class</i> Base(SQLModel):</div>
+<div class="l e">    </div>
+<div class="l code">    __abstract__ = <i class="k">True</i> </div>
+<div class="l e">    </div>
+<div class="l code">    <i class="k">def</i> to_dict(<i class="k">self</i>):</div>
+<div class="l">        """遍历所有列取属性值拼字典"""</div>
+<div class="l code">        <i class="k">return</i> {c.name: getattr(<i class="k">self</i>, c.name) <i class="k">for</i> c <i class="k">in</i> <i class="k">self</i>.__table__.columns}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">class</i> Table(Base, table=<i class="k">True</i>):</div>
+<div class="l e">    </div>
+<div class="l code">    __tablename__ = <i class="s">"table"</i></div>
+<div class="l e">    </div>
+<div class="l code">    id: <i class="k">int</i> = Field(default=<i class="k">None</i>, primary_key=<i class="k">True</i>, sa_type=BigInteger, sa_column_kwargs={<i class="s">"autoincrement"</i>: <i class="k">True</i>}, nullable=<i class="k">False</i>, unique=<i class="k">True</i>)</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">from</i> sqlmodel <i class="k">import</i> select </div>
+<div class="l h1 code"><i class="c"># await session.rollback() -- except </i></div>
+<div class="l e"></div>
+<div class="l code"><i class="k">async</i> <i class="k">def</i> create():</div>
+<div class="l code">    <i class="k">async</i> <i class="k">with</i> AsyncSession(engine) <i class="k">as</i> session:</div>
+<div class="l code">        session.add(Table())</div>
+<div class="l code">        <i class="k">await</i> session.commit() </div>
+<div class="l e"></div>
+<div class="l code"><i class="k">async</i> <i class="k">def</i> delete(row_id: <i class="k">int</i>):</div>
+<div class="l code">    <i class="k">async</i> <i class="k">with</i> AsyncSession(engine) <i class="k">as</i> session:</div>
+<div class="l h1">        # Table 自定义表模型类名</div>
+<div class="l code">        row = <i class="k">await</i> session.get(Table, row_id)</div>
+<div class="l h3 code">        <i class="k">if</i> row:</div>
+<div class="l code">            <i class="k">await</i> session.delete(row)</div>
+<div class="l code">            <i class="k">await</i> session.commit()</div>
+<div class="l e"></div>
+<div class="l code"><i class="k">async</i> <i class="k">def</i> update(row_id: <i class="k">int</i>):</div>
+<div class="l code">    <i class="k">async</i> <i class="k">with</i> AsyncSession(engine) <i class="k">as</i> session:</div>
+<div class="l code">        row = <i class="k">await</i> session.get(Table, row_id)</div>
+<div class="l h3 code">        <i class="k">if</i> row:</div>
+<div class="l code">            row.name = <i class="s">"new_name"</i></div>
+<div class="l code">            <i class="k">await</i> session.commit() </div>
+<div class="l e"></div>
+<div class="l code"><i class="k">async</i> <i class="k">def</i> query():</div>
+<div class="l code">    <i class="k">async</i> <i class="k">with</i> AsyncSession(engine) <i class="k">as</i> session:</div>
+<div class="l code">        stat = select(Table).where(Table.id &gt; <i class="n">0</i>)</div>
+<div class="l code">        row = (<i class="k">await</i> session.exec(stat)).first()</div>
+<div class="l code">        rows = (<i class="k">await</i> session.exec(stat)).all()</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l h1"># 乐观锁 </div>
+<div class="l code"><i class="k">from</i> sqlmodel <i class="k">import</i> update </div>
+<div class="l e"></div>
+<div class="l code">old_version = <i class="n">0</i></div>
+<div class="l e"></div>
+<div class="l code">stat = (</div>
+<div class="l code">    update(Table)</div>
+<div class="l code">    .where(Table.id == row.id, Table.version == old_version)</div>
+<div class="l code">    .values(name=<i class="s">"new_name"</i>, version = old_version + <i class="n">1</i>)</div>
+<div class="l code">)</div>
+<div class="l e"></div>
+<div class="l">res = await session.exec(stat) # res.rowcount = <i class="n">0</i> 表示他人改动过 需要重试 </div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l h1"># 悲观锁 </div>
+<div class="l e"></div>
+<div class="l h1"># 排他锁: 其他事务既不可读也不可写, 等我提交</div>
+<div class="l code">stat = select(Table).where(Table.id == row_id).with_for_update() </div>
+<div class="l">row = (await session.exec(stat)).first() # 自动上锁 </div>
+<div class="l">row.balance -= <i class="n">100</i> # 操作 </div>
+<div class="l">await session.commit() # 提交 自动释放锁 </div>
+<div class="l e"></div>
+<div class="l h1"># 共享锁: 别人可读, 不可写 </div>
+<div class="l code">stat = select(Table).where(Table.id == row_id).with_for_update(read=<i class="k">True</i>)</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l h1"># 分页查询 </div>
+<div class="l code"><i class="k">from</i> math <i class="k">import</i> ceil </div>
+<div class="l code"><i class="k">from</i> sqlmodel <i class="k">import</i> func, select </div>
+<div class="l e"></div>
+<div class="l code"><i class="k">async</i> <i class="k">def</i> page_query(cur_page: <i class="k">int</i>, page_size: <i class="k">int</i>):</div>
+<div class="l code">    offset_val = (cur_page - <i class="n">1</i>) * page_size </div>
+<div class="l e">    </div>
+<div class="l code">    <i class="k">async</i> <i class="k">with</i> AsyncSession(engine) <i class="k">as</i> session:</div>
+<div class="l code">        stat = select(Table).order_by(Table.id.asc()).offset(offset_val).limit(page_size) <i class="c"># desc</i></div>
+<div class="l code">        rows = (<i class="k">await</i> session.exec(stat)).all() </div>
+<div class="l e"></div>
+<div class="l code">        rows_data = [row.to_dict() <i class="k">for</i> row <i class="k">in</i> rows]</div>
+<div class="l e"></div>
+<div class="l">        count_stat = select(func.count()).select_from(Table) # 统计总条数 </div>
+<div class="l code">        total = (<i class="k">await</i> session.exec(count_stat)).one() </div>
+<div class="l code">        total_pages = ceil(total / page_size)</div>
+<div class="l code">    <i class="k">return</i> {<i class="s">"rows"</i>: rows_data, <i class="s">"total"</i>: total, <i class="s">"total_pages"</i>: total_pages}</div>
+  </article>
+</main>
+<script>
+(function(){
+ var r=document.documentElement,b=document.querySelector('.tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.addEventListener('click',function(){
+   r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+   try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>

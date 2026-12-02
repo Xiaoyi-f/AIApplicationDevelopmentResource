@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-lang="Java">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>定时任务+邮件发送+OSS</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --bg:#f7f8fa;--fg:#1b2330;--fg2:#4a5566;--dim:#8b96a8;--line:#e6e9f0;--card:#fff;--acc:#2563eb;
+ --mono:ui-monospace,SFMono-Regular,"JetBrains Mono","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[data-theme=dark]{--bg:#0f141a;--fg:#dee6f0;--fg2:#a7b3c4;--dim:#6b798c;--line:#1f2833;--card:#151c25;--acc:#5b9dff}
+html[data-lang=Java]{--acc:#E36B1B}
+html[data-lang=Python]{--acc:#2F6FBF}
+html[data-lang=Frontend]{--acc:#7C4DFF}
+html[data-lang=DataBase]{--acc:#0E9A6E}
+html[data-lang=Linux]{--acc:#5A6880}
+html[data-lang=CICD]{--acc:#D93B3B}
+html[data-theme=dark][data-lang=Java]{--acc:#F0913F}
+html[data-theme=dark][data-lang=Python]{--acc:#71A9EC}
+html[data-theme=dark][data-lang=Frontend]{--acc:#A98BFF}
+html[data-theme=dark][data-lang=DataBase]{--acc:#3FC79B}
+html[data-theme=dark][data-lang=Linux]{--acc:#93A3BB}
+html[data-theme=dark][data-lang=CICD]{--acc:#F07A7A}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+ font-size:16px;line-height:1.9;letter-spacing:.1px;overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 9px;
+ background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px) saturate(1.5);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bar a.back{display:grid;place-items:center;width:34px;height:34px;margin-left:-6px;border-radius:10px;
+ color:var(--fg2);font-size:18px;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bar a.back:active{background:var(--line)}
+.bar .tt{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:.2px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.bar .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.tg{border:0;background:none;color:var(--fg2);font-size:17px;width:34px;height:34px;border-radius:10px;
+ cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tg:active{background:var(--line)}
+.doc{max-width:820px;margin:0 auto;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;
+ padding:26px 26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 10px 30px rgba(16,24,40,.05)}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:4;
+ margin:0;color:var(--fg2);font-size:.98em}
+.l.e{height:.72em}
+.l.code{font-family:var(--mono);font-size:.92em;line-height:1.8;color:var(--fg);
+ letter-spacing:0;font-feature-settings:"liga" 0}
+.l.h1{margin:30px 0 10px;padding:2px 0 2px 13px;font-size:1.16em;font-weight:800;color:var(--fg);
+ line-height:1.5;position:relative;letter-spacing:-.1px}
+.l.h1::before{content:"";position:absolute;left:0;top:.28em;bottom:.28em;width:4px;
+ border-radius:3px;background:var(--acc)}
+.l.h1:first-child{margin-top:2px}
+.l.h2{margin:24px 0 8px;font-size:1.05em;font-weight:800;color:var(--fg);line-height:1.5}
+.l.h3{margin:20px 0 6px;font-weight:700;color:var(--fg)}
+.l.h1+.l,.l.h2+.l,.l.h3+.l{margin-top:0}
+i{font-style:normal}
+.k{color:#8B3FD9;font-weight:600}
+.s{color:#0B7F63}
+.n{color:#B4651B}
+.c{color:var(--dim);font-style:italic}
+.b{color:color-mix(in srgb,var(--dim) 88%,transparent)}
+.a{color:var(--acc);font-weight:700}
+html[data-theme=dark] .k{color:#C89BFF}
+html[data-theme=dark] .s{color:#6FD3B0}
+html[data-theme=dark] .n{color:#E0A45F}
+html[data-theme=dark] .c{color:#5C6A7C}
+@media (max-width:640px){
+ .doc{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 44px)}
+ .sheet{border-radius:14px;padding:18px 16px 22px;border-color:transparent;
+  box-shadow:0 1px 0 rgba(16,24,40,.04)}
+ .l{font-size:1em;line-height:1.95}
+ .l.code{font-size:.9em}
+ .l.h1{font-size:1.12em;margin:26px 0 8px}
+}
+@media (min-width:641px){.l.code{font-size:.94em}}
+@media print{
+ .bar{display:none}.doc{max-width:none;padding:0}
+ .sheet{border:0;box-shadow:none;padding:0}
+ body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="tt">定时任务+邮件发送+OSS</div>
+  <div class="dot" title="Java"></div>
+  <button class="tg" aria-label="切换日夜">☾</button>
+</div>
+<main class="doc">
+  <article class="sheet">
+<div class="l code">@Scheduled(cron = <i class="s">"${precache.recommend.cron}"</i>)</div>
+<div class="l code"><i class="k">public</i> <i class="k">void</i> doPreCache() {</div>
+<div class="l code">    RLock lock = redissonClient.getLock(LOCK_KEY);</div>
+<div class="l code">    <i class="k">try</i> {</div>
+<div class="l">        // wait=<i class="n">0</i> 抢不到直接放弃，lease=-<i class="n">1</i> 启用看门狗续锁</div>
+<div class="l code">        <i class="k">boolean</i> ok = lock.tryLock(<i class="n">0</i>, -<i class="n">1</i>, TimeUnit.MILLISECONDS);</div>
+<div class="l code">        <i class="k">if</i> (!ok) {</div>
+<div class="l">            log.info("推荐预热任务: 抢锁失败, 其他实例正在执行");</div>
+<div class="l code">            <i class="k">return</i>;</div>
+<div class="l code">        }</div>
+<div class="l">        log.info("推荐预热任务: 获取锁成功, 开始执行");</div>
+<div class="l e"></div>
+<div class="l code">        List&lt;User&gt; userList = userService.list();</div>
+<div class="l code">        <i class="k">for</i> (User user : userList) {</div>
+<div class="l code">            Long userId = user.getId();</div>
+<div class="l code">            <i class="k">try</i> {</div>
+<div class="l code">                List&lt;User&gt; recList = recommendService.getRecommendList(userId, <i class="n">20</i>);</div>
+<div class="l code">                <i class="k">if</i> (recList == <i class="k">null</i> || recList.isEmpty()) <i class="k">continue</i>;</div>
+<div class="l code">                String key = <i class="s">"yupao:user:recommend:"</i> + userId;</div>
+<div class="l code">                valueOperations.set(key, recList, cacheTtl, TimeUnit.SECONDS);</div>
+<div class="l code">            } <i class="k">catch</i> (Exception e) {</div>
+<div class="l">                log.error("userId {} 缓存写入失败", userId, e);</div>
+<div class="l code">            }</div>
+<div class="l code">        }</div>
+<div class="l">        log.info("推荐预热任务: 执行完成");</div>
+<div class="l code">    } <i class="k">catch</i> (InterruptedException e) {</div>
+<div class="l code">        Thread.currentThread().interrupt();</div>
+<div class="l">        log.error("推荐预热任务被中断", e);</div>
+<div class="l code">    } <i class="k">catch</i> (Exception e) {</div>
+<div class="l">        log.error("推荐预热任务全局异常", e);</div>
+<div class="l code">    } <i class="k">finally</i> {</div>
+<div class="l">        if (lock.isHeldByCurrentThread()) {  // 安全解锁：只释放自己持有的锁</div>
+<div class="l code">            lock.unlock();</div>
+<div class="l code">        }</div>
+<div class="l code">    }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code">@Service</div>
+<div class="l code"><i class="k">public</i> <i class="k">class</i> MailService {</div>
+<div class="l code">    @Autowired</div>
+<div class="l code">    <i class="k">private</i> JavaMailSender mailSender;</div>
+<div class="l e"></div>
+<div class="l code">    <i class="k">private</i> <i class="k">static</i> <i class="k">final</i> String AUTHOR_NAME = <i class="s">"author"</i>;</div>
+<div class="l code">    <i class="k">private</i> <i class="k">static</i> <i class="k">final</i> String SENDER = <i class="s">"15779544219@163.com"</i>;</div>
+<div class="l e"></div>
+<div class="l code">    <i class="k">public</i> <i class="k">void</i> sendHtmlMail(String to, String subject, String htmlContent) {</div>
+<div class="l code">        <i class="k">try</i> {</div>
+<div class="l code">            MimeMessage mimeMessage = mailSender.createMimeMessage();</div>
+<div class="l code">            MimeMessageHelper helper = <i class="k">new</i> MimeMessageHelper(mimeMessage, <i class="k">true</i>, <i class="s">"UTF-8"</i>);</div>
+<div class="l code">            helper.setFrom(AUTHOR_NAME + <i class="s">"&lt;"</i> + SENDER + <i class="s">"&gt;"</i>);</div>
+<div class="l code">            helper.setTo(to);</div>
+<div class="l code">            helper.setSubject(subject);</div>
+<div class="l">            helper.setText(htmlContent, true); // true = 发送 HTML 格式</div>
+<div class="l code">            mailSender.send(mimeMessage);</div>
+<div class="l code">        } <i class="k">catch</i> (MessagingException e) {</div>
+<div class="l">            throw new RuntimeException("邮件发送失败", e);</div>
+<div class="l code">        }</div>
+<div class="l code">    }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l">// 准备阿里云信息</div>
+<div class="l">endpoint -<i class="a">-&gt;</i> oss 服务地址 </div>
+<div class="l">access-key-id -<i class="a">-&gt;</i> 访问密钥 ID </div>
+<div class="l">access-key-secret -<i class="a">-&gt;</i> 访问密钥 Secret </div>
+<div class="l">bucket-name -<i class="a">-&gt;</i> bucket 名称 </div>
+<div class="l">-<i class="a">-&gt;</i> 对于前端 建议设置关联自己的域名 从而确保前端直接显示对应的内容(图片等) 而避免弹出下载 </div>
+<div class="l">-<i class="a">-&gt;</i> 访问控制: 授权主体(创建用户) 授权策略(OSS)</div>
+<div class="l e"></div>
+<div class="l">// 域名管理 </div>
+<div class="l">绑定自定义域名</div>
+<div class="l">先填写一个准备要绑定的域名, 自动校验主域名</div>
+<div class="l">创建TXT记录域名_dnsauth.要绑定的子域名 </div>
+<div class="l">创建CNAME记录域名要绑定的子域名 </div>
+<div class="l">Tip: 创建解析不要多写主域名    </div>
+<div class="l e"></div>
+<div class="l">// application.yml 对应的配置数据 </div>
+<div class="l h3 code">aliyun:</div>
+<div class="l h3 code">  oss:</div>
+<div class="l code">    endpoint: ${OSS_ENDPOINT}</div>
+<div class="l code">    access-key-id: ${OSS_ACCESS_KEY_ID}</div>
+<div class="l code">    access-key-secret: ${OSS_ACCESS_KEY_SECRET}</div>
+<div class="l code">    bucket: ${OSS_BUCKET}</div>
+<div class="l e"></div>
+<div class="l">// 配置类 从 application.yml 读取配置数据 </div>
+<div class="l code">@Configuration</div>
+<div class="l code"><i class="k">public</i> <i class="k">class</i> OssConfig {</div>
+<div class="l e"></div>
+<div class="l code">    @Value(<i class="s">"${aliyun.oss.endpoint}"</i>)</div>
+<div class="l code">    <i class="k">private</i> String endpoint;</div>
+<div class="l e"></div>
+<div class="l code">    @Value(<i class="s">"${aliyun.oss.access-key-id}"</i>)</div>
+<div class="l code">    <i class="k">private</i> String accessKeyId;</div>
+<div class="l e"></div>
+<div class="l code">    @Value(<i class="s">"${aliyun.oss.access-key-secret}"</i>)</div>
+<div class="l code">    <i class="k">private</i> String accessKeySecret;</div>
+<div class="l e"></div>
+<div class="l code">    @Bean(destroyMethod = <i class="s">"shutdown"</i>)</div>
+<div class="l code">    <i class="k">public</i> OSS ossClient() {</div>
+<div class="l code">        <i class="k">return</i> <i class="k">new</i> OSSClientBuilder().build(endpoint, accessKeyId, accessKeySecret);</div>
+<div class="l code">    }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code">@Service</div>
+<div class="l code"><i class="k">public</i> <i class="k">class</i> OssService {</div>
+<div class="l e"></div>
+<div class="l code">    <i class="k">private</i> <i class="k">final</i> OSS ossClient;</div>
+<div class="l code">    <i class="k">private</i> <i class="k">final</i> String bucket;</div>
+<div class="l e"></div>
+<div class="l code">    <i class="k">public</i> OssService(OSS ossClient, @Value(<i class="s">"${aliyun.oss.bucket}"</i>) String bucket) {</div>
+<div class="l code">        <i class="k">this</i>.ossClient = ossClient;</div>
+<div class="l code">        <i class="k">this</i>.bucket = bucket;</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l">    // 普通上传</div>
+<div class="l code">    <i class="k">public</i> String upload(MultipartFile file) <i class="k">throws</i> IOException {</div>
+<div class="l code">        <i class="k">if</i> (file.isEmpty()) {</div>
+<div class="l">            throw new IllegalArgumentException("文件不能为空");</div>
+<div class="l code">        }</div>
+<div class="l code">        String objectKey = UUID.randomUUID() + <i class="s">"-"</i> + file.getOriginalFilename();</div>
+<div class="l code">        ossClient.putObject(bucket, objectKey, file.getInputStream());</div>
+<div class="l code">        <i class="k">return</i> objectKey;</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l">    // 指定文件夹上传（把文件上传到指定目录，例如：avatar/xxx.jpg）</div>
+<div class="l code">    <i class="k">public</i> String uploadToFolder(MultipartFile file, String folderPath) <i class="k">throws</i> IOException {</div>
+<div class="l code">        <i class="k">if</i> (file.isEmpty()) {</div>
+<div class="l">            throw new IllegalArgumentException("文件不能为空");</div>
+<div class="l code">        }</div>
+<div class="l">        // folderPath 要求以 / 结尾，比如 "avatar/"</div>
+<div class="l code">        <i class="k">if</i> (!folderPath.endsWith(<i class="s">"/"</i>)) {</div>
+<div class="l code">            folderPath = folderPath + <i class="s">"/"</i>;</div>
+<div class="l code">        }</div>
+<div class="l code">        String objectKey = folderPath + UUID.randomUUID() + <i class="s">"-"</i> + file.getOriginalFilename();</div>
+<div class="l code">        ossClient.putObject(bucket, objectKey, file.getInputStream());</div>
+<div class="l code">        <i class="k">return</i> objectKey;</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l">    // 创建模拟文件夹</div>
+<div class="l code">    <i class="k">public</i> <i class="k">void</i> createFolder(String folderPath) {</div>
+<div class="l">        // 必须以 / 结尾</div>
+<div class="l code">        <i class="k">if</i> (!folderPath.endsWith(<i class="s">"/"</i>)) {</div>
+<div class="l code">            folderPath = folderPath + <i class="s">"/"</i>;</div>
+<div class="l code">        }</div>
+<div class="l code">        ossClient.putObject(bucket, folderPath, <i class="s">""</i>.getBytes());</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l">    // 递归删除文件夹（目录下所有文件+子目录全部删掉）</div>
+<div class="l code">    <i class="k">public</i> <i class="k">void</i> deleteFolder(String folderPath) {</div>
+<div class="l code">        <i class="k">if</i> (!folderPath.endsWith(<i class="s">"/"</i>)) {</div>
+<div class="l code">            folderPath = folderPath + <i class="s">"/"</i>;</div>
+<div class="l code">        }</div>
+<div class="l code">        ListObjectsV2Request req = <i class="k">new</i> ListObjectsV2Request()</div>
+<div class="l code">                .withBucketName(bucket)</div>
+<div class="l code">                .withPrefix(folderPath)</div>
+<div class="l code">                .withMaxKeys(<i class="n">1000</i>);</div>
+<div class="l code">        ListObjectsV2Result result;</div>
+<div class="l code">        <i class="k">do</i> {</div>
+<div class="l code">            result = ossClient.listObjectsV2(req);</div>
+<div class="l code">            <i class="k">for</i> (OSSObjectSummary summary : result.getObjectSummaries()) {</div>
+<div class="l code">                ossClient.deleteObject(bucket, summary.getKey());</div>
+<div class="l code">            }</div>
+<div class="l code">            req.setContinuationToken(result.getNextContinuationToken());</div>
+<div class="l code">        } <i class="k">while</i> (result.isTruncated());</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l">    // 列出文件夹下所有文件（只当前层级，不递归子目录）</div>
+<div class="l code">    <i class="k">public</i> List&lt;String&gt; listFileInFolder(String folderPath) {</div>
+<div class="l code">        <i class="k">if</i> (!folderPath.endsWith(<i class="s">"/"</i>)) {</div>
+<div class="l code">            folderPath = folderPath + <i class="s">"/"</i>;</div>
+<div class="l code">        }</div>
+<div class="l code">        List&lt;String&gt; keyList = <i class="k">new</i> ArrayList&lt;&gt;();</div>
+<div class="l code">        ListObjectsV2Request req = <i class="k">new</i> ListObjectsV2Request()</div>
+<div class="l code">                .withBucketName(bucket)</div>
+<div class="l code">                .withPrefix(folderPath)</div>
+<div class="l">                .withDelimiter("/") // 加delimiter，实现只看当前层，子文件夹作为commonPrefix</div>
+<div class="l code">                .withMaxKeys(<i class="n">1000</i>);</div>
+<div class="l code">        ListObjectsV2Result result;</div>
+<div class="l code">        <i class="k">do</i> {</div>
+<div class="l code">            result = ossClient.listObjectsV2(req);</div>
+<div class="l code">            <i class="k">for</i> (OSSObjectSummary summary : result.getObjectSummaries()) {</div>
+<div class="l code">                keyList.add(summary.getKey());</div>
+<div class="l code">            }</div>
+<div class="l code">            req.setContinuationToken(result.getNextContinuationToken());</div>
+<div class="l code">        } <i class="k">while</i> (result.isTruncated());</div>
+<div class="l code">        <i class="k">return</i> keyList;</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l">    // 列出子文件夹（当前目录下的子文件夹）</div>
+<div class="l code">    <i class="k">public</i> List&lt;String&gt; listSubFolder(String folderPath) {</div>
+<div class="l code">        <i class="k">if</i> (!folderPath.endsWith(<i class="s">"/"</i>)) {</div>
+<div class="l code">            folderPath = folderPath + <i class="s">"/"</i>;</div>
+<div class="l code">        }</div>
+<div class="l code">        List&lt;String&gt; subFolderList = <i class="k">new</i> ArrayList&lt;&gt;();</div>
+<div class="l code">        ListObjectsV2Request req = <i class="k">new</i> ListObjectsV2Request()</div>
+<div class="l code">                .withBucketName(bucket)</div>
+<div class="l code">                .withPrefix(folderPath)</div>
+<div class="l code">                .withDelimiter(<i class="s">"/"</i>)</div>
+<div class="l code">                .withMaxKeys(<i class="n">1000</i>);</div>
+<div class="l code">        ListObjectsV2Result result;</div>
+<div class="l code">        <i class="k">do</i> {</div>
+<div class="l code">            result = ossClient.listObjectsV2(req);</div>
+<div class="l code">            subFolderList.addAll(result.getCommonPrefixes());</div>
+<div class="l code">            req.setContinuationToken(result.getNextContinuationToken());</div>
+<div class="l code">        } <i class="k">while</i> (result.isTruncated());</div>
+<div class="l code">        <i class="k">return</i> subFolderList;</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l">    // 预览 -- 临时访问链接 -- 有效期</div>
+<div class="l code">    <i class="k">public</i> String generatePresignedUrl(String objectKey, <i class="k">long</i> expireSeconds) {</div>
+<div class="l code">        Date expireDate = <i class="k">new</i> Date(System.currentTimeMillis() + expireSeconds * <i class="n">1000</i>);</div>
+<div class="l code">        GeneratePresignedUrlRequest request = <i class="k">new</i> GeneratePresignedUrlRequest(bucket, objectKey);</div>
+<div class="l code">        request.setExpiration(expireDate);</div>
+<div class="l code">        URL url = ossClient.generatePresignedUrl(request);</div>
+<div class="l code">        <i class="k">return</i> url.toString();</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l">    // 下载</div>
+<div class="l code">    <i class="k">public</i> InputStream download(String objectKey) {</div>
+<div class="l code">        OSSObject object = ossClient.getObject(bucket, objectKey);</div>
+<div class="l code">        <i class="k">return</i> object.getObjectContent();</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l">    // 删除单个文件</div>
+<div class="l code">    <i class="k">public</i> <i class="k">void</i> delete(String objectKey) {</div>
+<div class="l code">        ossClient.deleteObject(bucket, objectKey);</div>
+<div class="l code">    }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l e"></div>
+<div class="l code"><i class="c">// Controller </i></div>
+<div class="l code">@RestController</div>
+<div class="l code">@RequestMapping(<i class="s">"/files"</i>)</div>
+<div class="l code"><i class="k">public</i> <i class="k">class</i> FileController {</div>
+<div class="l e"></div>
+<div class="l code">    <i class="k">private</i> <i class="k">final</i> OssService ossService;</div>
+<div class="l e"></div>
+<div class="l code">    <i class="k">public</i> FileController(OssService ossService) {</div>
+<div class="l code">        <i class="k">this</i>.ossService = ossService;</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l">    // 普通上传</div>
+<div class="l code">    @PostMapping</div>
+<div class="l code">    <i class="k">public</i> String upload(@RequestParam(<i class="s">"file"</i>) MultipartFile file) <i class="k">throws</i> IOException {</div>
+<div class="l code">        <i class="k">return</i> ossService.upload(file);</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l">    // 上传到指定文件夹</div>
+<div class="l code">    @PostMapping(<i class="s">"/folder-upload"</i>)</div>
+<div class="l code">    <i class="k">public</i> String uploadToFolder(@RequestParam(<i class="s">"file"</i>) MultipartFile file,</div>
+<div class="l code">                                 @RequestParam(<i class="s">"folderPath"</i>) String folderPath) <i class="k">throws</i> IOException {</div>
+<div class="l code">        <i class="k">return</i> ossService.uploadToFolder(file, folderPath);</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l">    // 创建文件夹</div>
+<div class="l code">    @PostMapping(<i class="s">"/folder"</i>)</div>
+<div class="l code">    <i class="k">public</i> <i class="k">void</i> createFolder(@RequestParam(<i class="s">"folderPath"</i>) String folderPath) {</div>
+<div class="l code">        ossService.createFolder(folderPath);</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l">    // 删除文件夹（递归清空）</div>
+<div class="l code">    @DeleteMapping(<i class="s">"/folder"</i>)</div>
+<div class="l code">    <i class="k">public</i> <i class="k">void</i> deleteFolder(@RequestParam(<i class="s">"folderPath"</i>) String folderPath) {</div>
+<div class="l code">        ossService.deleteFolder(folderPath);</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l">    // 查询文件夹内文件列表</div>
+<div class="l code">    @GetMapping(<i class="s">"/folder/files"</i>)</div>
+<div class="l code">    <i class="k">public</i> List&lt;String&gt; listFile(@RequestParam(<i class="s">"folderPath"</i>) String folderPath) {</div>
+<div class="l code">        <i class="k">return</i> ossService.listFileInFolder(folderPath);</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l">    // 查询文件夹下子文件夹</div>
+<div class="l code">    @GetMapping(<i class="s">"/folder/sub"</i>)</div>
+<div class="l code">    <i class="k">public</i> List&lt;String&gt; listSubFolder(@RequestParam(<i class="s">"folderPath"</i>) String folderPath) {</div>
+<div class="l code">        <i class="k">return</i> ossService.listSubFolder(folderPath);</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l">    // 预览</div>
+<div class="l code">    @GetMapping(<i class="s">"/presigned-url"</i>)</div>
+<div class="l code">    <i class="k">public</i> String getPresignedUrl(@RequestParam String objectKey,</div>
+<div class="l code">                                  @RequestParam(defaultValue = <i class="s">"1800"</i>) <i class="k">long</i> expireSeconds) {</div>
+<div class="l code">        <i class="k">return</i> ossService.generatePresignedUrl(objectKey, expireSeconds);</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l">    // 下载</div>
+<div class="l code">    @GetMapping(<i class="s">"/download"</i>)</div>
+<div class="l code">    <i class="k">public</i> <i class="k">void</i> download(@RequestParam String objectKey, HttpServletResponse response) <i class="k">throws</i> IOException {</div>
+<div class="l code">        <i class="k">try</i> (InputStream input = ossService.download(objectKey)) {</div>
+<div class="l code">            response.setContentType(<i class="s">"application/octet-stream"</i>);</div>
+<div class="l code">            response.setHeader(<i class="s">"Content-Disposition"</i>, <i class="s">"attachment; filename=\"download\""</i>);</div>
+<div class="l code">            input.transferTo(response.getOutputStream());</div>
+<div class="l code">        }</div>
+<div class="l code">    }</div>
+<div class="l e"></div>
+<div class="l">    // 删除单个文件</div>
+<div class="l code">    @DeleteMapping</div>
+<div class="l code">    <i class="k">public</i> <i class="k">void</i> delete(@RequestParam String objectKey) {</div>
+<div class="l code">        ossService.delete(objectKey);</div>
+<div class="l code">    }</div>
+<div class="l code">}</div>
+<div class="l e"></div>
+<div class="l code">  /*</div>
+<div class="l">  上传注意文件大小限制</div>
+<div class="l h3 code">  spring:</div>
+<div class="l h3 code">    servlet:</div>
+<div class="l h3 code">      multipart:</div>
+<div class="l code">        max-file-size: 10MB</div>
+<div class="l code">        max-request-size: 10MB </div>
+<div class="l code">  */</div>
+  </article>
+</main>
+<script>
+(function(){
+ var r=document.documentElement,b=document.querySelector('.tg');
+ function paint(){b.textContent=r.dataset.theme==='dark'?'☀':'☾';}
+ try{var t=localStorage.getItem('cv2-theme');if(t)r.dataset.theme=t;}catch(e){}
+ paint();
+ b.addEventListener('click',function(){
+   r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint();
+   try{localStorage.setItem('cv2-theme',r.dataset.theme);}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>
