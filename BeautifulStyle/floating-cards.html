@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>多卡片抖动 · 倾角 · 视差 —— 纯 Tailwind 示例</title>
+
+    <!-- Tailwind CSS 4 浏览器版：所有工具类 + 任意值语法开箱可用，无需构建、无需 node_modules -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <style>
+      /* ============================================================
+         1) 注册角度变量
+         不注册的 CSS 变量是"离散值"，改一下就瞬间跳变；
+         注册成 <angle> 之后它才参与 transition，才能平滑摆正。
+         ============================================================ */
+      @property --r {
+        syntax: "<angle>";
+        inherits: false;
+        initial-value: 0deg;
+      }
+
+      :root {
+        --amp-k: 1;    /* 抖动幅度倍率，1 = ±1deg */
+        --rot-k: 1;    /* 倾角倍率，0 = 全部摆正 */
+        --dur: 5.2s;   /* 抖动周期 */
+      }
+
+      /* ============================================================
+         2) 外层 figure：animation 负责「静态倾角 + 抖动」
+         注意：--r 必须在这里用 CSS 声明，不能写进 inline style。
+         inline 优先级比样式表高，写 inline 的话 :hover 的 --r:0deg 会失效。
+         所以 inline 只放 --r0（目标倾角），CSS 里换算成 --r。
+         ============================================================ */
+      .wobble {
+        --r: calc(var(--r0, 0deg) * var(--rot-k));
+        --amp: calc(1deg * var(--amp-k));
+        z-index: var(--zi, 1);
+        transition: --r 420ms cubic-bezier(0.22, 1, 0.36, 1);
+        animation: card-wobble var(--dur) ease-in-out infinite;
+      }
+
+      .wobble:hover {
+        --r: 0deg; /* 悬停平滑摆正 */
+        animation-play-state: paused; /* 暂停抖动，否则和抬升打架 */
+        z-index: 40;
+      }
+
+      /* ============================================================
+         3) 中层 div：translateZ 负责景深（谁离屏幕近，谁看起来更大）
+         ============================================================ */
+      .depth {
+        transform: translateZ(var(--z, 0px));
+      }
+
+      /* ============================================================
+         4) 抖动本体：旋转 + 上下浮动 + 轻微俯仰，三样一起才"柔"
+         只改 rotate 会像抽搐，加了 translate3d 和 rotateX 才像被风吹。
+         ============================================================ */
+      @keyframes card-wobble {
+        0%,
+        100% {
+          transform: rotate(var(--r)) translate3d(0, 0, 0) rotateX(0deg);
+        }
+        25% {
+          transform: rotate(calc(var(--r) + var(--amp))) translate3d(0, -2px, 0) rotateX(1.2deg);
+        }
+        50% {
+          transform: rotate(calc(var(--r) - var(--amp) * 0.6)) translate3d(0, 1px, 0)
+            rotateX(-0.8deg);
+        }
+        75% {
+          transform: rotate(calc(var(--r) + var(--amp) * 0.35)) translate3d(0, -1px, 0)
+            rotateX(0.5deg);
+        }
+      }
+
+      /* 无障碍：系统开了「减少动态效果」就只保留静态倾角 */
+      @media (prefers-reduced-motion: reduce) {
+        .wobble {
+          animation: none;
+          transform: rotate(var(--r));
+        }
+      }
+
+      /* 背景光斑 */
+      .blob {
+        filter: blur(70px);
+        opacity: 0.5;
+      }
+
+      input[type="range"] {
+        accent-color: #0ea5e9;
+      }
+    </style>
+  </head>
+
+  <body class="min-h-screen overflow-x-hidden bg-[#0b1020] text-white antialiased">
+    <!-- 背景：径向渐变 + 两个模糊光斑 + 细点阵，纯 Tailwind 任意值 -->
+    <div class="pointer-events-none fixed inset-0 -z-10">
+      <div
+        class="absolute inset-0 bg-[radial-gradient(120%_90%_at_20%_0%,#1e3a8a_0%,#0b1020_55%,#05070f_100%)]"
+      ></div>
+      <div class="blob absolute -left-24 top-10 h-72 w-72 rounded-full bg-sky-500/50"></div>
+      <div class="blob absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-fuchsia-500/40"></div>
+      <div
+        class="absolute inset-0 opacity-[0.06] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:22px_22px]"
+      ></div>
+    </div>
+
+    <main class="mx-auto max-w-5xl px-4 py-10">
+      <header class="text-center">
+        <h1 class="text-xl font-semibold tracking-tight">多卡片抖动 · 倾角 · 视差</h1>
+        <p class="mt-1 text-sm text-white/50">
+          纯 Tailwind 工具类 + 三段自定义 CSS，没有 GSAP / framer-motion
+        </p>
+      </header>
+
+      <!-- ============================================================
+           舞台：外层给 perspective，内层给 preserve-3d
+           鼠标移动时用 JS 只改内层的 rotateX / rotateY
+           ============================================================ -->
+      <section
+        id="stage"
+        class="flex w-full items-start justify-center gap-2 px-2 py-14 [perspective:1200px] sm:gap-6"
+      >
+        <div
+          id="stage-inner"
+          class="flex items-start justify-center [transform-style:preserve-3d] transition-transform duration-300 ease-out"
+        >
+          <!-- ================= 卡片 1 ================= -->
+          <figure
+            class="wobble group/card relative shrink-0 select-none will-change-transform"
+            style="--r0: -3deg; --zi: 3; animation-delay: 0s"
+          >
+            <div class="depth" style="--z: 0px">
+              <div
+                class="plate w-[150px] rounded-2xl bg-white p-2 pb-4 shadow-[0_18px_36px_-14px_rgba(3,20,60,0.75)] ring-1 ring-white/60 transition-[transform,box-shadow] duration-300 ease-out group-hover/card:-translate-y-3 group-hover/card:scale-[1.05] group-hover/card:shadow-[0_30px_56px_-16px_rgba(3,20,60,0.85)] sm:w-[196px]"
+              >
+                <div
+                  class="relative aspect-[4/3] overflow-hidden rounded-xl bg-gradient-to-br from-sky-200 via-indigo-200 to-rose-200"
+                >
+                  <img
+                    src="frontend/public/characters/char-01.png"
+                    alt=""
+                    class="h-full w-full object-cover"
+                    onerror="this.remove()"
+                  />
+                  <span
+                    class="absolute bottom-1.5 right-1.5 rounded-md bg-sky-500/95 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white ring-1 ring-white/50"
+                    >6张</span
+                  >
+                </div>
+
+                <!-- 顶部夹子：绝对定位相对 figure（figure 才有 relative） -->
+                <span
+                  class="absolute -top-1.5 left-1/2 h-3 w-9 -translate-x-1/2 rounded-full bg-white/85 shadow-[0_1px_2px_rgba(0,0,0,0.25)] ring-1 ring-black/5"
+                ></span>
+
+                <figcaption class="absolute inset-x-0 top-full pt-3 text-center">
+                  <p
+                    class="text-[13px] font-medium text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]"
+                  >
+                    春日影像
+                  </p>
+                  <p class="mt-0.5 text-[10px] tabular-nums text-white/55">2026-11-24 14:35:28</p>
+                </figcaption>
+              </div>
+            </div>
+          </figure>
+
+          <!-- ================= 卡片 2（中间，略微靠前 + 相位错开） ================= -->
+          <figure
+            class="-ml-2 wobble group/card relative shrink-0 select-none will-change-transform sm:-ml-4"
+            style="--r0: 1deg; --zi: 4; animation-delay: -0.9s"
+          >
+            <div class="depth" style="--z: 26px">
+              <div
+                class="plate w-[150px] rounded-2xl bg-white p-2 pb-4 shadow-[0_18px_36px_-14px_rgba(3,20,60,0.75)] ring-1 ring-white/60 transition-[transform,box-shadow] duration-300 ease-out group-hover/card:-translate-y-3 group-hover/card:scale-[1.05] group-hover/card:shadow-[0_30px_56px_-16px_rgba(3,20,60,0.85)] sm:w-[196px]"
+              >
+                <div
+                  class="relative aspect-[4/3] overflow-hidden rounded-xl bg-gradient-to-br from-indigo-200 via-sky-100 to-blue-300"
+                >
+                  <img
+                    src="frontend/public/characters/char-02.png"
+                    alt=""
+                    class="h-full w-full object-cover"
+                    onerror="this.remove()"
+                  />
+                  <span
+                    class="absolute bottom-1.5 right-1.5 rounded-md bg-sky-500/95 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white ring-1 ring-white/50"
+                    >7张</span
+                  >
+                </div>
+
+                <span
+                  class="absolute -top-1.5 left-1/2 h-3 w-9 -translate-x-1/2 rounded-full bg-white/85 shadow-[0_1px_2px_rgba(0,0,0,0.25)] ring-1 ring-black/5"
+                ></span>
+
+                <figcaption class="absolute inset-x-0 top-full pt-3 text-center">
+                  <p
+                    class="text-[13px] font-medium text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]"
+                  >
+                    日常随拍
+                  </p>
+                  <p class="mt-0.5 text-[10px] tabular-nums text-white/55">2026-11-24 14:35:28</p>
+                </figcaption>
+              </div>
+            </div>
+          </figure>
+
+          <!-- ================= 卡片 3 ================= -->
+          <figure
+            class="-ml-2 wobble group/card relative shrink-0 select-none will-change-transform sm:-ml-4"
+            style="--r0: 2.5deg; --zi: 2; animation-delay: -1.8s"
+          >
+            <div class="depth" style="--z: 8px">
+              <div
+                class="plate w-[150px] rounded-2xl bg-white p-2 pb-4 shadow-[0_18px_36px_-14px_rgba(3,20,60,0.75)] ring-1 ring-white/60 transition-[transform,box-shadow] duration-300 ease-out group-hover/card:-translate-y-3 group-hover/card:scale-[1.05] group-hover/card:shadow-[0_30px_56px_-16px_rgba(3,20,60,0.85)] sm:w-[196px]"
+              >
+                <div
+                  class="relative aspect-[4/3] overflow-hidden rounded-xl bg-gradient-to-br from-rose-200 via-fuchsia-200 to-sky-200"
+                >
+                  <img
+                    src="frontend/public/characters/char-01.png"
+                    alt=""
+                    class="h-full w-full object-cover"
+                    onerror="this.remove()"
+                  />
+                  <span
+                    class="absolute bottom-1.5 right-1.5 rounded-md bg-sky-500/95 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white ring-1 ring-white/50"
+                    >6张</span
+                  >
+                </div>
+
+                <span
+                  class="absolute -top-1.5 left-1/2 h-3 w-9 -translate-x-1/2 rounded-full bg-white/85 shadow-[0_1px_2px_rgba(0,0,0,0.25)] ring-1 ring-black/5"
+                ></span>
+
+                <figcaption class="absolute inset-x-0 top-full pt-3 text-center">
+                  <p
+                    class="text-[13px] font-medium text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]"
+                  >
+                    冬日回忆
+                  </p>
+                  <p class="mt-0.5 text-[10px] tabular-nums text-white/55">2026-11-24 14:35:28</p>
+                </figcaption>
+              </div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           参数面板：滑块直接改 CSS 变量，实时看效果
+           ============================================================ -->
+      <section
+        class="mx-auto mt-2 grid max-w-lg grid-cols-2 gap-x-8 gap-y-5 rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur"
+      >
+        <label class="block text-xs text-white/70">
+          抖动幅度 <span id="v-amp" class="ml-1 text-sky-300">1.0×</span>
+          <input id="amp" type="range" min="0" max="2" step="0.1" value="1" class="mt-2 w-full" />
+        </label>
+
+        <label class="block text-xs text-white/70">
+          周期 <span id="v-dur" class="ml-1 text-sky-300">5.2s</span>
+          <input id="dur" type="range" min="3" max="9" step="0.2" value="5.2" class="mt-2 w-full" />
+        </label>
+
+        <label class="block text-xs text-white/70">
+          倾角倍率 <span id="v-rot" class="ml-1 text-sky-300">1.0×</span>
+          <input id="rot" type="range" min="0" max="1.5" step="0.1" value="1" class="mt-2 w-full" />
+        </label>
+
+        <label class="block text-xs text-white/70">
+          视差强度 <span id="v-tilt" class="ml-1 text-sky-300">8°</span>
+          <input id="tilt" type="range" min="0" max="16" step="1" value="8" class="mt-2 w-full" />
+        </label>
+      </section>
+
+      <!-- 结构说明 -->
+      <section class="mx-auto mt-8 max-w-lg space-y-3 text-[12px] leading-relaxed text-white/45">
+        <p>
+          <span class="text-white/80">figure.wobble</span> → animation：静态倾角 <code
+            class="rounded bg-white/10 px-1"
+            >rotate(var(--r))</code
+          >
+          + 周期抖动
+        </p>
+        <p>
+          <span class="text-white/80">div.depth</span> → <code class="rounded bg-white/10 px-1"
+            >translateZ()</code
+          >
+          景深，中间卡 26px 最靠前
+        </p>
+        <p>
+          <span class="text-white/80">div.plate</span> → transition：hover 抬升 / 放大 / 阴影加深
+        </p>
+        <p class="pt-1 text-white/30">
+          三层必须分开：transform 是覆盖而非叠加，写在同一元素上只保留最后一个。
+        </p>
+      </section>
+    </main>
+
+    <script>
+      /* ---------- 鼠标视差：只改内层的 rotateX / rotateY ---------- */
+      const stage = document.getElementById("stage");
+      const inner = document.getElementById("stage-inner");
+      let tilt = 8;
+      let raf = 0;
+
+      stage.addEventListener("pointermove", (e) => {
+        if (tilt === 0) return;
+        const r = stage.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5; // -0.5 ~ 0.5
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          inner.style.transform = `rotateX(${(-py * tilt).toFixed(2)}deg) rotateY(${(
+            px *
+            tilt *
+            2
+          ).toFixed(2)}deg)`;
+        });
+      });
+
+      stage.addEventListener("pointerleave", () => {
+        cancelAnimationFrame(raf);
+        inner.style.transform = "rotateX(0deg) rotateY(0deg)";
+      });
+
+      /* ---------- 滑块 → CSS 变量 ---------- */
+      const root = document.documentElement;
+
+      const amp = document.getElementById("amp");
+      amp.addEventListener("input", () => {
+        root.style.setProperty("--amp-k", amp.value);
+        document.getElementById("v-amp").textContent = Number(amp.value).toFixed(1) + "×";
+      });
+
+      const dur = document.getElementById("dur");
+      dur.addEventListener("input", () => {
+        root.style.setProperty("--dur", dur.value + "s");
+        document.getElementById("v-dur").textContent = dur.value + "s";
+      });
+
+      const rot = document.getElementById("rot");
+      rot.addEventListener("input", () => {
+        root.style.setProperty("--rot-k", rot.value);
+        document.getElementById("v-rot").textContent = Number(rot.value).toFixed(1) + "×";
+      });
+
+      const tiltEl = document.getElementById("tilt");
+      tiltEl.addEventListener("input", () => {
+        tilt = Number(tiltEl.value);
+        document.getElementById("v-tilt").textContent = tilt + "°";
+        if (tilt === 0) inner.style.transform = "rotateX(0deg) rotateY(0deg)";
+      });
+    </script>
+  </body>
+</html>

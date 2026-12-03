@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>可拖拽 + 可缩放的悬浮面板 —— 纯 Tailwind + 原生 JS 示例</title>
+
+    <!-- Tailwind 4 浏览器版：工具类 + 任意值语法开箱可用，无需构建 -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <style>
+      /* 拖拽时的细节：全局禁选 + 禁用触摸滚动抢夺指针 */
+      .is-dragging,
+      .is-dragging * {
+        user-select: none !important;
+        cursor: grabbing !important;
+      }
+
+      /* 玻璃质感面板的兜底（Tailwind 里也写了，这里只是强调 backdrop-filter 需要背景透明） */
+      .panel {
+        backdrop-filter: blur(18px) saturate(140%);
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
+      }
+
+      /* 滚动条只在内容区出现，别让 resize 时页面跟着抖 */
+      .panel-scroll {
+        scrollbar-width: thin;
+      }
+
+      input[type="range"] {
+        accent-color: #0ea5e9;
+      }
+    </style>
+  </head>
+
+  <body class="min-h-screen overflow-hidden bg-[#0b1020] text-slate-100 antialiased">
+    <!-- ===== 背景 ===== -->
+    <div class="pointer-events-none fixed inset-0 -z-10">
+      <div
+        class="absolute inset-0 bg-[radial-gradient(120%_90%_at_15%_0%,#1e3a8a_0%,#0b1020_55%,#05070f_100%)]"
+      ></div>
+      <div class="absolute -left-24 top-8 h-72 w-72 rounded-full bg-sky-500/40 blur-[70px]"></div>
+      <div class="absolute -right-16 bottom-0 h-80 w-80 rounded-full bg-fuchsia-500/30 blur-[70px]"></div>
+      <div
+        class="absolute inset-0 opacity-[0.06] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:22px_22px]"
+      ></div>
+    </div>
+
+    <!-- ===== 页面主体（只是陪衬，用来观察面板浮在上层） ===== -->
+    <main class="mx-auto max-w-3xl px-6 py-16">
+      <h1 class="text-2xl font-semibold tracking-tight">可拖拽 · 可缩放 悬浮面板</h1>
+      <p class="mt-2 text-sm leading-relaxed text-white/55">
+        点左下角按钮打开面板。拖标题栏移动，拖八个边角缩放，双击标题栏折叠，Esc 关闭。
+        面板位置和尺寸会存进 localStorage，刷新后还原。
+      </p>
+
+      <div class="mt-10 grid gap-4 sm:grid-cols-2">
+        <div class="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+          <p class="text-xs font-semibold text-sky-300">1 · 指针捕获</p>
+          <p class="mt-2 text-sm leading-relaxed text-white/60">
+            <code class="rounded bg-white/10 px-1">setPointerCapture</code>
+            之后，鼠标移出元素、移出窗口，事件仍然回到拖拽起点元素，不需要挂 window 监听。
+          </p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+          <p class="text-xs font-semibold text-sky-300">2 · 一次 rAF 写一次样式</p>
+          <p class="mt-2 text-sm leading-relaxed text-white/60">
+            pointermove 每秒触发上百次，直接写 style 会疯狂重排。攒到
+            <code class="rounded bg-white/10 px-1">requestAnimationFrame</code> 里统一写。
+          </p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+          <p class="text-xs font-semibold text-sky-300">3 · 八向缩放的锚点</p>
+          <p class="mt-2 text-sm leading-relaxed text-white/60">
+            拖左边 = <code class="rounded bg-white/10 px-1">x</code> 增加、宽度减小；拖右边只改宽度。方向对了才不会反着跳。
+          </p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+          <p class="text-xs font-semibold text-sky-300">4 · 边界钳制</p>
+          <p class="mt-2 text-sm leading-relaxed text-white/60">
+            任何时候都不许整块飞出视窗，缩到最小尺寸时要反向补偿坐标，否则面板会“跑”。
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===================== 悬浮面板 ===================== -->
+    <div
+      id="panel"
+      class="panel fixed z-40 flex flex-col overflow-hidden rounded-3xl bg-white/90 ring-1 ring-black/5 shadow-[0_24px_60px_-18px_rgba(2,12,40,0.65)]"
+      style="left: 24px; top: 200px; width: 320px; height: 460px"
+      aria-hidden="true"
+    >
+      <!-- 标题栏：唯一可拖动的地方 -->
+      <header
+        id="drag-handle"
+        class="flex shrink-0 cursor-grab items-center gap-2 border-b border-slate-200/80 px-4 py-3 text-slate-700 active:cursor-grabbing"
+        style="touch-action: none"
+      >
+        <span class="h-2 w-2 rounded-full bg-rose-400"></span>
+        <span class="h-2 w-2 rounded-full bg-amber-400"></span>
+        <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+
+        <span class="ml-2 text-[13px] font-semibold">小组件盒</span>
+        <span
+          id="size-tip"
+          class="ml-auto rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-slate-500"
+          >320×460</span
+        >
+
+        <button
+          id="collapse-btn"
+          type="button"
+          title="折叠 / 展开"
+          class="grid h-6 w-6 place-items-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+        >
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M2 4.5L6 8.5L10 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+        <button
+          id="close-btn"
+          type="button"
+          title="关闭"
+          class="grid h-6 w-6 place-items-center rounded-md text-slate-400 transition hover:bg-rose-50 hover:text-rose-500"
+        >
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M3 3L9 9M9 3L3 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+      </header>
+
+      <!-- 内容区：min-h-0 是关键，否则 flex 子项无法滚动 -->
+      <div class="panel-scroll min-h-0 flex-1 overflow-auto overscroll-contain p-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 p-3 text-white">
+            <p class="text-[11px] opacity-80">今日访客</p>
+            <p class="mt-1 text-xl font-semibold tabular-nums">1,284</p>
+          </div>
+          <div class="rounded-xl bg-gradient-to-br from-rose-400 to-fuchsia-500 p-3 text-white">
+            <p class="text-[11px] opacity-80">文章总数</p>
+            <p class="mt-1 text-xl font-semibold tabular-nums">216</p>
+          </div>
+          <div class="rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 p-3 text-white">
+            <p class="text-[11px] opacity-80">说说</p>
+            <p class="mt-1 text-xl font-semibold tabular-nums">89</p>
+          </div>
+          <div class="rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 p-3 text-white">
+            <p class="text-[11px] opacity-80">友链</p>
+            <p class="mt-1 text-xl font-semibold tabular-nums">32</p>
+          </div>
+        </div>
+
+        <p class="mt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">最近动态</p>
+        <ul class="mt-2 space-y-2">
+          <li class="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2">
+            <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-sky-500"></span>
+            <span class="truncate text-[12px] text-slate-600">把右下角立绘换成了透明 PNG</span>
+          </li>
+          <li class="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2">
+            <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500"></span>
+            <span class="truncate text-[12px] text-slate-600">修正了 5173 端口被占用的问题</span>
+          </li>
+          <li class="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2">
+            <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500"></span>
+            <span class="truncate text-[12px] text-slate-600">新增卡片抖动组件</span>
+          </li>
+          <li class="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2">
+            <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500"></span>
+            <span class="truncate text-[12px] text-slate-600">MySQL 换到 3308 端口</span>
+          </li>
+        </ul>
+
+        <label class="mt-4 block text-[11px] text-slate-400">
+          亮度
+          <input type="range" min="0" max="100" value="60" class="mt-1 w-full" />
+        </label>
+
+        <p class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-700">
+          缩放面板试试：网格、列表、输入框全部跟着重排，不用写一行响应式代码。
+        </p>
+      </div>
+
+      <!-- ===== 八个缩放热区 =====
+           边：6px 宽；角：16px 见方。
+           data-dir 决定缩放方向的符号，JS 里只算一次。 -->
+      <div data-dir="n" class="absolute inset-x-3 top-0 z-10 h-1.5 cursor-ns-resize" style="touch-action: none"></div>
+      <div data-dir="s" class="absolute inset-x-3 bottom-0 z-10 h-1.5 cursor-ns-resize" style="touch-action: none"></div>
+      <div data-dir="w" class="absolute inset-y-3 left-0 z-10 w-1.5 cursor-ew-resize" style="touch-action: none"></div>
+      <div data-dir="e" class="absolute inset-y-3 right-0 z-10 w-1.5 cursor-ew-resize" style="touch-action: none"></div>
+
+      <div data-dir="nw" class="absolute left-0 top-0 z-20 h-4 w-4 cursor-nwse-resize" style="touch-action: none"></div>
+      <div data-dir="ne" class="absolute right-0 top-0 z-20 h-4 w-4 cursor-nesw-resize" style="touch-action: none"></div>
+      <div data-dir="sw" class="absolute bottom-0 left-0 z-20 h-4 w-4 cursor-nesw-resize" style="touch-action: none"></div>
+      <div data-dir="se" class="absolute bottom-0 right-0 z-20 h-4 w-4 cursor-nwse-resize" style="touch-action: none">
+        <!-- 右下角视觉提示 -->
+        <svg class="absolute bottom-1 right-1 text-slate-400/70" width="10" height="10" viewBox="0 0 10 10" fill="none">
+          <path d="M9 1L1 9M9 5L5 9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- ===================== 左下角悬浮按钮（可拖、可点） ===================== -->
+    <div id="launcher" class="fixed bottom-6 left-6 z-50" style="touch-action: none">
+      <button
+        id="launcher-btn"
+        type="button"
+        title="工具箱（可拖动）"
+        class="grid h-12 w-12 place-items-center rounded-2xl border border-white/40 bg-white/25 text-white shadow-xl backdrop-blur-md transition hover:bg-white/40 active:scale-95"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path
+            d="M4 7h16M4 12h16M4 17h10"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <!-- 操作提示 -->
+    <div class="pointer-events-none fixed bottom-6 right-6 z-30 text-right text-[11px] leading-relaxed text-white/35">
+      <p>拖标题栏移动 · 拖边角缩放</p>
+      <p>双击标题栏折叠 · Esc 关闭</p>
+    </div>
+
+    <script>
+      /* ============================================================
+         0) 状态
+         位置和尺寸全部用「左上角 x/y + 宽高 w/h」这一套模型表达。
+         这是缩放最容易做对的模型：拖左边改 x 和 w，拖右边只改 w。
+         ============================================================ */
+      const MIN_W = 260;
+      const MIN_H = 220;
+      const HEADER_H = 48; // 折叠后只剩标题栏
+      const STORE_KEY = "panel-layout-v1";
+
+      const state = {
+        x: 24,
+        y: 200,
+        w: 320,
+        h: 460,
+        collapsed: false,
+        savedH: 460,
+        open: false,
+      };
+
+      const panel = document.getElementById("panel");
+      const dragHandle = document.getElementById("drag-handle");
+      const sizeTip = document.getElementById("size-tip");
+      const launcher = document.getElementById("launcher");
+      const launcherBtn = document.getElementById("launcher-btn");
+
+      /* ============================================================
+         1) 渲染：所有样式改动都收敛到 paint()
+         用 rAF 合并，一次 pointermove 风暴只触发一次写入。
+         ============================================================ */
+      let rafId = 0;
+      function schedule() {
+        if (rafId) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          paint();
+        });
+      }
+
+      function clamp(v, min, max) {
+        return Math.min(Math.max(v, min), max);
+      }
+
+      function paint() {
+        const h = state.collapsed ? HEADER_H : state.h;
+
+        // 边界钳制：面板整体不许飞出视窗（比视窗大时贴左上）
+        state.w = clamp(state.w, MIN_W, Math.max(MIN_W, window.innerWidth - 16));
+        state.h = clamp(state.h, MIN_H, Math.max(MIN_H, window.innerHeight - 16));
+        state.x = clamp(state.x, 8, Math.max(8, window.innerWidth - state.w - 8));
+        state.y = clamp(state.y, 8, Math.max(8, window.innerHeight - h - 8));
+
+        panel.style.left = state.x + "px";
+        panel.style.top = state.y + "px";
+        panel.style.width = state.w + "px";
+        panel.style.height = h + "px";
+        // 只在折叠动画时挂 transition；拖动/缩放期间必须无过渡，否则会拖出"粘滞感"
+        if (state.animate) panel.style.transition = "height 220ms ease";
+
+        sizeTip.textContent = `${Math.round(state.w)}×${Math.round(h)}`;
+
+        // 折叠时禁掉缩放热区，避免拖出奇怪的状态
+        panel.querySelectorAll("[data-dir]").forEach((el) => {
+          el.style.pointerEvents = state.collapsed ? "none" : "auto";
+        });
+      }
+
+      /* ============================================================
+         2) 通用拖拽骨架
+         setPointerCapture：把后续 pointermove 锁给"按下去的那个元素"，
+         所以鼠标拖到窗口外面也不会丢事件，松手一定收得到 pointerup。
+         ============================================================ */
+      function beginGesture(el, e, onMove, onEnd) {
+        if (e.button !== 0 && e.pointerType === "mouse") return; // 只响应左键
+        e.preventDefault();
+        el.setPointerCapture(e.pointerId);
+        document.body.classList.add("is-dragging");
+        // 手势一开始就关掉过渡：否则折叠时留下的 height transition 会让拖动/缩放发粘
+        panel.style.transition = "none";
+
+        const move = (ev) => onMove(ev);
+        const end = (ev) => {
+          el.removeEventListener("pointermove", move);
+          el.removeEventListener("pointerup", end);
+          el.removeEventListener("pointercancel", end);
+          document.body.classList.remove("is-dragging");
+          if (el.hasPointerCapture?.(ev.pointerId)) el.releasePointerCapture(ev.pointerId);
+          onEnd?.(ev);
+        };
+
+        el.addEventListener("pointermove", move);
+        el.addEventListener("pointerup", end);
+        el.addEventListener("pointercancel", end);
+      }
+
+      /* ============================================================
+         3) 移动面板：拖标题栏
+         ============================================================ */
+      let moveStart = null;
+
+      dragHandle.addEventListener("pointerdown", (e) => {
+        // 标题栏里的按钮不算拖动起点
+        if (e.target.closest("button")) return;
+        moveStart = { px: e.clientX, py: e.clientY, x: state.x, y: state.y };
+        beginGesture(dragHandle, e, onMove, onMoveEnd);
+      });
+
+      function onMove(e) {
+        const dx = e.clientX - moveStart.px;
+        const dy = e.clientY - moveStart.py;
+        state.x = moveStart.x + dx;
+        state.y = moveStart.y + dy;
+        schedule(); // 本帧只写一次 style
+      }
+
+      function onMoveEnd() {
+        moveStart = null;
+        saveLayout();
+      }
+
+      /* ============================================================
+         4) 缩放：八个方向只算一次符号
+         e/s 改宽高，w/n 同时改坐标（锚定对边），这就是"从左上角拖"和
+         "从右下角拖"手感不同的根本原因。
+         ============================================================ */
+      const dirSign = {
+        n: { dx: 0, dy: -1 },
+        s: { dx: 0, dy: 1 },
+        w: { dx: -1, dy: 0 },
+        e: { dx: 1, dy: 0 },
+        nw: { dx: -1, dy: -1 },
+        ne: { dx: 1, dy: -1 },
+        sw: { dx: -1, dy: 1 },
+        se: { dx: 1, dy: 1 },
+      };
+
+      let resizeStart = null;
+
+      panel.querySelectorAll("[data-dir]").forEach((handle) => {
+        handle.addEventListener("pointerdown", (e) => {
+          const dir = handle.dataset.dir;
+          const sign = dirSign[dir];
+          resizeStart = {
+            px: e.clientX,
+            py: e.clientY,
+            x: state.x,
+            y: state.y,
+            w: state.w,
+            h: state.h,
+            sign,
+            dir,
+          };
+          beginGesture(handle, e, onResize, onResizeEnd);
+        });
+      });
+
+      function onResize(e) {
+        const s = resizeStart;
+        const dx = e.clientX - s.px;
+        const dy = e.clientY - s.py;
+
+        let { x, y, w, h } = { x: s.x, y: s.y, w: s.w, h: s.h };
+
+        // 右边 / 下边：只长宽
+        if (s.sign.dx === 1) w = s.w + dx;
+        if (s.sign.dy === 1) h = s.h + dy;
+
+        // 左边 / 上边：坐标跟着走，宽高反向
+        if (s.sign.dx === -1) {
+          w = s.w - dx;
+          x = s.x + dx;
+        }
+        if (s.sign.dy === -1) {
+          h = s.h - dy;
+          y = s.y + dy;
+        }
+
+        // —— 最小尺寸补偿 ——
+        // 拖左边缩到最小时，如果只把 w 夹住，x 还停在原处，面板会"抽"一下。
+        // 正确做法：把 x 顶回到「右边缘 - 最小宽度」。
+        if (w < MIN_W) {
+          if (s.sign.dx === -1) x = s.x + s.w - MIN_W;
+          w = MIN_W;
+        }
+        if (h < MIN_H) {
+          if (s.sign.dy === -1) y = s.y + s.h - MIN_H;
+          h = MIN_H;
+        }
+
+        // —— 最大尺寸：不许超出视窗 ——
+        if (s.sign.dx === 1) w = Math.min(w, window.innerWidth - x - 8);
+        if (s.sign.dy === 1) h = Math.min(h, window.innerHeight - y - 8);
+
+        state.x = x;
+        state.y = y;
+        state.w = w;
+        state.h = h;
+        schedule();
+      }
+
+      function onResizeEnd() {
+        resizeStart = null;
+        saveLayout();
+      }
+
+      /* ============================================================
+         5) 开关 / 折叠
+         ============================================================ */
+      function openPanel() {
+        state.open = true;
+        state.collapsed = false;
+        // 初次打开：贴在启动按钮上方
+        if (!state.restored) {
+          state.x = 24;
+          state.h = Math.min(460, window.innerHeight - 120);
+          state.savedH = state.h;
+          state.y = window.innerHeight - 24 - 48 - 12 - state.h;
+        }
+        panel.setAttribute("aria-hidden", "false");
+        panel.style.transition = "opacity 200ms ease, transform 200ms ease";
+        panel.style.opacity = "0";
+        panel.style.transform = "translateY(12px) scale(0.98)";
+        paint();
+        requestAnimationFrame(() => {
+          panel.style.opacity = "1";
+          panel.style.transform = "translateY(0) scale(1)";
+        });
+        saveLayout();
+      }
+
+      function closePanel() {
+        state.open = false;
+        panel.style.opacity = "0";
+        panel.style.transform = "translateY(12px) scale(0.98)";
+        panel.setAttribute("aria-hidden", "true");
+        saveLayout();
+      }
+
+      function togglePanel() {
+        state.open ? closePanel() : openPanel();
+      }
+
+      function toggleCollapse() {
+        if (!state.open) return;
+        if (!state.collapsed) {
+          state.savedH = state.h;
+          state.collapsed = true;
+        } else {
+          state.collapsed = false;
+          state.h = state.savedH || 460;
+        }
+        state.animate = true;
+        paint();
+        state.animate = false;
+        saveLayout();
+      }
+
+      document.getElementById("close-btn").addEventListener("click", closePanel);
+      document.getElementById("collapse-btn").addEventListener("click", toggleCollapse);
+      dragHandle.addEventListener("dblclick", (e) => {
+        if (!e.target.closest("button")) toggleCollapse();
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && state.open) closePanel();
+      });
+
+      /* ============================================================
+         6) 启动按钮：既能拖动，也能点击
+         关键：位移超过 4px 才算拖动，否则算点击 —— 否则按一下就抖一下。
+         ============================================================ */
+      let btnStart = null;
+      let btnMoved = false;
+      const btnOffset = { x: 0, y: 0 };
+
+      launcherBtn.addEventListener("pointerdown", (e) => {
+        btnMoved = false;
+        btnStart = { px: e.clientX, py: e.clientY, x: btnOffset.x, y: btnOffset.y };
+        beginGesture(
+          launcherBtn,
+          e,
+          (ev) => {
+            const dx = ev.clientX - btnStart.px;
+            const dy = ev.clientY - btnStart.py;
+            if (!btnMoved && Math.hypot(dx, dy) > 4) btnMoved = true;
+            if (!btnMoved) return;
+            btnOffset.x = btnStart.x + dx;
+            btnOffset.y = btnStart.y + dy;
+            // 阈值之后同样要钳制，别把按钮拖出屏幕再也点不到
+            btnOffset.x = clamp(btnOffset.x, -24, window.innerWidth - 48 - 24);
+            btnOffset.y = clamp(btnOffset.y, -(window.innerHeight - 48 - 24), 24);
+            launcher.style.transform = `translate(${btnOffset.x}px, ${btnOffset.y}px)`;
+          },
+          () => {
+            if (!btnMoved) togglePanel();
+            btnStart = null;
+          },
+        );
+      });
+
+      /* ============================================================
+         7) 记忆布局
+         ============================================================ */
+      function saveLayout() {
+        try {
+          localStorage.setItem(
+            STORE_KEY,
+            JSON.stringify({
+              x: state.x,
+              y: state.y,
+              w: state.w,
+              h: state.h,
+              savedH: state.savedH,
+              collapsed: state.collapsed,
+              open: state.open,
+            }),
+          );
+        } catch {}
+      }
+
+      function restoreLayout() {
+        try {
+          const raw = localStorage.getItem(STORE_KEY);
+          if (!raw) return;
+          const s = JSON.parse(raw);
+          Object.assign(state, s);
+          if (s.open) state.restored = true;
+          return s.open;
+        } catch {}
+        return false;
+      }
+
+      /* ============================================================
+         8) 初始化
+         ============================================================ */
+      const wasOpen = restoreLayout();
+      const forceOpen = new URLSearchParams(location.search).has("open");
+
+      panel.style.opacity = "0";
+      panel.style.transform = "translateY(12px) scale(0.98)";
+      paint();
+
+      if (wasOpen || forceOpen) {
+        state.restored = !!wasOpen;
+        openPanel();
+      }
+
+      // 视窗尺寸变化：只做钳制，不主动改尺寸，符合用户预期
+      window.addEventListener("resize", () => schedule());
+    </script>
+  </body>
+</html>
