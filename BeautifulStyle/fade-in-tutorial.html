@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="zh-CN" class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tailwind CSS 逐渐浮现（scroll fade-in）彻底教学</title>
+
+    <!-- Tailwind 4 浏览器版：类、任意值、data 变体全部开箱可用，不用 build -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <style>
+      /* ① keyframes 必须写在全局 CSS 里，Tailwind 的 animate-[名字] 只是引用它 */
+      @keyframes fade-up {
+        from {
+          opacity: 0;
+          transform: translate3d(0, 26px, 0);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes fade-in-scale {
+        from {
+          opacity: 0;
+          transform: scale(0.94);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* ② 减少动态偏好：系统开了「减少动态效果」就一律直接显示 */
+      @media (prefers-reduced-motion: reduce) {
+        [data-reveal] {
+          opacity: 1 !important;
+          translate: none !important;
+          scale: none !important;
+          filter: none !important;
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+
+      /* ③ 页面自身的排版辅助，跟教学无关 */
+      .demo-grid {
+        background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+        background-size: 18px 18px;
+      }
+      ::selection {
+        background: #bae6fd;
+      }
+    </style>
+
+    <!-- ④ 关掉 JS 时别把内容藏死 -->
+    <noscript>
+      <style>
+        [data-reveal] {
+          opacity: 1 !important;
+          translate: none !important;
+          filter: none !important;
+        }
+      </style>
+    </noscript>
+  </head>
+
+  <body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
+    <!-- ===================== 顶栏 ===================== -->
+    <header class="sticky top-0 z-50 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
+      <div class="mx-auto flex max-w-4xl items-center justify-between gap-4 px-5 py-3">
+        <div class="flex items-center gap-2">
+          <span class="grid h-7 w-7 place-items-center rounded-lg bg-sky-500/10 text-sm">✨</span>
+          <h1 class="text-sm font-bold tracking-tight sm:text-base">Tailwind 逐渐浮现 · 彻底教学</h1>
+        </div>
+        <div class="flex items-center gap-3">
+          <nav class="hidden items-center gap-4 text-xs text-slate-500 md:flex">
+            <a href="#principle" class="transition-colors hover:text-sky-600">原理</a>
+            <a href="#minimal" class="transition-colors hover:text-sky-600">最小实现</a>
+            <a href="#stagger" class="transition-colors hover:text-sky-600">交错</a>
+            <a href="#variants" class="transition-colors hover:text-sky-600">变体</a>
+            <a href="#vue" class="transition-colors hover:text-sky-600">Vue</a>
+            <a href="#pitfalls" class="transition-colors hover:text-sky-600">坑</a>
+          </nav>
+          <button
+            id="replay"
+            type="button"
+            class="rounded-full bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-white transition-transform hover:-translate-y-0.5 hover:bg-slate-800 active:translate-y-0"
+          >
+            ↺ 重播全部动画
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-4xl space-y-16 px-5 py-12">
+      <!-- ===================== 开场 ===================== -->
+      <section data-reveal class="translate-y-6 opacity-0 transition duration-700 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100">
+        <p class="mb-3 inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-[11px] font-medium text-sky-700">
+          fade-in on scroll · 你正在看的这篇就是一个 demo
+        </p>
+        <h2 class="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
+          逐渐浮现，本质只有三件事
+        </h2>
+        <p class="mt-4 text-[15px] leading-7 text-slate-600">
+          这个页面本身就是教学材料：往下滚，看到每一块内容慢慢浮上来，就是下面要讲的机制。全部基于
+          <b class="text-slate-900">Tailwind 状态类 + 一个 IntersectionObserver</b>，没有 AOS、没有 framer-motion、没有一行自定义 keyframes（除了演示 keyframes 的那一节）。
+        </p>
+      </section>
+
+      <!-- ===================== 原理 ===================== -->
+      <section id="principle" class="scroll-mt-24">
+        <div data-reveal class="translate-y-6 opacity-0 transition duration-700 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100">
+          <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">一、原理：初始态 → 触发 → 过渡</h2>
+          <p class="mt-3 text-[15px] leading-7 text-slate-600">
+            任何"浮现"都可以拆成三个独立的部分，缺一个就不成立：
+          </p>
+
+          <div class="mt-6 grid gap-4 sm:grid-cols-3">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5">
+              <div class="mb-2 text-xs font-bold text-sky-600">① 初始态</div>
+              <p class="text-sm leading-6 text-slate-600">元素先"藏起来"：透明 + 位移。</p>
+              <code class="mt-3 block rounded-lg bg-slate-900 px-3 py-2 text-[11.5px] text-slate-100">opacity-0 translate-y-8</code>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-5">
+              <div class="mb-2 text-xs font-bold text-sky-600">② 触发</div>
+              <p class="text-sm leading-6 text-slate-600">什么时候开始播：进入视口。</p>
+              <code class="mt-3 block rounded-lg bg-slate-900 px-3 py-2 text-[11.5px] text-slate-100">data-visible="true"</code>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-5">
+              <div class="mb-2 text-xs font-bold text-sky-600">③ 过渡</div>
+              <p class="text-sm leading-6 text-slate-600">两个状态之间插值多久、什么曲线。</p>
+              <code class="mt-3 block rounded-lg bg-slate-900 px-3 py-2 text-[11.5px] text-slate-100">transition duration-700 ease-out</code>
+            </div>
+          </div>
+
+          <div class="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-5">
+            <p class="text-sm leading-6 text-amber-900">
+              <b>关键认知：</b>Tailwind 只擅长 ① 和 ③（写类），它<b>没有</b>任何"元素进入视口"的能力。
+              ② 必须靠 JS。所谓"纯 Tailwind 实现浮现"，准确说法是
+              <b>"Tailwind 写视觉 + 十几行 IntersectionObserver 写时机"</b>。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== 最小实现 ===================== -->
+      <section id="minimal" class="scroll-mt-24">
+        <div data-reveal class="translate-y-6 opacity-0 transition duration-700 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100">
+          <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">二、最小可用版本（10 行搞定）</h2>
+          <p class="mt-3 text-[15px] leading-7 text-slate-600">
+            下面这块蓝渐变，就是下面这段代码跑出来的。往上滚出去、再滚回来 —— 它不会重播，因为
+            <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[13px] text-slate-700">unobserve</code> 掉了。
+          </p>
+        </div>
+
+        <div
+          data-reveal
+          class="mt-6 translate-y-10 opacity-0 transition duration-700 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100"
+        >
+          <div class="rounded-3xl bg-gradient-to-br from-sky-500 via-indigo-500 to-violet-500 p-8 text-white shadow-xl shadow-indigo-500/20">
+            <p class="text-lg font-bold">我会在你看到它的时候浮现</p>
+            <p class="mt-2 text-sm leading-6 text-white/80">
+              初始 <code class="rounded bg-white/15 px-1.5 py-0.5">opacity-0 translate-y-10</code>，
+              进入视口后加一个 <code class="rounded bg-white/15 px-1.5 py-0.5">data-visible="true"</code>，
+              剩下的交给 <code class="rounded bg-white/15 px-1.5 py-0.5">transition</code>。
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-6 overflow-x-auto rounded-2xl bg-slate-900 p-5 text-[12.5px] leading-relaxed text-slate-100 shadow-lg">
+<pre><code>&lt;!-- 1. 视觉：初始藏起来，data-visible=true 时复原 --&gt;
+&lt;div
+  data-reveal
+  class="translate-y-10 opacity-0 transition duration-700 ease-out
+         data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100"
+&gt;
+  内容
+&lt;/div&gt;
+
+&lt;!-- 2. 时机：进入视口就把 data-visible 设成 true --&gt;
+&lt;script&gt;
+  const io = new IntersectionObserver((entries, obs) =&gt; {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.dataset.visible = "true";  // 触发 ②
+      obs.unobserve(entry.target);            // 只播一次
+    }
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll("[data-reveal]").forEach((el) =&gt; io.observe(el));
+&lt;/script&gt;</code></pre>
+        </div>
+
+        <div class="mt-5 grid gap-4 sm:grid-cols-2">
+          <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <div class="mb-2 text-xs font-bold text-slate-900">为什么用 data 属性而不是 class？</div>
+            <p class="text-sm leading-6 text-slate-600">
+              Tailwind 的 <code class="rounded bg-slate-100 px-1.5 py-0.5">data-[visible=true]:</code> 变体，
+              让你<b>不用为了"已显示"这个状态再写一条 CSS</b>。JS 只改属性，样式全在类里，逻辑和视觉不搅在一起。
+            </p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <div class="mb-2 text-xs font-bold text-slate-900">等价写法：直接切类名</div>
+            <p class="text-sm leading-6 text-slate-600">
+              <code class="rounded bg-slate-100 px-1.5 py-0.5">el.classList.add("opacity-100","translate-y-0")</code>
+              也行，但"去掉哪个、加上哪个"容易漏，属性切换更稳。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== 交错 ===================== -->
+      <section id="stagger" class="scroll-mt-24">
+        <div data-reveal class="translate-y-6 opacity-0 transition duration-700 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100">
+          <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">三、交错浮现（stagger）：延迟就是 <code class="text-base">delay-*</code></h2>
+          <p class="mt-3 text-[15px] leading-7 text-slate-600">
+            首页那种"一块一块依次浮上来"的效果，不是给容器加动画，而是<b>给每个子元素加不同延迟</b>。
+            Tailwind 的 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[13px]">delay-100 / delay-200 / delay-[120ms]</code>
+            直接就是 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[13px]">transition-delay</code>。
+          </p>
+        </div>
+
+        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div data-reveal class="delay-0 translate-y-8 opacity-0 transition duration-700 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div class="text-xs font-bold text-sky-500">delay-0</div>
+              <p class="mt-1 text-sm text-slate-600">第一张</p>
+            </div>
+          </div>
+          <div data-reveal class="delay-100 translate-y-8 opacity-0 transition duration-700 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div class="text-xs font-bold text-sky-500">delay-100</div>
+              <p class="mt-1 text-sm text-slate-600">第二张</p>
+            </div>
+          </div>
+          <div data-reveal class="delay-200 translate-y-8 opacity-0 transition duration-700 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div class="text-xs font-bold text-sky-500">delay-200</div>
+              <p class="mt-1 text-sm text-slate-600">第三张</p>
+            </div>
+          </div>
+          <div data-reveal class="delay-300 translate-y-8 opacity-0 transition duration-700 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div class="text-xs font-bold text-sky-500">delay-300</div>
+              <p class="mt-1 text-sm text-slate-600">第四张</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 overflow-x-auto rounded-2xl bg-slate-900 p-5 text-[12.5px] leading-relaxed text-slate-100 shadow-lg">
+<pre><code>&lt;div class="grid gap-4 sm:grid-cols-4"&gt;
+  &lt;div data-reveal class="delay-0   translate-y-8 opacity-0 transition duration-700 ease-out
+       data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100"&gt;01&lt;/div&gt;
+  &lt;div data-reveal class="delay-100 translate-y-8 opacity-0 transition duration-700 ease-out
+       data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100"&gt;02&lt;/div&gt;
+  &lt;div data-reveal class="delay-200 translate-y-8 opacity-0 transition duration-700 ease-out
+       data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100"&gt;03&lt;/div&gt;
+  &lt;div data-reveal class="delay-300 translate-y-8 opacity-0 transition duration-700 ease-out
+       data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100"&gt;04&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- 列表很长、不想手写 delay 时：用 --i 算 --&gt;
+&lt;li data-reveal style="--i: 5"
+    class="translate-y-6 opacity-0 transition duration-500
+           [transition-delay:calc(var(--i)*80ms)]
+           data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100"&gt;&lt;/li&gt;</code></pre>
+        </div>
+
+        <div class="mt-4 rounded-2xl border border-slate-200 bg-white p-5">
+          <p class="text-sm leading-6 text-slate-600">
+            <b class="text-slate-900">错峰要克制：</b>相邻 60–120ms 最自然；一共 5 个元素最多错开 300–400ms。
+            延迟超过 600ms，用户会觉得"卡了"，而不是"优雅"。
+          </p>
+        </div>
+      </section>
+
+      <!-- ===================== keyframes 版 ===================== -->
+      <section id="keyframes" class="scroll-mt-24">
+        <div data-reveal class="translate-y-6 opacity-0 transition duration-700 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100">
+          <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">四、另一条路：keyframes 动画</h2>
+          <p class="mt-3 text-[15px] leading-7 text-slate-600">
+            用 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[13px]">transition</code> 是"两个状态插值"，
+            用 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[13px]">animation</code> 是"按剧本演一遍"。
+            两者都能做浮现，区别在于：<b>animation 更适合多段、带弹性的动作</b>，transition 更适合"就俩状态"。
+          </p>
+        </div>
+
+        <div
+          data-reveal
+          class="mt-6 opacity-0 transition-opacity duration-300 data-[visible=true]:opacity-100
+                 data-[visible=true]:animate-[fade-up_.9s_cubic-bezier(.22,1,.36,1)_both]"
+        >
+          <div class="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
+            <p class="text-base font-bold text-slate-900">我是 animate-[...] 版本</p>
+            <p class="mt-2 text-sm leading-6 text-slate-600">
+              没写 transition，纯靠 <code class="rounded bg-slate-100 px-1.5 py-0.5">@keyframes fade-up</code> 演一遍，
+              <code class="rounded bg-slate-100 px-1.5 py-0.5">both</code> 让它在开始前停在 from、结束后停在 to。
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-6 overflow-x-auto rounded-2xl bg-slate-900 p-5 text-[12.5px] leading-relaxed text-slate-100 shadow-lg">
+<pre><code>/* keyframes 必须放全局，Tailwind 只负责引用名字 */
+@keyframes fade-up {
+  from { opacity: 0; transform: translate3d(0, 26px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+&lt;!-- 关键：动画只在 data-visible=true 时才挂上去 --&gt;
+&lt;div
+  data-reveal
+  class="opacity-0 data-[visible=true]:animate-[fade-up_.9s_cubic-bezier(.22,1,.36,1)_both]"
+&gt;内容&lt;/div&gt;
+
+&lt;!-- 需要动画延迟用任意属性（delay-* 管的是 transition-delay，不管 animation） --&gt;
+class="[animation-delay:120ms] animate-[fade-up_.8s_ease-out_both]"</code></pre>
+        </div>
+      </section>
+
+      <!-- ===================== 变体 ===================== -->
+      <section id="variants" class="scroll-mt-24">
+        <div data-reveal class="translate-y-6 opacity-0 transition duration-700 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100">
+          <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">五、五种常用变体（同一套机制，换初始态而已）</h2>
+          <p class="mt-3 text-[15px] leading-7 text-slate-600">
+            换方向就换 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[13px]">translate-y / -translate-x</code>，
+            换质感就加 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[13px]">scale / blur</code>。
+            <b>初始态怎么藏，显示态就怎么回零</b>，一个都不能漏。
+          </p>
+        </div>
+
+        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <!-- 上浮 -->
+          <div data-reveal class="translate-y-10 opacity-0 transition duration-700 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div class="text-xs font-bold text-sky-500">① 上浮</div>
+              <p class="mt-1 font-mono text-[11px] leading-5 text-slate-500">translate-y-10 → translate-y-0</p>
+            </div>
+          </div>
+          <!-- 左滑 -->
+          <div data-reveal class="-translate-x-10 opacity-0 transition duration-700 ease-out data-[visible=true]:translate-x-0 data-[visible=true]:opacity-100">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div class="text-xs font-bold text-sky-500">② 从左侧滑入</div>
+              <p class="mt-1 font-mono text-[11px] leading-5 text-slate-500">-translate-x-10 → translate-x-0</p>
+            </div>
+          </div>
+          <!-- 缩放 -->
+          <div data-reveal class="scale-90 opacity-0 transition duration-700 ease-out data-[visible=true]:scale-100 data-[visible=true]:opacity-100">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div class="text-xs font-bold text-sky-500">③ 轻微放大</div>
+              <p class="mt-1 font-mono text-[11px] leading-5 text-slate-500">scale-90 → scale-100</p>
+            </div>
+          </div>
+          <!-- 模糊 -->
+          <div data-reveal class="opacity-0 blur-sm transition duration-700 ease-out data-[visible=true]:opacity-100 data-[visible=true]:blur-none">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div class="text-xs font-bold text-sky-500">④ 去雾（模糊→清晰）</div>
+              <p class="mt-1 font-mono text-[11px] leading-5 text-slate-500">blur-sm → blur-none</p>
+            </div>
+          </div>
+          <!-- 组合 -->
+          <div data-reveal class="translate-y-6 scale-95 opacity-0 transition duration-700 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:scale-100 data-[visible=true]:opacity-100">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div class="text-xs font-bold text-sky-500">⑤ 位移 + 缩放组合</div>
+              <p class="mt-1 font-mono text-[11px] leading-5 text-slate-500">translate-y-6 scale-95</p>
+            </div>
+          </div>
+          <!-- 纯透明 -->
+          <div data-reveal class="opacity-0 transition duration-1000 ease-out data-[visible=true]:opacity-100">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div class="text-xs font-bold text-sky-500">⑥ 只淡入</div>
+              <p class="mt-1 font-mono text-[11px] leading-5 text-slate-500">opacity-0 → opacity-100</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 overflow-x-auto rounded-2xl bg-slate-900 p-5 text-[12.5px] leading-relaxed text-slate-100 shadow-lg">
+<pre><code>&lt;!-- 左滑 --&gt;
+class="-translate-x-10 opacity-0 transition duration-700 ease-out
+       data-[visible=true]:translate-x-0 data-[visible=true]:opacity-100"
+
+&lt;!-- 缩放 --&gt;
+class="scale-90 opacity-0 transition duration-700 ease-out
+       data-[visible=true]:scale-100 data-[visible=true]:opacity-100"
+
+&lt;!-- 模糊 --&gt;
+class="opacity-0 blur-sm transition duration-700 ease-out
+       data-[visible=true]:opacity-100 data-[visible=true]:blur-none"</code></pre>
+        </div>
+
+        <div class="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+          <p class="text-sm leading-6 text-emerald-900">
+            <b>Tailwind v4 的一个甜点：</b><code class="rounded bg-white/70 px-1.5 py-0.5">translate-*</code>、
+            <code class="rounded bg-white/70 px-1.5 py-0.5">scale-*</code>、
+            <code class="rounded bg-white/70 px-1.5 py-0.5">rotate-*</code> 在 v4 里是独立的 CSS 属性
+            （<code class="rounded bg-white/70 px-1.5 py-0.5">translate</code> / <code class="rounded bg-white/70 px-1.5 py-0.5">scale</code>），
+            不再互相覆盖同一个 <code class="rounded bg-white/70 px-1.5 py-0.5">transform</code>，
+            所以"位移 + 缩放 + 旋转"可以放心叠着写。
+          </p>
+        </div>
+      </section>
+
+      <!-- ===================== 文字逐字 ===================== -->
+      <section id="text" class="scroll-mt-24">
+        <div data-reveal class="translate-y-6 opacity-0 transition duration-700 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100">
+          <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">六、进阶：整段文字一个字一个字浮上来</h2>
+          <p class="mt-3 text-[15px] leading-7 text-slate-600">
+            做法：父元素带 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[13px]">group</code> + <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[13px]">data-reveal</code>，
+            JS 把文字拆成 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[13px]">&lt;span&gt;</code>，
+            每个 span 用 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[13px]">group-data-[visible=true]:</code> 变体跟着父级状态走，
+            延迟用内联 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[13px]">transitionDelay</code> 按序号递增。
+          </p>
+        </div>
+
+        <div
+          data-reveal
+          class="group mt-8 rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm"
+        >
+          <p
+            data-split
+            class="text-2xl font-black tracking-wide text-slate-900 sm:text-3xl"
+          >每一个字都自己浮上来</p>
+        </div>
+
+        <div class="mt-6 overflow-x-auto rounded-2xl bg-slate-900 p-5 text-[12.5px] leading-relaxed text-slate-100 shadow-lg">
+<pre><code>&lt;div data-reveal class="group"&gt;
+  &lt;p data-split&gt;每一个字都自己浮上来&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+  document.querySelectorAll("[data-split]").forEach((box) =&gt; {
+    const text = box.textContent.trim();
+    box.textContent = "";
+    [...text].forEach((ch, i) =&gt; {
+      const span = document.createElement("span");
+      span.textContent = ch === " " ? "\u00A0" : ch;
+      span.className =
+        "inline-block translate-y-2 opacity-0 transition duration-500 ease-out " +
+        "group-data-[visible=true]:translate-y-0 group-data-[visible=true]:opacity-100";
+      span.style.transitionDelay = `${i * 55}ms`;   // 每字错开 55ms
+      box.appendChild(span);
+    });
+  });
+&lt;/script&gt;</code></pre>
+        </div>
+      </section>
+
+      <!-- ===================== 触发细节 ===================== -->
+      <section id="trigger" class="scroll-mt-24">
+        <div data-reveal class="translate-y-6 opacity-0 transition duration-700 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100">
+          <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">七、时机调参：提前多少、播几次</h2>
+          <p class="mt-3 text-[15px] leading-7 text-slate-600">
+            <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[13px]">IntersectionObserver</code> 的两个参数决定"手感"，
+            第三个决定"播一次还是反复"。
+          </p>
+
+          <div class="mt-6 overflow-x-auto rounded-2xl bg-slate-900 p-5 text-[12.5px] leading-relaxed text-slate-100 shadow-lg">
+<pre><code>const io = new IntersectionObserver(
+  (entries, obs) =&gt; {
+    for (const entry of entries) {
+      const el = entry.target;
+
+      // 反复播模式：离开视口就收回去，下次进来再演
+      if (el.dataset.revealRepeat === "true") {
+        el.dataset.visible = entry.isIntersecting ? "true" : "false";
+        continue;
+      }
+
+      // 只播一次模式（推荐，性能最好、不打断阅读）
+      if (!entry.isIntersecting) continue;
+      el.dataset.visible = "true";
+      obs.unobserve(el);
+    }
+  },
+  {
+    threshold: 0.15,                 // 露出 15% 才算"进来了"
+    rootMargin: "0px 0px -10% 0px",  // 视口底部先缩 10%，到快看见时才触发
+  }
+);
+
+document.querySelectorAll("[data-reveal]").forEach((el) =&gt; io.observe(el));</code></pre>
+          </div>
+
+          <div class="mt-5 grid gap-4 sm:grid-cols-2">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5">
+              <div class="mb-1.5 text-xs font-bold text-slate-900">threshold 怎么选</div>
+              <p class="text-sm leading-6 text-slate-600">
+                大块内容（整屏卡片）用 <code class="rounded bg-slate-100 px-1.5 py-0.5">0.05～0.15</code>；
+                小元素用 <code class="rounded bg-slate-100 px-1.5 py-0.5">0.3</code>。
+                别用 <code class="rounded bg-slate-100 px-1.5 py-0.5">1</code> —— 比视口还高的元素永远不会触发。
+              </p>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-5">
+              <div class="mb-1.5 text-xs font-bold text-slate-900">rootMargin 负值 = 提前</div>
+              <p class="text-sm leading-6 text-slate-600">
+                <code class="rounded bg-slate-100 px-1.5 py-0.5">"0px 0px -10% 0px"</code> 把检测框底部往上收，
+                元素快到屏幕下方时才播，滚到位时刚好播完，观感最"顺"。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 反复播 demo -->
+        <div
+          data-reveal
+          data-reveal-repeat="true"
+          class="mt-8 translate-y-10 opacity-0 transition duration-700 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100"
+        >
+          <div class="rounded-3xl border-2 border-dashed border-sky-300 bg-sky-50/70 p-7">
+            <p class="text-base font-bold text-sky-900">我是"反复播"版本</p>
+            <p class="mt-2 text-sm leading-6 text-sky-800/80">
+              加一个 <code class="rounded bg-white/70 px-1.5 py-0.5">data-reveal-repeat="true"</code>：
+              滚出视口会缩回去，滚回来再演一遍。适合"作品集展示"，不适合正文（会闪）。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== Vue 对照 ===================== -->
+      <section id="vue" class="scroll-mt-24">
+        <div data-reveal class="translate-y-6 opacity-0 transition duration-700 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100">
+          <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">八、放到 Vue 项目里：<code>FadeIn.vue</code> 就是这么写的</h2>
+          <p class="mt-3 text-[15px] leading-7 text-slate-600">
+            本站首页（<code class="rounded bg-slate-100 px-1.5 py-0.5 text-[13px]">frontend/src/views/HomeView.vue</code>）
+            每个区块外面都包了一层 <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[13px]">&lt;FadeIn :delay="0.1"&gt;</code>，
+            组件内部只做两件事：<b>观察元素</b> + <b>切换 opacity / transform</b>。
+          </p>
+        </div>
+
+        <div class="mt-6 overflow-x-auto rounded-2xl bg-slate-900 p-5 text-[12.5px] leading-relaxed text-slate-100 shadow-lg">
+<pre><code>&lt;!-- ① 现在项目里的写法：内联 style 做过渡（FadeIn.vue 精简版） --&gt;
+&lt;script setup lang="ts"&gt;
+import { ref, onMounted, onBeforeUnmount } from "vue";
+const props = withDefaults(defineProps&lt;{ delay?: number; duration?: number; y?: number }&gt;(),
+  { delay: 0, duration: 0.5, y: 24 });
+
+const el = ref&lt;HTMLElement | null&gt;(null);
+const visible = ref(false);
+let io: IntersectionObserver | null = null;
+
+onMounted(() =&gt; {
+  io = new IntersectionObserver((entries) =&gt; {
+    if (entries[0]?.isIntersecting) { visible.value = true; io?.disconnect(); }
+  }, { threshold: 0.1 });
+  if (el.value) io.observe(el.value);
+});
+onBeforeUnmount(() =&gt; io?.disconnect());
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div :ref="el" :style="{
+    transition: `opacity ${duration}s ease, transform ${duration}s ease`,
+    transitionDelay: `${delay}s`,
+    opacity: visible ? 1 : 0,
+    transform: visible ? 'none' : `translateY(${y}px)`,
+  }"&gt;&lt;slot /&gt;&lt;/div&gt;
+&lt;/template&gt;
+
+
+&lt;!-- ② 改成纯 Tailwind 类切换（视觉全在类里，更好改） --&gt;
+&lt;template&gt;
+  &lt;div
+    ref="el"
+    class="transition duration-500 ease-out will-change-transform"
+    :class="visible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'"
+    :style="{ transitionDelay: `${delay}s` }"
+  &gt;
+    &lt;slot /&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+
+&lt;!-- ③ 首页里错落着用，就是"逐渐浮现"的层次感 --&gt;
+&lt;FadeIn&gt;            &lt;SearchBar /&gt;          &lt;/FadeIn&gt;
+&lt;FadeIn :delay="0.1"&gt; &lt;ProfileCard /&gt;        &lt;/FadeIn&gt;
+&lt;FadeIn :delay="0.15"&gt;&lt;LyricBar /&gt;           &lt;/FadeIn&gt;
+&lt;FadeIn :delay="0.2"&gt; &lt;PhotoWallPreview /&gt;   &lt;/FadeIn&gt;
+&lt;FadeIn :delay="0.25"&gt;&lt;SiteDashboard /&gt;      &lt;/FadeIn&gt;</code></pre>
+        </div>
+
+        <div class="mt-5 rounded-2xl border border-slate-200 bg-white p-5">
+          <p class="text-sm leading-6 text-slate-600">
+            <b class="text-slate-900">为什么不直接上 framer-motion？</b>
+            一个 FadeIn 组件十几行、零依赖、不增加包体；而且 <code class="rounded bg-slate-100 px-1.5 py-0.5">transform + opacity</code>
+            只走合成层，不触发重排。除非要做弹簧、手势、编排时间线，否则不必上库。
+          </p>
+        </div>
+      </section>
+
+      <!-- ===================== 无障碍 & 性能 ===================== -->
+      <section id="a11y" class="scroll-mt-24">
+        <div data-reveal class="translate-y-6 opacity-0 transition duration-700 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100">
+          <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">九、无障碍与性能：三条硬规矩</h2>
+
+          <div class="mt-6 space-y-4">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5">
+              <div class="mb-1.5 text-sm font-bold text-slate-900">1. 尊重「减少动态效果」</div>
+              <p class="text-sm leading-6 text-slate-600">两种写法，选一种即可：</p>
+              <div class="mt-3 overflow-x-auto rounded-xl bg-slate-900 p-4 text-[12px] leading-relaxed text-slate-100">
+<pre><code>&lt;!-- A. 用 Tailwind 变体，写在类里 --&gt;
+class="translate-y-8 opacity-0 transition duration-700
+       data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100
+       motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none"
+
+/* B. 或者兜底一条全局 CSS（本页采用） */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { opacity: 1 !important; translate: none !important; transition: none !important; }
+}</code></pre>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-white p-5">
+              <div class="mb-1.5 text-sm font-bold text-slate-900">2. 只动 <code>opacity</code> / <code>translate</code> / <code>scale</code> / <code>filter</code></div>
+              <p class="text-sm leading-6 text-slate-600">
+                这四个不会触发重排（layout），走合成层。别拿 <code class="rounded bg-slate-100 px-1.5 py-0.5">top / left / height / margin</code>
+                做浮现，一卡一个准。
+              </p>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-white p-5">
+              <div class="mb-1.5 text-sm font-bold text-slate-900">3. 一个 observer 管全站 + 播完就 unobserve</div>
+              <p class="text-sm leading-6 text-slate-600">
+                别每个组件 <code class="rounded bg-slate-100 px-1.5 py-0.5">new IntersectionObserver</code>。
+                共用一个实例、播完 <code class="rounded bg-slate-100 px-1.5 py-0.5">unobserve</code>，
+                长列表滚到底也不会有几十个观察器同时干活。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== 常见坑 ===================== -->
+      <section id="pitfalls" class="scroll-mt-24">
+        <div data-reveal class="translate-y-6 opacity-0 transition duration-700 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100">
+          <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">十、踩坑清单（每一条都真实会翻车）</h2>
+        </div>
+
+        <div class="mt-6 space-y-3">
+          <div data-reveal class="translate-y-4 opacity-0 transition duration-500 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100">
+            <div class="rounded-xl border border-slate-200 bg-white p-4">
+              <p class="text-sm leading-6 text-slate-700">
+                <b class="text-rose-600">✗ 忘了写 <code>transition</code></b><br />
+                结果：元素"啪"地出现，没有过渡。初始态和显示态都有了，就是没插值。
+              </p>
+            </div>
+          </div>
+          <div data-reveal class="translate-y-4 opacity-0 transition duration-500 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100">
+            <div class="rounded-xl border border-slate-200 bg-white p-4">
+              <p class="text-sm leading-6 text-slate-700">
+                <b class="text-rose-600">✗ 初始态和显示态不对称</b><br />
+                只写了 <code>translate-y-8</code> 没写 <code>data-[visible=true]:translate-y-0</code>，元素永远偏着；<br />
+                只写 <code>opacity-0</code> 没写显示态，元素永远看不见。
+              </p>
+            </div>
+          </div>
+          <div data-reveal class="translate-y-4 opacity-0 transition duration-500 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100">
+            <div class="rounded-xl border border-slate-200 bg-white p-4">
+              <p class="text-sm leading-6 text-slate-700">
+                <b class="text-rose-600">✗ 用 <code>hidden</code> / <code>display:none</code> 做初始态</b><br />
+                display 从 none 变 block 的那一帧没有过渡可言。要藏就藏 <code>opacity</code>，元素继续占位（也避免布局跳动）。
+              </p>
+            </div>
+          </div>
+          <div data-reveal class="translate-y-4 opacity-0 transition duration-500 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100">
+            <div class="rounded-xl border border-slate-200 bg-white p-4">
+              <p class="text-sm leading-6 text-slate-700">
+                <b class="text-rose-600">✗ 首屏元素等半天才出现</b><br />
+                observer 在 <code>DOMContentLoaded</code> 之后才注册，首屏元素要等下一帧。加 <code>rootMargin</code> 提前触发，
+                或干脆把首屏交给 <code>animate-[...]</code> 在加载时播。
+              </p>
+            </div>
+          </div>
+          <div data-reveal class="translate-y-4 opacity-0 transition duration-500 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100">
+            <div class="rounded-xl border border-slate-200 bg-white p-4">
+              <p class="text-sm leading-6 text-slate-700">
+                <b class="text-rose-600">✗ Vue 里用 <code>v-if</code> 控制浮现元素</b><br />
+                元素被销毁重建，每次都是新节点，动画自然重播（有时是想要的，多数时候是 bug）。用 <code>v-show</code> 或只切 class。
+              </p>
+            </div>
+          </div>
+          <div data-reveal class="translate-y-4 opacity-0 transition duration-500 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100">
+            <div class="rounded-xl border border-slate-200 bg-white p-4">
+              <p class="text-sm leading-6 text-slate-700">
+                <b class="text-rose-600">✗ 想写 <code>is-visible:</code> 这种自定义变体</b><br />
+                Tailwind 不认。要么用内建的 <code>data-[visible=true]:</code>，要么在 CSS 里注册：
+                <code class="mt-2 block rounded-lg bg-slate-900 px-3 py-2 text-[11.5px] text-slate-100">@custom-variant shown (&amp;[data-visible="true"]);</code>
+                之后就能写 <code>shown:opacity-100</code>。
+              </p>
+            </div>
+          </div>
+          <div data-reveal class="translate-y-4 opacity-0 transition duration-500 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100">
+            <div class="rounded-xl border border-slate-200 bg-white p-4">
+              <p class="text-sm leading-6 text-slate-700">
+                <b class="text-rose-600">✗ 打印 / 读屏软件读到一坨透明文字</b><br />
+                透明元素仍在无障碍树里，读屏能读，但用户看不见 —— 观感怪。加 <code>@media print</code> 和 <code>prefers-reduced-motion</code> 兜底（本页开头就写了）。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== 收尾 ===================== -->
+      <section data-reveal class="translate-y-6 opacity-0 transition duration-700 ease-out data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100">
+        <div class="rounded-3xl bg-slate-900 p-8 text-center">
+          <h2 class="text-lg font-bold text-white">记住这一句就够了</h2>
+          <p class="mx-auto mt-3 max-w-xl text-sm leading-7 text-slate-300">
+            <b class="text-white">Tailwind 负责"从哪来、到哪去、多久"，IntersectionObserver 负责"什么时候开始"。</b><br />
+            初始态 + 显示态 + transition 三件套写全，切换一个 <code class="rounded bg-white/10 px-1.5 py-0.5 text-sky-300">data-visible</code>，完事。
+          </p>
+          <button
+            type="button"
+            onclick="document.getElementById('replay').click()"
+            class="mt-6 rounded-full bg-white px-5 py-2 text-sm font-semibold text-slate-900 transition-transform hover:-translate-y-0.5 active:translate-y-0"
+          >
+            ↺ 从头再看一遍
+          </button>
+        </div>
+      </section>
+
+      <footer class="pb-10 text-center text-xs text-slate-400">
+        本页无需构建：Tailwind 4 浏览器版 + 原生 IntersectionObserver · 直接双击打开即可
+      </footer>
+    </main>
+
+    <!-- ===================== 全页共用的 JS ===================== -->
+    <script>
+      // ========== 1. 一个 observer 管所有 [data-reveal] ==========
+      const io = new IntersectionObserver(
+        (entries, obs) => {
+          for (const entry of entries) {
+            const el = entry.target;
+
+            // 「反复播」模式：离开视口收回，回来再演
+            if (el.dataset.revealRepeat === "true") {
+              el.dataset.visible = entry.isIntersecting ? "true" : "false";
+              continue;
+            }
+
+            // 「只播一次」模式（默认）
+            if (!entry.isIntersecting) continue;
+            el.dataset.visible = "true";
+            obs.unobserve(el);
+          }
+        },
+        { threshold: 0.15, rootMargin: "0px 0px -10% 0px" }
+      );
+
+      const observeAll = (root = document) =>
+        root.querySelectorAll("[data-reveal]:not([data-visible])").forEach((el) => io.observe(el));
+
+      // ========== 2. 文字逐字拆分 ==========
+      document.querySelectorAll("[data-split]").forEach((box) => {
+        const text = box.textContent.trim();
+        box.textContent = "";
+        [...text].forEach((ch, i) => {
+          const span = document.createElement("span");
+          span.textContent = ch === " " ? "\u00A0" : ch;
+          span.className =
+            "inline-block translate-y-2 opacity-0 transition duration-500 ease-out " +
+            "group-data-[visible=true]:translate-y-0 group-data-[visible=true]:opacity-100";
+          span.style.transitionDelay = `${i * 55}ms`;
+          box.appendChild(span);
+        });
+      });
+
+      // ========== 3. 重播按钮：清状态 → 回顶 → 重新观察 ==========
+      document.getElementById("replay").addEventListener("click", () => {
+        document.querySelectorAll("[data-reveal]").forEach((el) => {
+          io.unobserve(el);
+          delete el.dataset.visible;
+        });
+        // 临时关掉 scroll-smooth，保证瞬间回到顶部（否则 smooth 下重播会边滚边播）
+        const root = document.documentElement;
+        const prev = root.style.scrollBehavior;
+        root.style.scrollBehavior = "auto";
+        window.scrollTo(0, 0);
+        root.style.scrollBehavior = prev;
+        requestAnimationFrame(() => observeAll());
+      });
+
+      // ========== 4. 开始观察 ==========
+      observeAll();
+
+      // ========== 5. 小彩蛋：控制台能直接看状态 ==========
+      console.log(
+        "%c[reveal] 试试：document.querySelectorAll('[data-reveal]').forEach(el => el.dataset.visible = 'true')",
+        "color:#0284c7"
+      );
+    </script>
+  </body>
+</html>
