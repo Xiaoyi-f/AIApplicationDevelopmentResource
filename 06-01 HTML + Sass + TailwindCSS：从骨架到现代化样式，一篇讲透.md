@@ -192,13 +192,35 @@ HTML 用**标签**把内容结构化。下面按「你要干的每件事」分�
 | `hidden` | 所有标签 | 隐藏元素 |
 | `data-*` | 所有标签 | 自定义数据（JS 读取用） |
 
+## 助记
+
+header nav main section article aside footer 
+
+头段bius蹦行
+
+ouli列表
+
+haref 
+
+表1边框表行头数据
+
+表单行为方法enctype="multipart/form-data"
+
+标签为id
+
+输入类型名
+
+文本行位控
+
+text、password、email、number、date、checkbox、radio、file-multiple-webkitdirectory
+
 ---
 
 ## 三、Sass：更省力的 CSS
 
 CSS 有痛点：**不能嵌套、不能定义变量、代码重复**。Sass（SCSS 语法）就是来解决这些的。
 
-### 3.1 变量 `### 
+### 3.1 变量 $### 
 
 ```
   // 定义一次，到处用
@@ -213,7 +235,7 @@ CSS 有痛点：**不能嵌套、不能定义变量、代码重复**。Sass（SC
 
 改主题色，改一个变量就够了。
 
-### 3.2 嵌套
+### 3.2 嵌套 &
 
 ```
   .card {
