@@ -123,7 +123,7 @@ HTML 用**标签**把内容结构化。下面按「你要干的每件事」分�
 ### 2.7 表单（重点！做登录、注册、搜索全靠它）
 
 ```
-  <form action="/submit" method="post">
+  <form action="/submit" method="post" enctype="multipart/form-data">
 
       <label for="name">姓名：</label>
       <input type="text" id="name" name="name" placeholder="请输入姓名" required>
