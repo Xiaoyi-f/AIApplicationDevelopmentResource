@@ -281,11 +281,22 @@ Tailwind 是**原子化 CSS**：它不给你现成的「按钮」「卡片」组
   <script src="https://cdn.tailwindcss.com"></script>
 ```
 
-**正式项目（npm，Vue/React 都用这个）：**
+**正式项目（npm，Vue都用这个） - v4版本：**
 
 ```
-  npm install -D tailwindcss postcss autoprefixer
-  npx tailwindcss init -p
+  npm install -D tailwindcss @tailwindcss/vite autoprefixer
+  
+  // vite.config.ts
+  import { defineConfig } from 'vite' 
+  import vue from '@vitejs/plugin-vue'
+  import tailwindcss from '@tailwindcss/vite'
+  
+  export default defineConfig({
+      plugins: [vue(), tailwindcss()]
+  })
+  
+  // style.css
+  @import "tailwindcss";
 ```
 
 ### 4.2 核心用法：像写「样式单词」一样
