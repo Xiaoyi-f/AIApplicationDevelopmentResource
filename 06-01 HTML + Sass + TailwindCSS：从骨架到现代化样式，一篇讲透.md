@@ -423,6 +423,13 @@ Tailwind 是**原子化 CSS**：它不给你现成的「按钮」「卡片」组
 
 **默认跟随系统，不用配**：只要用户的系统/浏览器开了深色模式，`dark:` 样式就自动生效。验证方法——Windows「设置 → 个性化 → 颜色 → 深色」，或 F12 开发者工具里点「太阳/月亮」图标模拟。
 
+```
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@source "./index.html";
+@source "./src/**/*.{vue,js,ts}"
+```
+
 **进阶：网站自带「亮/暗切换按钮」**，要把暗黑模式改成手动控制：
 
 1. 配置成 `class` 策略（CDN 方式）：
