@@ -230,3 +230,35 @@ jobs:
 | 自动部署 | 写 `.github/workflows/*.yml` |
 
 > 一句话记牢：**Git 本地存档，GitHub 云端协作，CI/CD 自动上线。** 你 push，剩下的交给机器人。
+
+
+# GitHub PR 与通知速查
+## 一、PR 图标状态
+| 标识 | 含义 | 说明 |
+| ---- | ---- | ---- |
+| ❌ 红色叉号 | 失败 | 流水线、测试、代码校验出错；也可代表关闭且未合并 |
+| ⏳ 黄色转圈 | Pending 等待中 | Action、检查正在运行或排队 |
+| ✅ 绿色圆圈/对勾 | 通过 | 全部检查跑完；或评审 Approved，同意合并 |
+| 🟠 橙色圆圈 | Changes requested | 评审要求修改代码，修改后重新提交 |
+| 绿色分支箭头 | Pull Request | 拉取请求，分支准备合并 |
+| 紫色合并标记 | Merged | PR 已经成功合并到目标分支 |
+| 灰色虚线 PR | Draft 草稿 | 未准备完成，暂时不能合并 |
+| 👀 眼睛 | Review requested | 等待他人评审 |
+| 💬 气泡 | 有评论 | 存在讨论留言 |
+| ⚠️ 黄色三角 | Merge conflict | 代码冲突，需要手动解决 |
+| 🔁 循环箭头 | 分支落后 | 目标分支有新提交，需要 rebase / 合并 |
+
+## 二、通知筛选 Filters
+- **Assigned**：指派给你的 Issue / PR
+- **Participating**：你参与评论过的讨论
+- **Mentioned**：别人 @ 了你
+- **Team mentioned**：别人 @ 了你所在团队
+- **Review requested**：请求你来评审代码
+
+## 三、PR 基础状态
+- **Open**：开启状态，可修改、评审，等待合并
+- **Closed**：关闭，分两类：
+  1. 已经合并（merged）
+  2. 直接放弃，不合并
+
+
