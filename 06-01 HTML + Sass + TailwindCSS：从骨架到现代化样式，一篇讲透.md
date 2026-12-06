@@ -407,8 +407,7 @@ Tailwind 是**原子化 CSS**：它不给你现成的「按钮」「卡片」组
 前缀 `sm:` `md:` `lg:` `xl:`，**从小到大**，屏幕够宽才生效：
 
 ```
-  ​
-  <div class="grid grid-cols-1 md:grid-cols-3">
+<div class="grid grid-cols-1 md:grid-cols-3">
 ```
 
 > 记牢：`md:grid-cols-3` = 「屏幕宽度 ≥ 768px 时，变成 3 列」。手机默认堆叠，大屏展开，这就是响应式的核心套路。
@@ -422,6 +421,15 @@ Tailwind 是**原子化 CSS**：它不给你现成的「按钮」「卡片」组
 `dark:` 前缀 = 系统/用户开了暗黑模式时才生效。
 
 **默认跟随系统，不用配**：只要用户的系统/浏览器开了深色模式，`dark:` 样式就自动生效。验证方法——Windows「设置 → 个性化 → 颜色 → 深色」，或 F12 开发者工具里点「太阳/月亮」图标模拟。
+
+Vscode安装插件Tailwind CSS IntelliSense
+
+```
+// settings.json
+"files.associations": {
+    "*.css": "tailwindcss"
+}
+```
 
 ```
 @import "tailwindcss";
