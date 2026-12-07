@@ -10,7 +10,7 @@
 9.drawio
 10.figma
 11.语雀 + 飞书 + WPS + WattToolkie / ClashVerge + 百度网盘 + ToDesk
-12.Typora
+12.Typora + snipaste
 13.Postman / Apipost 
 14.JMeter
 15.Ollama

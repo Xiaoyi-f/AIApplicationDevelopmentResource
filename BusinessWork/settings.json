@@ -1,0 +1,99 @@
+// vscode配置
+{
+  // SCM 侧边 diff 标记
+  "scm.diffDecorations": "gutter",
+  "scm.diffDecorationsGutterVisibility": "always",
+  "scm.diffDecorationsGutterWidth": 4,
+  // 工作台基础
+  "workbench.startupEditor": "none",
+  "workbench.colorTheme": "Material Theme",
+  "workbench.secondarySideBar.defaultVisibility": "hidden",
+  "workbench.editor.empty.hint": "hidden",
+  "workbench.editorAssociations": {
+    "*.docx": "default"
+  },
+  "workbench.browser.openLocalhostLinks": false,
+  // 资源管理器
+  "explorer.confirmDelete": false,
+  "explorer.confirmDragAndDrop": false,
+  "explorer.confirmPasteNative": false,
+  // 更新、搜索
+  "update.showReleaseNotes": false,
+  "search-online.search-engine": "Bing",
+  // 编辑器全局
+  "editor.fontSize": 20,
+  "editor.tabSize": 2,
+  "editor.formatOnSave": true,
+  "editor.formatOnPaste": true,
+  "editor.formatOnType": true,
+  "editor.multiCursorModifier": "ctrlCmd",
+  "editor.accessibilitySupport": "on",
+  "editor.gotoLocation.multipleDefinitions": "goto",
+  "editor.codeActionOnSave": {
+    "source.fixAll": true
+  },
+  // 文件自动保存
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 500,
+  // 安全 & 信任
+  "security.workspace.trust.untrustedFiles": "open",
+  "security.promptForRemoteFileProtocolHandling": false,
+  // Git
+  "git.enableSmartCommit": true,
+  "git.confirmSync": false,
+  "git.openRepositoryInParentFolders": "always",
+  // 终端配置
+  "terminal.integrated.profiles.windows": {
+    "Command Prompt(UTF-8)": {
+      "path": [
+        "${env:windir}\\Sysnative\\cmd.exe",
+        "${env:windir}\\System32\\cmd.exe"
+      ],
+      "args": [
+        "/K",
+        "chcp 65001"
+      ],
+      "icon": "terminal-cmd"
+    },
+    "PowerShell": {
+      "source": "PowerShell",
+      "icon": "terminal-powershell"
+    },
+    "Command Prompt": {
+      "path": [
+        "${env:windir}\\Sysnative\\cmd.exe",
+        "${env:windir}\\System32\\cmd.exe"
+      ],
+      "icon": "terminal-cmd"
+    },
+    "Git Bash": {
+      "source": "Git Bash"
+    }
+  },
+  "terminal.integrated.enableMultiLinePasteWarning": "never",
+  // 语言特定格式化
+  "[jsonc]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
+  },
+  "[vue]": {
+    "editor.defaultFormatter": "Vue.volar"
+  },
+  // 插件相关
+  "github.copilot.nextEditSuggestions.enabled": false,
+  "c-cpp-compile-run.run-in-external-terminal": true,
+  "liveServer.settings.donotShowInfoMsg": true,
+  "claudeCode.preferredLocation": "panel",
+  "deepseek.apiKey": "apiKey",
+  "deepseek.provider": "deepseek",
+  // Vue volar：禁止 script 块自动标签闭合
+  "volar.autoClosingTags": false,
+  // JS/TS
+  "js/ts.updateImportsOnFileMove.enabled": "always",
+  // 调试、其他
+  "debug.onTaskErrors": "abort",
+  "breadcrumbs.enabled": false,
+  "notebook.confirmDeleteRunningCell": false,
+  // 关闭全部辅助音效
+  "accessibility.signals.all": "off",
+  "accessibility.signalOptions.volume": 0
+}

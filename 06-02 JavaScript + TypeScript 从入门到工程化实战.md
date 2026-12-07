@@ -620,6 +620,8 @@ const user = ref<User>({ name: "小翊", age: 19 })
 function add(): void {
     count.value++
 }
+
+Record<key, value>
 ```
 
 > `ref<T>` 里的 `<T>` 就是泛型，`.value` 是 Vue3 响应式的固定用法。看到这里，你应该能把 TS 和 Vue3 对上号了。
