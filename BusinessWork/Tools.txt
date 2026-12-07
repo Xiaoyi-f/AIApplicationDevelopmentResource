@@ -1,0 +1,21 @@
+基本开发工具推荐
+1.IDEA
+2.Pycharm
+3.Vscode + HBuilderX + 微信开发者工具
+4.Vim
+5.DockerDesktop
+6.RedisInsight
+7.DataGrip / Navicat 
+8.Edge / Chrome
+9.drawio
+10.figma
+11.语雀 + 飞书 + WPS + WattToolkie / ClashVerge + 百度网盘 + ToDesk
+12.Typora
+13.Postman / Apipost 
+14.JMeter
+15.Ollama
+16.Git
+17.XShell + XFtp
+18.OBS
+19.Codex + Workbuddy + 豆包 
+20.Nvm + Node + Python + Java
