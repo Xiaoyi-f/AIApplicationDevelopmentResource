@@ -5,10 +5,11 @@ description: 小翊「全干 AI 应用开发工程师」的代码规范与技能
 
 # 小翊全栈代码规范（AI 写码专用）
 
-> 版本 v3 生效日期 2026-12-07（全量重扫，逐条回原文核对）
+> 版本 v4 生效日期 2026-12-08（增量：吸收 `08-01 md-editor-v3`，逐条回原文核对）
 > 一次性把「写什么、用什么写、怎么排版、参数填多少」定死，AI 照着抄即可落地
-> 事实来源：仓库根目录 38 篇教程（`00-00` ~ `07-02`）+ `Algorithm` 26 篇 + `SimpleCode` 46 份代码速查（txt）+ `BusinessWork` 工具与账号资料 + `自媒体/05_Skill与写作规则` + `BeautifulStyle` 3 个动效样例 + `业务逻辑More.md` + `README.md` + `UPDATE-LOGS.md`，不引入任何文档外技术
+> 事实来源：仓库根目录 39 篇教程（`00-00` ~ `08-01`）+ `Algorithm` 26 篇 + `SimpleCode` 46 份代码速查（txt）+ `BusinessWork` 工具与账号资料 + `自媒体/05_Skill与写作规则` + `BeautifulStyle` 3 个动效样例 + `业务逻辑More.md` + `README.md` + `UPDATE-LOGS.md`，不引入任何文档外技术
 > v3 相对 v2 的校正：`06-01`/`06-02`/`06-03` 三篇在 v2 落盘后又被改写，已按新内容重取（补 `nextTick`、`import.meta.glob`、`Transition`、`ElMessage` 参数、`watch deep`、`computed get/set`、`slot`、`lodash-es` 的 `cancel`）；改正 `Electron sandbox` 取值、`UniApp` 事件名 `@click`→`@tap`、`ECharts` 版本门槛、`Sa-Token`/`Knife4j`/`Netty-SocketIO`/`RabbitMQ` 的精确坐标与配置键；新增第 3.0 节参数锚点总表、第 3.8.1 节「教程推荐池 ≠ 白名单」、第 6.19 节后端参数补丁、附录 D 写作规则、附录 E 原文缺口清单
+> v4 相对 v3 的变更：新增 `08-01` 教程来源，`md-editor-v3` 从 3.8「明确不引入」移入白名单并新增第 6.20 节（安装三件事、工具栏与主题、图片上传前后端全码、草稿与发布、HTML 消毒、报错对照）；校正 `08-01` 原文与本规范的 5 处冲突（Bearer 头改 Sa-Token 头、裸 `fetch` 改统一 `request`、`@CrossOrigin("*")` 改 `allowedOriginPatterns`、`Map` 手拼返回体改 `BaseResponse`、`height: 0 !important` 改显式 `calc`）；3.0 / 3.1 / 3.2 / 3.8.1 / 3.9 / 6.19 / 第 11 / 12 节 / 附录 B / C / E 同步补条目
 > 使用顺序：先读第 0 节执行契约 → 查 3.0 参数锚点 → 查 3.x 白名单 → 按 4 节落目录 → 按 5/6/7 写代码 → 跑第 10 节自检
 
 **目录**
@@ -97,6 +98,9 @@ description: 小翊「全干 AI 应用开发工程师」的代码规范与技能
 | 小程序页面栈 | `uni.navigateTo` 最多 10 层，超了改 `redirectTo` | 06-04 |
 | Electron | 开发 `http://localhost:5173`；窗口 `1200 × 800`；`base: './'`；`ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/` | 06-07 |
 | 插件存储上限 | `chrome.storage.local` ≈ 10MB，`sync` ≈ 100KB | 06-08 |
+| Markdown 编辑器 | `pnpm add md-editor-v3`，只装这一个，不装 `codemirror` / `markdown-it` / `@codemirror/*`；该库自身要求 Node 18+，本项目统一 Node 20 | 08-01 |
+| Markdown 观感组合 | `previewTheme="github"` + `codeTheme="atom"` + `language="zh-CN"` + `footers: ["markdownTotal", "=", "scrollSwitch"]` | 08-01 |
+| Markdown 图片上限 | 图片接口 `max-file-size: 20MB` / `max-request-size: 20MB`，其余接口仍按 10MB | 08-01 |
 
 后端与中间件
 
@@ -113,7 +117,7 @@ description: 小翊「全干 AI 应用开发工程师」的代码规范与技能
 | Nacos / Sentinel | `server-addr: 127.0.0.1:8848`；Sentinel `dashboard: 127.0.0.1:8080` | 06-17 |
 | 错误码段位 | `0` 成功 / `40000` 参数 / `40001` 空参 / `40100` 未登录 / `40101` 无权限 / `40301` 禁止操作 / `40400` 不存在 / `50000` 系统 | 02-02 |
 | 密码哈希 | `BCryptPasswordEncoder(10)`（成本 4~31，线上 10） | 02-01 |
-| 上传限制 | `max-file-size: 10MB` / `max-request-size: 10MB` | 02-02 |
+| 上传限制 | `max-file-size: 10MB` / `max-request-size: 10MB`；图片上传接口按 20MB（见 6.20.4） | 02-02 / 08-01 |
 
 Python 与 AI
 
@@ -168,6 +172,8 @@ Python 与 AI
 | 本地存储 | IndexedDB / localStorage | 大对象走 IndexedDB，key 带版本号 | 06-02 |
 | 前端日志 | Winston + winston-daily-rotate-file | `pnpm add winston` / `pnpm add -D winston-daily-rotate-file` | 业务逻辑More |
 | 二维码 | qrcode | `pnpm add qrcode`，生成 DataURL 交给 `<img>` | 业务逻辑More |
+| Markdown 编辑器 | md-editor-v3 | `pnpm add md-editor-v3`；必须 `import "md-editor-v3/lib/style.css"` 且给高度，写法见 6.20 | 08-01 |
+| HTML 消毒 | DOMPurify（前端）/ `owasp-java-html-sanitizer`（Java） | 只在把渲染后的 HTML 塞进 `v-html` 或存库前使用，版本原文未标 | 08-01 |
 | 动效 | 原生 IntersectionObserver + CSS | 见第 3.7 节，不引第三方动效库 | BeautifulStyle |
 | 过渡 | Vue 内置 `<Transition>` + Tailwind `transition duration-300` | 元素级微交互用它，整屏入场用 3.7 那套 | 06-03 |
 | 静态资源 | `new URL("./logo.png", import.meta.url).href`、`import.meta.glob("../assets/nav-icons/*.svg", { eager: true, query: "?url", import: "default" })` | `public/` 下原样拷贝不打包，直接写 `/logo.png` | 06-03 |
@@ -183,7 +189,7 @@ Python 与 AI
 | 小程序条件编译 | `#ifdef MP-WEIXIN` / `#ifndef H5` … `#endif` | 注释符号跟位置走：模板用 `<!-- -->`、脚本用 `//`、样式用 `/* */` | 06-04 |
 | 小程序组件库 | uni-ui / uview-plus / Wot Design Uni / Vant Weapp | 四选一，默认 uni-ui，走 easycom 自动引入，一个项目只许一种 | 06-04 |
 | 小程序图表 | uCharts（`qiun-data-charts`）或 lime-echart | 不用 ECharts 原生版 | 06-04 |
-| 小程序 Markdown | mp-html / towxml | `md-editor-v3`、Mermaid 在小程序端失效 | 06-04 |
+| 小程序 Markdown | mp-html / towxml | `md-editor-v3` 是 PC 端编辑组件（见 3.1 / 6.20），小程序端只做渲染，走 `mp-html` / `towxml`；Mermaid 两端都不用 | 06-04 / 08-01 |
 | 小程序动画 | `lottie-miniprogram` | 不用 Anime.js / Lottie Web 版 | 06-04 |
 | 小程序原子样式 | UnoCSS + `@uni-helper/unocss-preset-uni` | 不用原生 Tailwind（`@layer`、`--tw-*`、`*` 通配符小程序不支持，`p-4` 生效而 `bg-blue-300` 失效） | 06-04 |
 | 桌面端 | Electron + electron-vite | main / preload / renderer 三进程；`contextIsolation: true`、`nodeIntegration: false`、`sandbox: true` 三个都不能反；只经 `contextBridge` 暴露白名单 API | 06-07 |
@@ -302,7 +308,7 @@ Python 与 AI
 | 类别 | 不引入项 |
 | :--- | :--- |
 | 前端工程 | ESLint / Prettier / Stylelint / Husky / lint-staged / commitlint / Vitest / @vue/test-utils / jsdom / unplugin-auto-import / unplugin-vue-components / VueUse / unplugin-icons（统一靠编辑器保存格式化 + 第 10 节 grep 自检） |
-| 前端 UI 与动效 | Ant Design Vue / Naive UI / Bootstrap / md-editor-v3 / Mermaid / Three.js / Anime.js / Lottie / ScrollReveal / Typed.js / Barba.js / Mo.js / AOS / framer-motion / GSAP |
+| 前端 UI 与动效 | Ant Design Vue / Naive UI / Bootstrap / Mermaid / Three.js / Anime.js / Lottie / ScrollReveal / Typed.js / Barba.js / Mo.js / AOS / framer-motion / GSAP（`md-editor-v3` 已由 3.8 移入白名单，仅 PC 端 Markdown 编辑场景，见 3.1 与 6.20） |
 | 后端 | Spring AI / Quarkus / Micronaut / NestJS / Express / Koa / JPA / Hibernate / springfox / MyBatis 全量 XML |
 | Python | Django / Flask / Tornado / Alembic / pydantic-settings / redis.asyncio / elasticsearch-py / asyncmy / tenacity / Requests-HTML / Scrapy |
 | 构建 | Webpack 手写配置、npm / yarn（统一 pnpm） |
@@ -318,7 +324,8 @@ Python 与 AI
 | Vant / Vant Weapp | 只在小程序端需要 Vant 风格时用，且与 uni-ui 不共存 | 06-04 列为小程序组件候选 |
 | Bootstrap / Ant Design Vue | 不采用 | 与 Element Plus 职责重叠，一个项目只许一套 UI |
 | ECharts | 采用（仅 PC） | 小程序端改用 uCharts / lime-echart |
-| md-editor-v3 / Mermaid | 不采用 | 仓库无需求；小程序端不兼容，要渲染走 mp-html / towxml |
+| md-editor-v3 | 采用（仅 PC 端 Markdown 编辑场景） | `08-01` 给出完整前后端链路；底层 CodeMirror 5 + markdown-it，与小程序的渲染方案不冲突，两端各归各管 |
+| Mermaid | 不采用 | 依赖体积大且小程序端不兼容；`md-editor-v3` 工具栏默认去掉 `mermaid` / `katex` 按钮，需要时单独评估依赖再开 |
 | Anime.js / Lottie / ScrollReveal / Typed.js / Barba.js / Mo.js / GSAP / framer-motion / AOS | 不采用 | 动效统一由第 3.7 节的原生方案实现，仓库三个样例零第三方库 |
 | Three.js | 不采用 | 无 3D 需求；小程序端也不支持 WebGL 常规用法 |
 | Iconfont / IconPark | 可用图标源，落地优先内联 SVG 或 `uni-icons` | 少一个外部依赖就少一次加载失败 |
@@ -334,6 +341,7 @@ Python 与 AI
 | Vue | 选项式 API（`export default { data() {} }`）、`v-if` 控制浮现元素、匿名函数注册事件后又用另一个匿名函数移除 |
 | Vue 数据 | `reactive` 整体替换、直接解构 `props`、`persist` 不写 `paths` |
 | ECharts | 用了组件不 `use` 注册、容器不给宽高、卸载不 `dispose`、`removeEventListener` 传新箭头函数 |
+| Markdown 编辑器 | 漏 `import "md-editor-v3/lib/style.css"`、不给高度、`onUploadImg` 不调 `callback`、额外装 `@codemirror/*`、把 `onHtmlChanged` 的 HTML 直接 `v-html` |
 | Java | 字段 `@Autowired` 写新代码、裸返回实体、Controller 内 `try catch` 吞异常、`basicNack(deliveryTag, false, true)` 无限重投、`@Data` + 四个构造器注解齐上 |
 | JWT | HS256 密钥短于 32 字节、token 明文写进配置文件、过期时间写死在代码 |
 | 定时任务 | cron 硬编码、多实例不加分布式锁 |
@@ -2488,7 +2496,7 @@ const { el } = useReveal(props.delay)
 
 ---
 
-### 6.19 后端与中间件参数补丁（6.9 ~ 6.18 的精确值与新增条款，写这块业务时逐条对照）
+### 6.19 后端与中间件参数补丁（6.9 ~ 6.20 的精确值与新增条款，写这块业务时逐条对照）
 
 | 模块 | 必须照抄的值 / 写法 | 出处 |
 | :--- | :--- | :--- |
@@ -2538,6 +2546,460 @@ const { el } = useReveal(props.delay)
 | 动效分层 | transform 是覆盖不是叠加，倾角 / 景深 / 抬升必须分三层元素 | BeautifulStyle |
 | 动效参数 | 错峰相邻 60–120ms、总错开 ≤400ms、延迟 >600ms 体感是卡；`threshold` 用 0.05–0.3，别用 1 | fade-in-tutorial |
 | 拖拽面板 | 拖动期间 `transition: none`；位移 >4px 才算拖动；缩到最小反向补偿坐标；内容区 `min-h-0` 才能滚动 | floating-panel |
+| Markdown 图片上限 | `spring.servlet.multipart.max-file-size: 20MB` + `max-request-size: 20MB`，只对图片接口开，其余接口保持 10MB | 08-01 |
+| 上传目录映射 | `registry.addResourceHandler("/files/**").addResourceLocations("file:" + 绝对路径 + "/")`，相对路径必须先转绝对再拼 | 08-01 |
+| 上传命名 | `UUID.randomUUID().toString().replace("-", "") + "." + 扩展名`；扩展名走白名单 `jpg jpeg png gif webp`；先 `Paths.get(original).getFileName()` 再去后缀，防路径穿越 | 08-01 / 6.12 |
+| 上传落盘与生产 | 本地 `./uploads` 只用于开发，生产按 6.12 走 OSS，返回 `https://bucket.oss-cn-hangzhou.aliyuncs.com/...` 直链，不返回 `blob:` 或临时路径 | 08-01 / 6.12 |
+| 跨域凭证 | 带 Cookie 或 `satoken` 头时必须 `allowedOriginPatterns(...)` + `allowCredentials(true)`，`allowedOrigins("*")` 与凭证互斥；全局拦截器放行 `OPTIONS` 预检 | 08-01 / 6.13 |
+| 编辑器上传回调 | `onUploadImg(files, callback)` 拿到 URL 必须 `callback(urls)`；失败也要 `callback([])` 收尾，否则编辑器一直转圈 | 08-01 |
+
+### 6.20 Markdown 编辑器（md-editor-v3，仅 PC 端）
+
+适用场景：博客后台、文档中心、文章发布页。底层是 CodeMirror 5（输入区）+ markdown-it（预览渲染），左边敲右边即时出效果，CSDN 编辑器就是这套。小程序端不做编辑，只做渲染（`mp-html` / `towxml`，见 3.2）。
+
+#### 6.20.1 安装与最小可跑（三件事缺一不可）
+
+| 步 | 做法 | 漏了会怎样 |
+| :--- | :--- | :--- |
+| 1 装包 | `pnpm add md-editor-v3` | 只装这一个，多装 `codemirror` / `markdown-it` / `@codemirror/*` 会版本打架，报 `Could not resolve "@codemirror/xxx"` |
+| 2 引样式 | `import "md-editor-v3/lib/style.css"` | 得到一个裸奔的巨大文本框，工具栏变乱码方块 |
+| 3 给高度 | `style="height: calc(100vh - 48px)"` 或固定像素 | 编辑器塌成一条缝 |
+
+`src/views/editor/index.vue`（最小版，先跑通再往上叠）
+
+```vue
+<template>
+  <MdEditor v-model="text" style="height: 100vh" />
+</template>
+
+<script setup lang="ts">
+import { ref } from "vue"
+import { MdEditor } from "md-editor-v3"
+import "md-editor-v3/lib/style.css"
+
+const text = ref("# 你好，md-editor-v3\n\n左边写，右边看")
+</script>
+```
+
+#### 6.20.2 工具栏 / 主题 / 页脚（做成 CSDN 观感）
+
+工具栏三个特殊符号，必须记住
+
+| 符号 | 含义 |
+| :--- | :--- |
+| `"-"` | 竖线分隔符，把按钮组切开 |
+| `"="` | 强制换行，后面的按钮从新一排开始 |
+| `"<custom>"` | 占位符，配合插槽放自定义按钮 |
+
+常用按钮名（写进 `toolbars` 数组的字符串）
+
+| 名字 | 界面表现 |
+| :--- | :--- |
+| `bold` / `italic` / `underline` / `strikeThrough` | 加粗 / 斜体 / 下划线 / 删除线 |
+| `title` / `sub` / `sup` | 标题下拉 H1-H6 / 下标 / 上标 |
+| `quote` / `unorderedList` / `orderedList` / `task` | 引用 / 无序列表 / 有序列表 / 任务列表 |
+| `code` / `codeRow` | 代码块 / 行内代码 |
+| `link` / `image` / `table` | 链接 / 图片 / 表格 |
+| `revoke` / `next` | 撤销 / 重做 |
+| `pageFullscreen` / `fullscreen` / `preview` / `catalog` | 页面全屏 / 全屏 / 预览开关 / 目录 |
+| `save` | 保存按钮，必须自己监听 `@onSave` 才生效 |
+| `katex` / `mermaid` | 公式 / 流程图，需要额外依赖，本项目默认不放 |
+
+主题两套是分开的，别混
+
+| 属性 | 管什么 | 常用值 |
+| :--- | :--- | :--- |
+| `previewTheme` | 右侧预览区排版 | `default` / `github` / `vuepress` / `mk-cute` / `smart-blue` |
+| `codeTheme` | 代码块高亮配色 | `atom` / `github` / `one-dark` / `vs` / `a11y` |
+| `theme` | 整体明暗 | `light` / `dark` |
+| `language` | 界面语言 | `zh-CN` |
+| `footers` | 底部状态栏 | `["markdownTotal", "=", "scrollSwitch"]` |
+| `showCodeRowNumber` | 代码块行号 | `true` |
+
+`github` + `atom` 是最接近 CSDN 的组合
+
+#### 6.20.3 完整页面（上传 + 草稿 + 发布，直接替换文件）
+
+`src/views/editor/index.vue`
+
+```vue
+<template>
+  <div class="editor-layout">
+    <header class="editor-topbar">
+      <span class="tab active">Markdown 编辑器</span>
+      <span class="tab">富文本编辑器</span>
+      <span class="grow"></span>
+      <button class="btn" @click="saveDraft">保存草稿</button>
+      <button class="btn primary" @click="publish">发布文章</button>
+    </header>
+
+    <MdEditor
+      v-model="text"
+      language="zh-CN"
+      previewTheme="github"
+      codeTheme="atom"
+      :toolbars="toolbars"
+      :footers="footers"
+      :showCodeRowNumber="true"
+      :onUploadImg="onUploadImg"
+      editorId="main-editor"
+      placeholder="开始写你的第一篇文章…"
+      style="height: calc(100vh - 48px)"
+      @onSave="saveDraft"
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { onMounted, ref } from "vue"
+import { MdEditor } from "md-editor-v3"
+import type { Footers, ToolbarNames } from "md-editor-v3"
+import "md-editor-v3/lib/style.css"
+import request from "@/utils/request"
+import { uploadImage } from "@/api/upload"
+
+// 草稿 key 带版本号 结构变了换版本 不读旧数据
+const DRAFT_KEY = "draft:article:v1"
+
+const text = ref<string>("# 我的第一篇文章\n\n左边写 Markdown，右边实时预览")
+
+// 两排工具栏 - 是竖线分隔 = 是强制换行
+const toolbars: ToolbarNames[] = [
+  "bold", "underline", "italic", "strikeThrough", "title", "sub", "sup",
+  "quote", "unorderedList", "orderedList", "task", "code", "codeRow",
+  "link", "image", "table",
+  "-",
+  "revoke", "next", "=",
+  "pageFullscreen", "fullscreen", "preview", "catalog"
+]
+
+const footers: Footers[] = ["markdownTotal", "=", "scrollSwitch"]
+
+// 回调式接口 拿到 URL 必须调 callback 否则编辑器永远转圈
+const onUploadImg = async (
+  files: File[],
+  callback: (urls: string[] | { url: string; alt: string; title: string }[]) => void
+) => {
+  try {
+    const urls = await Promise.all(files.map((file) => uploadImage(file)))
+    callback(urls)
+  } catch (error) {
+    console.error("图片上传失败", error)
+    callback([])
+  }
+}
+
+function saveDraft() {
+  localStorage.setItem(DRAFT_KEY, text.value)
+}
+
+async function publish() {
+  // 标题取第一行 去掉开头的 # 号
+  const title = text.value.split("\n")[0].replace(/^#+\s*/, "") || "未命名"
+  await request({ url: "/article", method: "POST", data: { title, content: text.value } })
+}
+
+onMounted(() => {
+  const draft = localStorage.getItem(DRAFT_KEY)
+  if (draft) {
+    text.value = draft
+  }
+})
+</script>
+
+<style scoped>
+.editor-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+.editor-topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 48px;
+  padding: 0 16px;
+  border-bottom: 1px solid #e6e6e6;
+}
+.tab {
+  padding: 6px 2px;
+  font-size: 14px;
+  color: #888;
+  cursor: pointer;
+}
+.tab.active {
+  color: #fc5531;
+  border-bottom: 2px solid #fc5531;
+}
+.grow {
+  flex: 1;
+}
+.btn {
+  padding: 6px 14px;
+  font-size: 13px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+.btn.primary {
+  color: #fff;
+  background: #fc5531;
+  border-color: #fc5531;
+}
+</style>
+```
+
+`src/api/upload.ts`
+
+```ts
+import request from "@/utils/request"
+
+// 单图上传 返回可直接写进 Markdown 的 http 地址
+export function uploadImage(file: File): Promise<string> {
+  const form = new FormData()
+  form.append("file", file)
+  return request<{ url: string }>({ url: "/upload/image", method: "POST", data: form }).then((data) => data.url)
+}
+```
+
+三处必须注意
+
+- `height` 写在组件 `style` 上，父级是 flex 时也不要用 `height: 0 !important` 去撑，直接 `calc(100vh - 顶栏高)`，业务组件禁写 `!important`（5.3）
+- `Promise.all` 的返回顺序与 `files` 一致，多图上传不用额外排序
+- 上传走 `request` 封装，token 由 6.4 的请求拦截器注入，业务里不许手写 `localStorage.getItem("token")`
+
+#### 6.20.4 后端：图片上传（SpringBoot 3）
+
+`controller/UploadController.java`
+
+```java
+package cn.xiaoyi.project.controller;
+
+import cn.xiaoyi.project.common.BaseResponse;
+import cn.xiaoyi.project.common.BusinessException;
+import cn.xiaoyi.project.common.ErrorCode;
+import cn.xiaoyi.project.common.ResultUtils;
+import cn.xiaoyi.project.model.vo.UploadVO;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+// 图片上传 只收图片 文件名由服务端生成
+@RestController
+@RequestMapping("/upload")
+public class UploadController {
+
+    private static final Set<String> ALLOWED_EXT = Set.of("jpg", "jpeg", "png", "gif", "webp");
+
+    @Value("${file.upload-dir}")
+    private String uploadDir;
+
+    @Value("${file.access-prefix}")
+    private String accessPrefix;
+
+    @PostMapping("/image")
+    public BaseResponse<UploadVO> uploadImage(@RequestParam("file") MultipartFile file) throws IOException {
+        if (file == null || file.isEmpty()) {
+            throw new BusinessException(ErrorCode.NULL_ERROR, "文件为空");
+        }
+        String original = file.getOriginalFilename() == null ? "" : file.getOriginalFilename();
+        // 先砍掉客户端可能带的目录 防 ../ 路径穿越
+        String rawName = original.substring(Math.max(original.lastIndexOf('/'), original.lastIndexOf('\\')) + 1);
+        int dot = rawName.lastIndexOf('.');
+        String ext = dot < 0 ? "" : rawName.substring(dot + 1).toLowerCase(Locale.ROOT);
+        if (!ALLOWED_EXT.contains(ext)) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "只支持 jpg jpeg png gif webp");
+        }
+        String fileName = UUID.randomUUID().toString().replace("-", "") + "." + ext;
+        Path dir = Paths.get(uploadDir).toAbsolutePath();
+        Files.createDirectories(dir);
+        file.transferTo(dir.resolve(fileName));
+        return ResultUtils.success(new UploadVO(accessPrefix + fileName));
+    }
+}
+```
+
+`model/vo/UploadVO.java`
+
+```java
+package cn.xiaoyi.project.model.vo;
+
+// 上传结果 前端只取 url
+public record UploadVO(String url) {
+}
+```
+
+`config/WebMvcConfig.java`（项目已有该类，把方法并进去，不新建第二个 `WebMvcConfigurer`）
+
+```java
+package cn.xiaoyi.project.config;
+
+import java.nio.file.Paths;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+// 把上传目录映射成可访问 URL
+@Configuration
+public class WebMvcConfig implements WebMvcConfigurer {
+
+    @Value("${file.upload-dir}")
+    private String uploadDir;
+
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        String absolute = Paths.get(uploadDir).toAbsolutePath().toString();
+        registry.addResourceHandler("/files/**").addResourceLocations("file:" + absolute + "/");
+    }
+}
+```
+
+`config/CorsConfig.java`
+
+```java
+package cn.xiaoyi.project.config;
+
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+// 前后端分离跨域 带凭证时不许用 *
+@Configuration
+public class CorsConfig implements WebMvcConfigurer {
+
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+        registry.addMapping("/**")
+                .allowedOriginPatterns("http://localhost:5173", "https://CHANGE_ME.com")
+                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                .allowedHeaders("*")
+                .allowCredentials(true)
+                .maxAge(3600);
+    }
+}
+```
+
+`application.yml`
+
+```yaml
+spring:
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+
+file:
+  upload-dir: ./uploads
+  access-prefix: http://localhost:8080/files/
+```
+
+三个必踩点
+
+- `MultipartFile` 找不到就是缺 `spring-boot-starter-web`，别去单独引 multipart 包
+- 全局拦截器必须放行 `OPTIONS` 预检，否则控制台报 `has been blocked by CORS policy`，与编辑器无关
+- 生产不许把文件写本地磁盘，按 6.12 换 OSS，`access-prefix` 改成 `https://bucket.oss-cn-hangzhou.aliyuncs.com/markdown/`
+
+#### 6.20.5 内容取出、草稿、发布、HTML 消毒
+
+- `v-model="text"` 的 `text.value` 就是完整 Markdown 源码，存草稿、发接口都直接用它
+- 标题取第一行：`text.value.split("\n")[0].replace(/^#+\s*/, "") || "未命名"`
+- 想拿渲染后的 HTML 用 `@onHtmlChanged`，但这个 HTML 只能看，不许直接进 `v-html`
+
+前端消毒
+
+```ts
+import DOMPurify from "dompurify"
+
+const safeHtml = ref("")
+
+function onHtmlChanged(html: string) {
+  safeHtml.value = DOMPurify.sanitize(html, { USE_PROFILES: { html: true } })
+}
+```
+
+后端存库前消毒（坐标 `com.googlecode.owasp-java-html-sanitizer:owasp-java-html-sanitizer`，版本原文未给）
+
+```java
+private static final PolicyFactory POLICY = new HtmlPolicyBuilder()
+        .allowElements("p", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li", "blockquote",
+                "pre", "code", "table", "thead", "tbody", "tr", "th", "td", "a", "img",
+                "strong", "em", "del", "br", "hr")
+        .allowUrlProtocols("http", "https")
+        .allowAttributes("href").onElements("a")
+        .allowAttributes("src", "alt").onElements("img")
+        .toFactory();
+
+// 存库与展示前都过一遍
+String safe = POLICY.sanitize(rawHtml);
+```
+
+#### 6.20.6 属性与事件速查
+
+| 属性 | 类型 | 常用值 | 作用 |
+| :--- | :--- | :--- | :--- |
+| `v-model` | string | —— | Markdown 内容 |
+| `toolbars` | array | 见 6.20.2 | 工具栏按钮 |
+| `footers` | array | `["markdownTotal", "=", "scrollSwitch"]` | 底部状态栏 |
+| `previewTheme` | string | `github` | 预览排版 |
+| `codeTheme` | string | `atom` | 代码配色 |
+| `language` | string | `zh-CN` | 界面语言 |
+| `preview` | boolean | `true` / `false` | 是否显示右侧预览 |
+| `showCodeRowNumber` | boolean | `true` | 代码行号 |
+| `onUploadImg` | function | 见 6.20.3 | 图片上传回调 |
+| `placeholder` | string | `"开始写点什么…"` | 空状态提示 |
+| `theme` | string | `light` / `dark` | 整体明暗 |
+| `editorId` | string | `"main-editor"` | 目录锚点前缀 |
+| `catalogLayout` | string | `follow` / `right` | 目录位置 |
+
+| 事件 | 触发时机 |
+| :--- | :--- |
+| `@onSave` | 点工具栏保存按钮或按 `Ctrl+S` |
+| `@onChange` | 内容变化 |
+| `@onUploadImg` | 选中图片 |
+| `@onHtmlChanged` | 渲染出 HTML |
+| `@onGetCatalog` | 目录生成完成 |
+
+#### 6.20.7 报错对照（出问题先查这张表）
+
+| 现象 | 原因 | 修法 |
+| :--- | :--- | :--- |
+| 一大片没样式的文字，工具栏是乱码方块 | 漏 `import "md-editor-v3/lib/style.css"` | 补这一行 |
+| 只显示一条缝 / 高度塌了 | 没给高度，或父级 `height="100%"` 但父级无高度 | 给 `calc(100vh - 48px)` 或固定像素 |
+| 图片一直转圈不出图 | `onUploadImg` 没调 `callback(urls)` | 补回调，失败也要 `callback([])` |
+| 图片出图但刷新就裂 | 返回的是 `blob:` 地址 | 后端返回真实 http URL |
+| 控制台 `has been blocked by CORS policy` | 前后端端口不同且未配跨域 | `CorsConfig` + 拦截器放行 `OPTIONS` |
+| `MdEditor is not a component` / 白屏 | 版本太老或安装不完整 | 删 `node_modules` 重装，锁版本 |
+| 报 `Could not resolve "@codemirror/xxx"` | 自己额外装了 codemirror 6 | 卸掉，`md-editor-v3` 内置 CM5 |
+| 中文输入法打一半跳字 | 极老版本 bug | 升到最新稳定版 |
+| 预览里 HTML 表格 / 图标不显示 | 默认过滤裸 HTML | 需要放行才开 `htmlPreview`，且必须消毒 |
+| `Cannot read properties of null (reading 'value')` | 在 `onMounted` 前操作编辑器实例 | 用 `ref` 拿组件，在 `onMounted` 里操作 |
+
+#### 6.20.8 与 `08-01` 原文的差异（原文照抄会破本仓库约定，按此表改）
+
+| 项 | `08-01` 原文 | 本规范落地 |
+| :--- | :--- | :--- |
+| 语句分号 | 全篇带 `;` | R1：js / ts 一律不带分号 |
+| 引号 | 单引号居多 | 双引号 |
+| 鉴权头 | `Authorization: Bearer ${localStorage.token}` | Sa-Token 头 `satoken`，由 6.4 拦截器统一注入，业务不手写 token |
+| 上传请求 | 裸 `fetch` + 手拼 headers | 走 `request` 封装，错误统一 `ElMessage` |
+| 跨域 | `@CrossOrigin(origins = "*")` | 生产 `allowedOriginPatterns` 写死域名 + `allowCredentials(true)`，`*` 只作本地临时 |
+| 返回体 | `Map` 手拼 `code` / `msg` | `BaseResponse` + `ResultUtils`，字段 `code / data / message / description` |
+| 文件名 | `getOriginalFilename()` 直接拼路径 | `Paths.get(...).getFileName()` + 扩展名白名单 + UUID 重命名 |
+| flex 撑满 | `height: 0 !important` | 显式 `calc(100vh - 48px)`，业务组件不写 `!important` |
+| `katex` / `mermaid` 按钮 | 工具栏默认带上 | 默认去掉，Mermaid 属 3.8 禁用项，要用单独评估依赖 |
+| 上传上限 | 20MB 全局 | 只对图片接口开 20MB，其余接口保持 10MB |
 
 ## 7. 数据层写法（R7 / R9）
 
@@ -3224,6 +3686,18 @@ git status --short
 | 换了嵌入模型但没重建索引 | 存文档与查问题必须同模型同配置，换就重建 |
 | 用 `similarity_search` 却要相似度分值 | 用 `similarity_search_with_relevance_scores` |
 | 只 `pip install playwright` 就跑 | 还要 `playwright install chromium` |
+| 装了 `md-editor-v3` 却漏 `import "md-editor-v3/lib/style.css"` | 样式入口与组件必须同时引入 |
+| 编辑器只显示一条缝 | 组件上给 `height`，父级 flex 时用 `calc(100vh - 顶栏)`，不用 `!important` |
+| `onUploadImg` 里拿到 URL 不调 `callback` | 必须 `callback(urls)`，失败也 `callback([])` |
+| 图片返回 `blob:` 地址，刷新全裂 | 后端返回真实 http URL，生产走 OSS 直链 |
+| 为上传额外装 `@codemirror/*` 或 codemirror 6 | `md-editor-v3` 内置 CM5，多装必冲突 |
+| `onHtmlChanged` 的 HTML 直接 `v-html` | 先 `DOMPurify.sanitize`，后端存库前再消毒一次 |
+| 在 `onMounted` 之前操作编辑器实例 | 实例操作放 `onMounted`，见 6.20.3 |
+| 上传用 `getOriginalFilename()` 直接拼路径 | `Paths.get(...).getFileName()` + 扩展名白名单 + UUID 重命名 |
+| 上传目录没有 `addResourceHandlers` 映射 | 配 `/files/**` → `file:` 绝对路径，否则图片 404 |
+| 带凭证跨域配 `allowedOrigins("*")` | 用 `allowedOriginPatterns` + `allowCredentials(true)`，且拦截器放行 `OPTIONS` |
+| 前端上传手写 `Authorization: Bearer` 绕过封装 | 走 `request`，token 由 6.4 拦截器注入 |
+| 工具栏留 `katex` / `mermaid` 按钮却没装对应依赖 | 默认去掉这两个按钮，要用先补依赖并验证产物体积 |
 
 ---
 
@@ -3248,6 +3722,8 @@ git status --short
 | 搜索与增量同步 | 7.5 + 6.17 |
 | 上微服务 | 6.16 |
 | 做动效 / 落地页 | 3.7 + 6.18 |
+| 做 Markdown 编辑器 / 博客后台 | 6.20 + 6.12 |
+| 做图片上传 | 6.20 + 6.12 + 7.6 |
 | 上线部署 | 7.6 + 9.2 |
 | 交付前检查 | 第 10 节 |
 | 查某个版本号 / 端口 / 配置键 | 3.0 |
@@ -3340,6 +3816,7 @@ git status --short
 | `06-15` | JMeter 元件顺序与压测报告 |
 | `06-16` | 高并发与生产级进阶 |
 | `06-17` | SpringCloud + Nacos + Gateway + Feign + Sentinel |
+| `08-01` | md-editor-v3 安装与最小可跑、工具栏 / 主题 / 页脚、图片上传前后端全码、草稿与发布、HTML 消毒、报错对照 |
 | `Algorithm/00` ~ `25` | 26 篇 Python 算法模板与百度之星实战 |
 | `SimpleCode/` | 46 份代码速查（txt）：Knife4j、Sa-Token、JWT、加密、定时任务 + 邮件 + OSS、ES 搜索实现、ES 关联 MySQL、微服务、Redis 高级、高并发、并发、Docker、Nginx、Git/CI、JMeter、Linux 命令、工具、爬虫、数据清洗、Agent 常识、LangChain、RAG、Ollama、UniApp、Vue3、Js+Ts、HTML+Sass+Tailwind、MySQL、pymongo、Py-Redis、Neo4j、FastAPI、RabbitMQ（两份）、测试、浏览器插件、Figma |
 | `业务逻辑More.md` | 短链、二维码、Token 刷新、邮件协议、防重复提交、hash 与 history、技术选型九维、Winston 日志 |
@@ -3363,6 +3840,7 @@ git status --short
 | 2026-12-02 | v1.1 | 补 SimpleCode 速查与自媒体资料索引 |
 | 2026-12-07 | v2 | 新增 Tailwind v4、Winston 日志、二维码与短链、Sa-Token RBAC 与 JWT 取舍、定时任务 + 邮件 + OSS、Canal 增量同步、微服务全家桶、Redisson 锁限流布隆延迟队列、线程池规范、动效白名单、技术选型九维、R10 密钥红线、10.6–10.9 四项新自检、反例扩充至 54 条 |
 | 2026-12-07 | v3 | 全量重扫 38 篇教程 + 46 份速查 + 26 篇算法 + 3 个动效样例。新增：3.0 参数锚点总表、3.8.1 推荐池与采用裁决、6.19 后端与中间件参数补丁、附录 A.2/A.3、附录 D 写作规则、附录 E 原文缺口；校正：Electron `sandbox: true`、UniApp 事件 `@tap`、ECharts 5.3+ 门槛、Sa-Token/Knife4j/Netty-SocketIO/RabbitMQ 精确坐标与配置键、Knife4j 文档地址 `/api/doc.html`、错误码段位表；反例扩至 91 条，索引补 8 条 |
+| 2026-12-08 | v4 | 吸收 `08-01 md-editor-v3`：`md-editor-v3` 由 3.8 禁用项移入 3.1 白名单；新增 6.20 全节（安装三件事、工具栏与主题、完整页面、图片上传前后端、HTML 消毒、速查表、报错对照、与原文差异表）；3.0 补 3 条锚点、3.2 改写小程序 Markdown 口径、3.8.1 拆出 md-editor-v3 与 Mermaid 两条裁决、3.9 补写法禁用项、6.19 补 6 条上传与跨域参数、第 11 节补 12 条反例、第 12 节补 2 条索引、附录 B 补 `08-01`、附录 E 补原文缺口 |
 
 ---
 
@@ -3396,6 +3874,7 @@ git status --short
 | `BusinessWork/settings.json` | 含明文 `deepseek.apiKey`，按密钥红线未展开引用 | 编辑器配置以 5.7 节为准，并要求整改 |
 | `BusinessWork/Figma设计.txt` | 全文 269 字节，只有 `Team → Project → File(.fig) → Page → Frame` 层级 | 只写层级，不写插件与导出流程 |
 | `自媒体/05_Skill与写作规则/` | 正文约 1.2 万字，独立维护 | 本文件只做附录 D 摘要，不复制正文与语料 |
+| `08-01 md-editor-v3.md` | 未给 `md-editor-v3` 版本号（`npm install md-editor-v3` 不带 `@版本`）；`katex` / `mermaid` 按钮所需额外依赖未说明；`DOMPurify` 与 `owasp-java-html-sanitizer` 只给名称未给版本与坐标；`catalogLayout` 等属性未列全可选值 | 版本以 `pnpm why md-editor-v3` 实锁为准；工具栏默认去掉 `katex` / `mermaid`；消毒库标注「坐标与版本原文未给」，落地时按 Maven Central 与 npm 实锁版本填 |
 
 ---
 

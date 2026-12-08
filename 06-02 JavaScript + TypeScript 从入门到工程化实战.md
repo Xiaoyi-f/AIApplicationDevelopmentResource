@@ -20,13 +20,13 @@ JavaScript = 大脑(点按钮会怎样、数据怎么变)
 
 **TypeScript** 则是给 JavaScript 加上「类型约束」的进阶版——就像给 JS 装了个「提前查错」的编译器。
 
-|  |  |  |
-| --- | --- | --- |
-|  | JavaScript | TypeScript |
-| 关系 | 基础 | 在 JS 之上加类型 |
-| 编译 | 浏览器直接跑 | 先转成 JS 再跑 |
-| 查错时机 | 运行时报错 | **写的时候就报错** |
-| 类型 | 自由（弱类型） | 严格标注 |
+|          |                |                    |
+| -------- | -------------- | ------------------ |
+|          | JavaScript     | TypeScript         |
+| 关系     | 基础           | 在 JS 之上加类型   |
+| 编译     | 浏览器直接跑   | 先转成 JS 再跑     |
+| 查错时机 | 运行时报错     | **写的时候就报错** |
+| 类型     | 自由（弱类型） | 严格标注           |
 
 > 一句话：**TS = JS + 类型。** 你现在写 Vue3 + TypeScript 项目，本质就是在写 TS。
 
@@ -223,27 +223,27 @@ title.style.color = "red"
 
 **① 鼠标事件**
 
-|  |  |  |
-| --- | --- | --- |
-| 事件 | 触发时机 | Vue 写法 |
-| `click` | 单击 | `@click` |
-| `dblclick` | 双击 | `@dblclick` |
+|               |                  |                |
+| ------------- | ---------------- | -------------- |
+| 事件          | 触发时机         | Vue 写法       |
+| `click`       | 单击             | `@click`       |
+| `dblclick`    | 双击             | `@dblclick`    |
 | `contextmenu` | 右键（弹出菜单） | `@contextmenu` |
-| `mousedown` | 鼠标按下 | `@mousedown` |
-| `mouseup` | 鼠标松开 | `@mouseup` |
-| `mousemove` | 鼠标移动 | `@mousemove` |
-| `mouseenter` | 鼠标进入元素 | `@mouseenter` |
-| `mouseleave` | 鼠标离开元素 | `@mouseleave` |
+| `mousedown`   | 鼠标按下         | `@mousedown`   |
+| `mouseup`     | 鼠标松开         | `@mouseup`     |
+| `mousemove`   | 鼠标移动         | `@mousemove`   |
+| `mouseenter`  | 鼠标进入元素     | `@mouseenter`  |
+| `mouseleave`  | 鼠标离开元素     | `@mouseleave`  |
 
 > ⚠️ 双击是 `dblclick`（**dbl** = double），别写成 `dbclick`，少了个 `l` 会静默失效。
 
 **② 键盘事件**
 
-|  |  |  |
-| --- | --- | --- |
-| 事件 | 触发时机 | Vue 写法 |
+|           |                    |            |
+| --------- | ------------------ | ---------- |
+| 事件      | 触发时机           | Vue 写法   |
 | `keydown` | 按下键盘（任意键） | `@keydown` |
-| `keyup` | 松开键盘 | `@keyup` |
+| `keyup`   | 松开键盘           | `@keyup`   |
 
 按「具体某个键」触发时，用修饰符：`@keyup.enter`（回车）、`@keyup.esc`（Esc）、`@keyup.up/down/left/right`（方向键）。
 
@@ -257,12 +257,12 @@ input.addEventListener("keydown", (e) => {
 
 **③ 表单事件**
 
-|  |  |  |
-| --- | --- | --- |
-| 事件 | 触发时机 | Vue 写法 |
-| `input` | 输入内容时（实时） | `@input` |
-| `focus` | 获得焦点（点进去） | `@focus` |
-| `change` | 内容改变且失焦后 | `@change` |
+|          |                    |           |
+| -------- | ------------------ | --------- |
+| 事件     | 触发时机           | Vue 写法  |
+| `input`  | 输入内容时（实时） | `@input`  |
+| `focus`  | 获得焦点（点进去） | `@focus`  |
+| `change` | 内容改变且失焦后   | `@change` |
 
 ```
 input.addEventListener("input", (e) => {
@@ -278,9 +278,9 @@ input.addEventListener("change", (e) => {
 
 **④ 窗口事件**
 
-|  |  |  |
-| --- | --- | --- |
-| 事件 | 触发时机 | Vue 写法 |
+|          |              |           |
+| -------- | ------------ | --------- |
+| 事件     | 触发时机     | Vue 写法  |
 | `resize` | 窗口大小改变 | `@resize` |
 
 ```
@@ -293,11 +293,11 @@ window.addEventListener("resize", () => {
 
 这两个是 Vue 的修饰符，对应原生里的两个「阻止」操作，最常用：
 
-|  |  |  |
-| --- | --- | --- |
-| Vue 修饰符 | 原生等价 | 作用 |
-| `.prevent` | `e.preventDefault()` | 阻止默认行为（如表单跳转、右键菜单） |
-| `.stop` | `e.stopPropagation()` | 阻止事件冒泡（别往上层的元素传） |
+|            |                       |                                      |
+| ---------- | --------------------- | ------------------------------------ |
+| Vue 修饰符 | 原生等价              | 作用                                 |
+| `.prevent` | `e.preventDefault()`  | 阻止默认行为（如表单跳转、右键菜单） |
+| `.stop`    | `e.stopPropagation()` | 阻止事件冒泡（别往上层的元素传）     |
 
 > 一句话记：**`.prevent` 管「别干它默认那件事」，`.stop` 管「别惊动上面的父元素」。**
 
@@ -557,7 +557,7 @@ add(1, "小翊") // 报错
 let name: string = "小翊"
 let age: number = 19
 let isDev: boolean = true
-let skills: string[] = ["Vue", "Python", "Java"]
+let skills: string[] = ["Vue", "Python", "Java"]! // 末尾感叹号表示保证非空
 let nothing: null = null
 ```
 
@@ -622,6 +622,7 @@ function add(): void {
 }
 
 Record<key, value>
+Partial<T> 是 TypeScript 内置工具类型: 把类型 T 的所有属性都变成可选（?）
 ```
 
 > `ref<T>` 里的 `<T>` 就是泛型，`.value` 是 Vue3 响应式的固定用法。看到这里，你应该能把 TS 和 Vue3 对上号了。
@@ -631,6 +632,8 @@ Record<key, value>
 ## 十五、工程化实战（真实项目必用）
 
 ### 1. IndexedDB（浏览器里的本地数据库）
+
+JS 里可以调用 `navigator.storage.persist()` 请求持久化权限，成功后浏览器会尽量不自动清理
 
 localStorage 只能存字符串，存大文件、结构化数据要用 IndexedDB。核心是「打开数据库 → 开事务 → 读写」：
 
@@ -811,31 +814,31 @@ socket.off("customEvent")
 
 ## 十六、一页速查
 
-|  |  |
-| --- | --- |
-| 你想干嘛 | 写法 |
-| 声明变量 | `let x = 1` / `const y = 2` |
-| 箭头函数 | `(a, b) => a + b` |
-| 数组遍历 | `map` / `filter` / `find` / `reduce` |
-| 数组增删 | `push` / `pop` / `shift` / `unshift` / `splice` |
-| 类继承 | `class X extends Y` + `super()` |
-| 拼字符串 | `` `名字 ${name}` `` |
-| 类型判断 | `typeof` / `instanceof` |
-| 选元素 | `document.querySelector("#id")` |
-| 绑定点击 | `el.addEventListener("click", fn)` |
-| 自定义事件 | `dispatchEvent(new CustomEvent(...))` |
-| 发请求 | `await fetch(url)` / axios + 拦截器 |
-| 异步函数 | `async function fn() {}` |
-| 定时 | `setTimeout` / `setInterval` |
-| 去重 | `[...new Set(arr)]` |
-| 拦截读写 | `new Proxy(obj, handler)` |
-| 本地数据库 | IndexedDB |
-| 流式接收 | EventSource（SSE） |
-| 实时通信 | socket.io-client |
-| 导入导出 | `import { x } from "./m.js"` |
-| TS 类型标注 | `let n: number` |
-| 接口 | `interface User { name: string }` |
-| 联合类型 | `number | string` |
-| 泛型 | `function f<T>(x: T): T` |
+|             |                                                 |
+| ----------- | ----------------------------------------------- | ------- |
+| 你想干嘛    | 写法                                            |
+| 声明变量    | `let x = 1` / `const y = 2`                     |
+| 箭头函数    | `(a, b) => a + b`                               |
+| 数组遍历    | `map` / `filter` / `find` / `reduce`            |
+| 数组增删    | `push` / `pop` / `shift` / `unshift` / `splice` |
+| 类继承      | `class X extends Y` + `super()`                 |
+| 拼字符串    | `` `名字 ${name}` ``                            |
+| 类型判断    | `typeof` / `instanceof`                         |
+| 选元素      | `document.querySelector("#id")`                 |
+| 绑定点击    | `el.addEventListener("click", fn)`              |
+| 自定义事件  | `dispatchEvent(new CustomEvent(...))`           |
+| 发请求      | `await fetch(url)` / axios + 拦截器             |
+| 异步函数    | `async function fn() {}`                        |
+| 定时        | `setTimeout` / `setInterval`                    |
+| 去重        | `[...new Set(arr)]`                             |
+| 拦截读写    | `new Proxy(obj, handler)`                       |
+| 本地数据库  | IndexedDB                                       |
+| 流式接收    | EventSource（SSE）                              |
+| 实时通信    | socket.io-client                                |
+| 导入导出    | `import { x } from "./m.js"`                    |
+| TS 类型标注 | `let n: number`                                 |
+| 接口        | `interface User { name: string }`               |
+| 联合类型    | `number                                         | string` |
+| 泛型        | `function f<T>(x: T): T`                        |
 
 ---
