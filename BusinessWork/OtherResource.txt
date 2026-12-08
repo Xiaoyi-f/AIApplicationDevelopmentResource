@@ -233,3 +233,5 @@ RBAC(Role-Based Access Control, 基于角色的访问控制): 后端业务架构
 
 例如: ClashForWindows(https://ikuuu.top)、三毛机场(https://gw-2.smjc2.com/#/register)等代理 --> github 上有开源项目实现代理 Github的3x-ui项目 等 
 --> 买国外服务器部署东西, 规避风险做国际上合法的事情, 你懂得 -- 切勿实名自己 
+
+Esim卡 -- 支持运用国外运营商的电话卡 -- 国外电话卡 -- 使用相关软件(例如: 9esim等)进行写卡 -- 只用手机号无需流量(例如: esim.gg)
