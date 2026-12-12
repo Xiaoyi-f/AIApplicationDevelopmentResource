@@ -121,15 +121,15 @@ WHERE 社团编号 = 104;
 DELETE
 FROM clubs
 WHERE 社团编号 = 104;
--- 查询学生报名的社团名称 (LEFT JOIN)
+-- 查询学生报名的社团名称 (LEFT JOIN - 照左比对拼接)
 Select students.姓名, students.社团, clubs.社团名称
 From Students
 LEFT JOIN clubs
 On students.社团 = clubs.社团编号
-WHERE 班级 = '1 年 1 班'
--- 查询学生报名的社团名称 (INNER JOIN)
+WHERE 班级 = '1 年 1 班';
+-- 查询学生报名的社团名称 (INNER JOIN - 左右交集拼接)
 Select students.姓名, students.社团, clubs.社团名称
 From Students
 INNER JOIN clubs
 On students.社团 = clubs.社团编号
-WHERE 班级 = '1 年 1 班'
+WHERE 班级 = '1 年 1 班';
