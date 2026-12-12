@@ -845,6 +845,16 @@ public class LoginInterceptor implements HandlerInterceptor {
         }
         return true;
     }
+    
+    @Override
+    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, @Nullable Exception ex) throws Exception {
+        try {
+            String uri = request.getRequestURI();
+            String method = request.getMethod();
+        } finally {
+            ...
+        }
+    } 
 }
 
 @Configuration
